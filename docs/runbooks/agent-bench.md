@@ -19,7 +19,7 @@ Nur Node-Standardbibliothek (plus Python-Stdlib fuer den Kernel-Check).
 ## Voraussetzungen
 
 - GPU-Host mit beiden Karten: RTX 5070 Ti (`:1919`, Orchestrator-Modell) und RTX 3060 Ti
-  (`:8080`, Qwen3.5-4B-MTP-Worker-Pool, Windows-nativ). Produktion: `qwen38-gsq-iq3xxs.service`
+  (`:8080`, Qwen3.5-4B-MTP-Worker-Pool, Windows-nativ). Produktion: `qwen4-abliterated-llamacpp.service`
   (WSL-Unit) + Windows-Autostart des :8080-Pools (`scripts/llm/register-qwen35-4b-autostart.ps1`,
   kein systemd).
 - vLLM 0.30.0 unter `~/opt/vllm-nvfp4`, Modell `~/models/gemma-4-12b-it-NVFP4`
@@ -92,7 +92,7 @@ aendern (sonst vergleicht das Gate Ungleiches — es verweigert bei Mismatch mit
 ## Profile und Laufzeit
 
 - `quick` (≤ 1 h): Diagonale (jedes Modell allein) + Baseline
-  (`qwen38-27b` plant/orchestriert/reviewt, `qwen35-4b` arbeitet), 1 Rep, erste
+  (`qwen4-35b-a3b-abliterated` plant/orchestriert/reviewt, `qwen35-4b` arbeitet), 1 Rep, erste
   Variante je Fall. Baseline nur, wenn beide Modelle gewaehlt sind.
 - `full` (nachts): alle Varianten, 3 Reps, ganze Matrix; ueber `AGENT_BENCH_MAX_JOBS`
   hinaus Stichprobe mit Seed (`sampled: true` im Manifest und Report).
@@ -107,8 +107,8 @@ auch bei Abbruch und Fehler — stellt er die Produktion wieder her und gibt den
 frei (Trap via `installRestoreHooks`). Pruefen und notfalls von Hand:
 
 ```bash
-systemctl --user is-active qwen38-gsq-iq3xxs
-systemctl --user start qwen38-gsq-iq3xxs
+systemctl --user is-active qwen4-abliterated-llamacpp
+systemctl --user start qwen4-abliterated-llamacpp
 curl -sf -m 5 http://127.0.0.1:8080/health   # 4B-Pool (Windows-nativ, kein systemd)
 bash scripts/gpu-lock.sh release
 ```

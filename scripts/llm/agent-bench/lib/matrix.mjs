@@ -9,13 +9,13 @@
 
 export const STAGES = Object.freeze(['plan', 'execute', 'review']);
 
-// Produktions-Baseline fuer das quick-Profil: Planer/Orchestrator qwen38-27b,
+// Produktions-Baseline fuer das quick-Profil: Planer/Orchestrator qwen4-35b-a3b-abliterated,
 // Worker qwen3-4b. Wird nur aufgenommen, wenn beide Modelle gewaehlt sind.
 export const BASELINE = Object.freeze({
-  planner: 'qwen38-27b',
-  orch: 'qwen38-27b',
+  planner: 'qwen4-35b-a3b-abliterated',
+  orch: 'qwen4-35b-a3b-abliterated',
   worker: 'qwen3-4b',
-  reviewer: 'qwen38-27b',
+  reviewer: 'qwen4-35b-a3b-abliterated',
 });
 
 export const DEFAULT_MAX_JOBS = 400;

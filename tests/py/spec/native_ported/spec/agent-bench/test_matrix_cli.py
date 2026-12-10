@@ -181,7 +181,7 @@ def test_plans_are_reused_across_executors(run_cmd, ctx):
     env = ctx.bench_env(ctx.runs, ctx.cases)
     env.update({"FAKE_OPENCODE_SOLVE": "1", "FAKE_OPENCODE_SNAP": SNAP_SOLVE})
     res = ctx.run_bench(run_cmd, env, "run", "--profile", "quick", "--roles", "planner,code-worker",
-                        "--models", "qwen3-4b,qwen38-27b", "--cases", "tiny-eval:v1", "--mode", "chained")
+                        "--models", "qwen3-4b,qwen4-35b-a3b-abliterated", "--cases", "tiny-eval:v1", "--mode", "chained")
     assert re.search(r"^AGENT-BENCH: ", res.output, re.M)
     roles = _walk_roles(ctx.runs)
     counts = f"{roles.count('planner')}/{roles.count('code-worker')}"
@@ -193,7 +193,7 @@ def test_vision_role_skips_models_without_vision(run_cmd, ctx):
     ctx.start_fake(json.dumps([{"content": json.dumps({"fields": {"boxes": "3"}})}]))
     env = ctx.bench_env(ctx.runs, ctx.cases)
     res = ctx.run_bench(run_cmd, env, "run", "--profile", "quick", "--roles", "vision-worker",
-                        "--models", "qwen38-27b,qwen3-4b,gemma4-12b-nvfp4", "--cases", "tiny-eval:v4")
+                        "--models", "qwen4-35b-a3b-abliterated,qwen3-4b,gemma4-12b-nvfp4", "--cases", "tiny-eval:v4")
     assert re.search(r"^AGENT-BENCH: ", res.output, re.M)
     models = sorted(json.loads(p.read_text())["model"] for p in _Ctx.walk_results(ctx.runs))
     assert ",".join(models) == "gemma4-12b-nvfp4"

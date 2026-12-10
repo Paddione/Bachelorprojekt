@@ -177,7 +177,7 @@ export const GET: APIRoute = async ({ request }) => {
       status: "Healthy",
       cartridges: [
         { id: "c1", name: "lmstudio-service", ns: "gpu-host", ready: true, restarts: 0, cpu: 48, ram: "16.0GiB", img: "lmstudio/runtime:cuda12" },
-        { id: "c2", name: "qwen-38b-engine", ns: "gpu-host", ready: true, restarts: 0, cpu: 18, ram: "12.0GiB", img: "unsloth/inference:qwen38b" },
+        { id: "c2", name: "qwen4-35b-engine", ns: "gpu-host", ready: true, restarts: 0, cpu: 18, ram: "15.2GiB", img: "llama.cpp/qwen4-35b-a3b-abliterated" },
         { id: "c3", name: "gemma-service-gate", ns: "gpu-host", ready: true, restarts: 0, cpu: 8, ram: "4.0GiB", img: "vllm/gemma:8089-8090" },
       ]
     },

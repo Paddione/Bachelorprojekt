@@ -67,7 +67,7 @@ vim -Nu NONE -i NONE -n -es \
 ### 2. Unreachable Endpoint / Port 8094 Offline
 - **Symptom:** Status shows `unreachable`.
 - **Cause:** No server process running on `http://127.0.0.1:8094/infill`.
-- **Resolution:** Startup remains responsive. Start local server loadout (e.g. `qwen38-220k` on port 8094) when ready.
+- **Resolution:** Startup remains responsive. Start local server (e.g. `qwen4-abliterated-llamacpp.service` on `:1919` / shim `:8094`) when ready.
 
 ### 3. Excluded Filetypes or Sensitive Buffers
 - **Symptom:** No auto-completion in `.env` files or markdown buffers.

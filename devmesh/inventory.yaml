@@ -33,7 +33,7 @@ gpu_endpoint:
     - {name: freetoken, port: 1919}
     - {name: gemma12, port: 8089}
     - {name: gemma4, port: 8090}
-    - {name: qwen38, port: 8094}
+    - {name: qwen4, port: 8094}
 peers:
   - name: gpu-metal
     role: server

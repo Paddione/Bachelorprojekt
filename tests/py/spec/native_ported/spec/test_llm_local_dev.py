@@ -21,9 +21,9 @@ const fs = require('fs');
 const s = fs.readFileSync('__REPO__/.opencode/agent-models.jsonc','utf8');
 const j = s.replace(/^\s*\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'');
 const o = JSON.parse(j);
-const m = ((o.provider || {})['strata-local'] || {}).models || {};
-const entry = m['inkling-2-mini-sq-10'];
-if (!entry) { console.error('inkling-2-mini-sq-10 fehlt im strata-local-Katalog'); process.exit(1); }
+const m = ((o.provider || {})['qwen4-local'] || {}).models || {};
+const entry = m['qwen4-35b-a3b-abliterated'];
+if (!entry) { console.error('qwen4-35b-a3b-abliterated fehlt im qwen4-local-Katalog'); process.exit(1); }
 const ctx = (entry.limit || {}).context;
 if (!Number.isInteger(ctx) || ctx <= 0) {
   console.error('ctx ' + ctx + ' ist keine positive ganze Zahl'); process.exit(1);
@@ -47,8 +47,8 @@ for (const [name, mode] of Object.entries(expect)) {
   const v = a[name];
   if (!v) { console.error(name + ' fehlt in agent-models.jsonc'); process.exit(1); }
   if (v.mode !== mode) { console.error(name + ' mode ' + v.mode + ' != ' + mode); process.exit(1); }
-  if (v.model !== 'strata-local/inkling-2-mini-sq-10') {
-    console.error(name + ' model ' + v.model + ' != strata-local/inkling-2-mini-sq-10'); process.exit(1);
+  if (v.model !== 'qwen4-local/qwen4-35b-a3b-abliterated') {
+    console.error(name + ' model ' + v.model + ' != qwen4-local/qwen4-35b-a3b-abliterated'); process.exit(1);
   }
 }
 process.exit(0);
@@ -63,8 +63,8 @@ const prim = (o.agent || {})['bp-build'];
 if (!prim) { console.error('bp-build fehlt'); process.exit(1); }
 if (prim.mode !== 'primary') { console.error('bp-build mode ' + prim.mode + ' != primary'); process.exit(1); }
 const model = prim.model;
-if (model !== 'strata-local/inkling-2-mini-sq-10') {
-  console.error('bp-build model ' + model + ' != strata-local/inkling-2-mini-sq-10'); process.exit(1);
+if (model !== 'qwen4-local/qwen4-35b-a3b-abliterated') {
+  console.error('bp-build model ' + model + ' != qwen4-local/qwen4-35b-a3b-abliterated'); process.exit(1);
 }
 const [prov, mid] = model.split('/');
 const entry = ((o.provider[prov] || {}).models || {})[mid];
@@ -95,11 +95,11 @@ process.exit(0);
 NODE_DEAD_ENTRIES = r"""
 const j5 = require('json5');
 const d = j5.parse(require('fs').readFileSync('__REPO__/.opencode/agent-models.jsonc','utf8'));
-const m = ((d.provider || {})['strata-local'] || {}).models || {};
-if (!('inkling-2-mini-sq-10' in m)) {
-  console.error('positive anchor failed: inkling-2-mini-sq-10 fehlt im strata-local-Katalog'); process.exit(1);
+const m = ((d.provider || {})['qwen4-local'] || {}).models || {};
+if (!('qwen4-35b-a3b-abliterated' in m)) {
+  console.error('positive anchor failed: qwen4-35b-a3b-abliterated fehlt im qwen4-local-Katalog'); process.exit(1);
 }
-const dead = ['Qwen3.8-27B','Qwen3.8-27B-gsq','Qwen3.6-35B-A3B-NVFP4','qwen38-220k','gptoss-context','gemma26-factory','gemma4','gemma26-throughput','gemma12-vision','hauhau-qwen36']
+const dead = ['inkling-2-mini','inkling-2-mini-sq-10','Qwen3.8-27B','Qwen3.8-27B-gsq','Qwen3.6-35B-A3B-NVFP4','qwen38-220k','gptoss-context','gemma26-factory','gemma4','gemma26-throughput','gemma12-vision','hauhau-qwen36']
   .filter(k => k in m);
 if (dead.length) { console.error('dead catalog entries still declared: ' + dead.join(',')); process.exit(1); }
 process.exit(0);
@@ -107,14 +107,14 @@ process.exit(0);
 
 NODE_CONTEXT_VALUE = r"""
 const d = require('json5').parse(require('fs').readFileSync('__REPO__/.opencode/agent-models.jsonc','utf8'));
-const e = (((d.provider || {})['strata-local'] || {}).models || {})['inkling-2-mini-sq-10'];
+const e = (((d.provider || {})['qwen4-local'] || {}).models || {})['qwen4-35b-a3b-abliterated'];
 console.log(e ? e.limit.context : 'missing');
 """
 
 PY_NO_BAD_BASEURL = r"""
 import re
 s = open('__REPO__/.opencode/agent-models.jsonc').read()
-bad = re.findall(r'"((?:strata|llamacpp)[^"]*)"\s*:\s*\{.*?"baseURL"\s*:\s*"[^"]*:8091[^"]*"', s, re.S)
+bad = re.findall(r'"((?:qwen4|strata|llamacpp)[^"]*)"\s*:\s*\{.*?"baseURL"\s*:\s*"[^"]*:8091[^"]*"', s, re.S)
 print(len(bad))
 """
 
@@ -211,7 +211,7 @@ def test_no_opencode_config_points_a_baseurl_at_the_bonsai_port_8093(repo_root):
 
 def test_agent_models_jsonc_defines_the_llamacpp_local_provider_t002545_t002633(repo_root):
     text = (repo_root / ".opencode" / "agent-models.jsonc").read_text(encoding="utf-8")
-    assert '"strata-local"' in text
+    assert '"qwen4-local"' in text
 
 
 def test_agent_models_jsonc_points_the_local_llama_cpp_provider_at_the_llm_proxy_not_at_8091_t002558(repo_root):
@@ -251,7 +251,7 @@ def test_t016419_dead_checkpoint_catalog_entries_are_removed(repo_root):
 
 
 def test_t900348_t900365_catalog_context_matches_c_and_port_of_the_llama_cpp_unit(repo_root):
-    unit = repo_root / "scripts" / "llm" / "inkling2-mini-strata.service"
+    unit = repo_root / "scripts" / "llm" / "qwen4-abliterated-llamacpp.service"
     text = unit.read_text(encoding="utf-8")
 
     def _second_fields(pattern):
@@ -261,7 +261,7 @@ def test_t900348_t900365_catalog_context_matches_c_and_port_of_the_llama_cpp_uni
                 values.append(match.group(0).split()[1])
         return values
 
-    assert "131072" in text, "131072 max-context fehlt in inkling2-mini-strata.service"
+    assert "131072" in text, "131072 ctx fehlt in qwen4-abliterated-llamacpp.service"
     port_values = _second_fields(r"--port [0-9]+")
     assert "\n".join(port_values) == "1919"
     status, output = _node(repo_root, NODE_CONTEXT_VALUE)

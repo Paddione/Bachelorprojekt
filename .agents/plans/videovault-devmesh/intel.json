@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "slug": "videovault-devmesh",
+    "ticket_id": "",
+    "generated_from": "main@017abc261",
+    "domains": [
+      "plan-authoring",
+      "dev-tooling",
+      "factory"
+    ],
+    "intel_sources": [
+      "grep",
+      "plan-lint",
+      "wc",
+      "-l"
+    ]
+  },
+  "impact_files": [
+    {
+      "path": "components/VideoVault/server/test/globalSetup.ts",
+      "language": "javascript",
+      "loc": 130,
+      "s1_limit": 900,
+      "s1_baseline": null,
+      "s1_budget": 770
+    },
+    {
+      "path": "components/VideoVault/vitest.server.config.ts",
+      "language": "javascript",
+      "loc": 27,
+      "s1_limit": 900,
+      "s1_baseline": null,
+      "s1_budget": 873
+    },
+    {
+      "path": "dev-local/components/videovault/*",
+      "language": "text",
+      "loc": 0,
+      "s1_limit": 0,
+      "s1_baseline": null,
+      "s1_budget": null
+    },
+    {
+      "path": "dev-local/core/kustomization.yaml",
+      "language": "config",
+      "loc": 257,
+      "s1_limit": 0,
+      "s1_baseline": null,
+      "s1_budget": null
+    },
+    {
+      "path": "tests/py/spec/devmesh/test_devmesh_dev_tools.py",
+      "language": "python",
+      "loc": 87,
+      "s1_limit": 800,
+      "s1_baseline": null,
+      "s1_budget": 713
+    }
+  ],
+  "symbols": [
+    {
+      "qualified_name": "components/VideoVault/server/test/globalSetup.ts:18:function docker(...args: string[]): string {",
+      "kind": "function",
+      "file": "components/VideoVault/server/test/globalSetup.ts",
+      "signature": "18:function docker(...args: string[]): string {(...)",
+      "type_text": "18:function docker(...args: string[]): string {(...)",
+      "source": "grep"
+    },
+    {
+      "qualified_name": "components/VideoVault/server/test/globalSetup.ts:109:function stopContainer(): void {",
+      "kind": "function",
+      "file": "components/VideoVault/server/test/globalSetup.ts",
+      "signature": "109:function stopContainer(): void {(...)",
+      "type_text": "109:function stopContainer(): void {(...)",
+      "source": "grep"
+    },
+    {
+      "qualified_name": "components/VideoVault/server/test/globalSetup.ts:127:  return () => {",
+      "kind": "function",
+      "file": "components/VideoVault/server/test/globalSetup.ts",
+      "signature": "127:  return () => {(...)",
+      "type_text": "127:  return () => {(...)",
+      "source": "grep"
+    },
+    {
+      "qualified_name": "components/VideoVault/server/test/globalSetup.ts:128:    stopContainer();",
+      "kind": "function",
+      "file": "components/VideoVault/server/test/globalSetup.ts",
+      "signature": "128:    stopContainer();(...)",
+      "type_text": "128:    stopContainer();(...)",
+      "source": "grep"
+    }
+  ],
+  "call_graph": {
+    "entrypoints": [],
+    "edges": []
+  },
+  "db_tables": [],
+  "api_contracts": [],
+  "external_types": [],
+  "risks": [
+    {
+      "note": "codebase-memory and LSP were not queried for this bundle — symbols/call_graph come from grep and may be incomplete.",
+      "severity": "warn"
+    }
+  ]
+}

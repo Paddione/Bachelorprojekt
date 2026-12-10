@@ -33,7 +33,7 @@ Lease-Guard, Budget-Ledger), `scripts/llm/plan-runner/harness.mjs` (Harness-Adap
   beim Start nicht erreichbar, setzt der Preflight die Direkt-Slots auf 0 und loggt die URL.
 - Cloud-Track: `opencode` im `PATH` und der Primär-Agent `plan-worker-muse` aus `.opencode/agent-models.jsonc`
   (nach `scripts/opencode-sync-agents.sh` auch in der globalen Config). `--cloud-slots 0` schaltet den Track ab.
-- Self-Track: `qwen38-gsq-iq3xxs.service` auf `:1919` mit 1 Slot und `-cram 12288` (`--cache-ram` hält den
+- Self-Track: `qwen4-abliterated-llamacpp.service` auf `:1919` mit 1 Slot (`Qwen4-35B-A3B` abliterated UD-IQ2_XS, 131072 ctx, MTP, Vision; hält den
   Orchestrator-Kontext im Host-RAM, während der Selbstaufruf den Slot belegt) und der Agent `plan-worker-self`.
   Antwortet `:1919` nicht, ist der Track aus. Reine Selbstausführung (`--direct-slots 0 --cloud-slots 0`) geht
   deshalb nur mit laufendem `:1919`.

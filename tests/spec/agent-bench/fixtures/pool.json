@@ -5,7 +5,7 @@
   "production_services": [],
   "models": [
     {
-      "id": "qwen38-27b",
+      "id": "qwen4-35b-a3b-abliterated",
       "label": "Fixture: produziert nichts, zeigt auf den Fake-Server",
       "engine": "api",
       "gpu": "remote",

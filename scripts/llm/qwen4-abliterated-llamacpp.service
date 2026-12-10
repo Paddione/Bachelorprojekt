@@ -1,0 +1,35 @@
+# systemd-User-Unit: Agentmodell auf :1919 = Qwen4-35B-A3B abliterated (SC117 UD-IQ2_XS) voll auf der RTX 5070 Ti.
+# Referenzkopie der produktiven Host-Unit (~/.config/systemd/user/qwen4-abliterated-llamacpp.service).
+# Modell: SC117/Qwen4-35B-A3B-abliterated-UD-GGUF UD-IQ2_XS + PLE ngram Q8_0 + mmproj-Qwen4-35B-A3B-BF16 (3060 Ti).
+# Engine: llama.cpp b13132 (CUDA 13.5), 131072 ctx, KV q8_0/q8_0, MTP n-max 3, Vision auf CUDA1.
+
+[Unit]
+Description=llama-server Qwen4-35B-A3B abliterated UD-IQ2_XS (RTX 5070 Ti, 131072 ctx, MTP, Vision auf 3060 Ti) auf :1919
+After=network.target
+
+[Service]
+Type=simple
+ExecCondition=%h/scripts/gpu-lease-guard.sh 1
+ExecCondition=/bin/sh -c '! python3 %h/scripts/gameplay_mode.py status --json 2>/dev/null | grep -q "\\"active\\": true"'
+Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+Environment=CUDA_VISIBLE_DEVICES=GPU-7dc4bd81-3a8d-c414-1751-f74dee8882f4,GPU-6b9ac882-e9e9-a364-4423-92d838536b86
+Environment=LD_LIBRARY_PATH=%h/opt/llama-b13132/llama-b13132
+WorkingDirectory=%h/models/qwen4-35b-a3b-abliterated-ud
+ExecStart=%h/opt/llama-b13132/llama-b13132/llama-server \
+  --model %h/models/qwen4-35b-a3b-abliterated-ud/UD-IQ2_XS/Qwen4-35B-A3B-abliterated-UD-IQ2_XS-00001-of-00002.gguf \
+  --ple %h/models/qwen4-35b-a3b-abliterated-ud/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf \
+  --mmproj %h/models/qwen4-35b-a3b-abliterated-ud/mmproj-Qwen4-35B-A3B-BF16.gguf --mmproj-device CUDA1 \
+  -ot per_layer_token_embd=CPU \
+  --device CUDA0 --n-gpu-layers 99 --threads 4 \
+  --ctx-size 131072 --parallel 1 --ubatch-size 256 \
+  --cache-type-k q8_0 --cache-type-v q8_0 \
+  --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-n-ubatch 32 \
+  --cache-type-k-draft q4_0 --cache-type-v-draft q4_0 \
+  --flash-attn on --jinja \
+  --reasoning-effort low \
+  --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 \
+  --alias qwen4-35b-a3b-abliterated \
+  --host 0.0.0.0 --port 1919
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=600

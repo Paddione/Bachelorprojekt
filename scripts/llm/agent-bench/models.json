@@ -8,19 +8,20 @@
     "3060ti": null
   },
   "production_services": [
-    "inkling2-mini-strata.service"
+    "qwen4-abliterated-llamacpp.service"
   ],
   "models": [
     {
-      "id": "qwen38-27b",
-      "label": "Inkling-2-Mini SQ-10 (Strata, produktiver Orchestrator)",
+      "id": "qwen4-35b-a3b-abliterated",
+      "label": "Qwen4-35B-A3B abliterated UD-IQ2_XS (llama.cpp :1919, produktiver Agent)",
       "engine": "llamacpp",
       "gpu": "5070ti",
       "port": 1919,
-      "service": "inkling2-mini-strata.service",
+      "service": "qwen4-abliterated-llamacpp.service",
       "start": null,
       "capabilities": [
-        "tools"
+        "tools",
+        "vision"
       ],
       "max_context": 131072,
       "enabled": true

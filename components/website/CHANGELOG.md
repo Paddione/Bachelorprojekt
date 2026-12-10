@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.456.0](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.455.3...website-v1.456.0) (2026-12-10)
+
+
+### Features
+
+* **agents:** replace stale qwen38/inkling refs with qwen4-35b-a3b-abliterated ([#7389](https://github.com/Paddione/Bachelorprojekt/issues/7389)) ([6f8a474](https://github.com/Paddione/Bachelorprojekt/commit/6f8a47476e407673683413e2cb7af4f50091fb43))
+
 ## [1.455.3](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.455.2...website-v1.455.3) (2026-11-28)
 
 

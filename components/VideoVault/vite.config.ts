@@ -21,12 +21,15 @@ export default defineConfig({
       : []),
   ],
   resolve: {
+    dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),
       "@shared": path.resolve(sharedRoot, "videovault"),
       "@assets": path.resolve(import.meta.dirname, "attached_assets"),
       "@design-system": path.resolve(sharedRoot, "design-system"),
       "@videovault-player": path.resolve(import.meta.dirname, "..", "..", "packages", "videovault-player", "src"),
+      "react": path.resolve(import.meta.dirname, "node_modules", "react"),
+      "react-dom": path.resolve(import.meta.dirname, "node_modules", "react-dom"),
     },
   },
   root: path.resolve(import.meta.dirname, "client"),

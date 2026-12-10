@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.456.1](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.0...website-v1.456.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **security:** devmesh-OIDC-Clients auf versiegelte Secrets synchronisieren, Proxys intern einloesen ([#7393](https://github.com/Paddione/Bachelorprojekt/issues/7393)) ([7f7bd66](https://github.com/Paddione/Bachelorprojekt/commit/7f7bd66345a913402067e93dd0462e3c01390f28))
+
 ## [1.456.0](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.455.3...website-v1.456.0) (2026-12-10)
 
 

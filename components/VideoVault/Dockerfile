@@ -13,8 +13,9 @@ RUN apt-get update \
      ca-certificates curl python3 build-essential \
   && rm -rf /var/lib/apt/lists/*
 
-# Shared player package first (source-only, consumed via alias)
-COPY packages/videovault-player/ /packages/videovault-player/
+# Shared player package first (source-only, consumed via alias; never copy its node_modules)
+COPY packages/videovault-player/src/ /packages/videovault-player/src/
+COPY packages/videovault-player/package.json /packages/videovault-player/package.json
 
 # Dependency manifests + build configs
 COPY components/VideoVault/package*.json ./

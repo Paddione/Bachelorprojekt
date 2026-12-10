@@ -159,6 +159,24 @@ domains:
       status: [302]
     manifest_source: dev-local/components/brain/ingress.yaml
 
+  - id: devmesh-videovault
+    host: videovault.${DEVMESH_DOMAIN}
+    mesh: devmesh
+    namespace: components
+    paths: ["/"]
+    service: oauth2-proxy-videovault:4180
+    auth: oidc
+    sso:
+      client_id: videovault
+      gate: oauth2-proxy
+      groups: [workspace-users]
+    owner_frontend: bp-ship
+    functions: [frontend, backend]
+    status: live
+    expect:
+      status: [302]
+    manifest_source: dev-local/components/videovault/ingress.yaml
+
   - id: devmesh-files
     host: files.${DEVMESH_DOMAIN}
     mesh: devmesh

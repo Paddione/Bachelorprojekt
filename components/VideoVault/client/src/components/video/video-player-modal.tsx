@@ -200,6 +200,10 @@ export function VideoPlayerModal({
     window.setTimeout(() => { touchActiveRef.current = false; }, 0);
   };
 
+  const libraryCaptureFrame: CaptureFrameFn = useCallback(async (src: string, timeSec: number) => {
+    return VideoThumbnailService.captureFrameAtTime(src, timeSec, 160);
+  }, []);
+
   const hasSource = video ? Boolean(getVideoSrc(video)) : false;
 
   if (!video) return null;
@@ -207,10 +211,6 @@ export function VideoPlayerModal({
   const source = toVideoSource(video);
   const effectiveDuration = videoRef.current?.duration && Number.isFinite(videoRef.current.duration)
     ? videoRef.current.duration : 0;
-
-  const libraryCaptureFrame: CaptureFrameFn = useCallback(async (src: string, timeSec: number) => {
-    return VideoThumbnailService.captureFrameAtTime(src, timeSec, 160);
-  }, []);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

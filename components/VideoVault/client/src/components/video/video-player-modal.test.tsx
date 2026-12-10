@@ -139,3 +139,20 @@ describe('VideoPlayerModal forward 10 minutes control', () => {
     expect(videoEl.currentTime).toBe(650);
   });
 });
+
+describe('VideoPlayerModal null-to-video transition (#7383)', () => {
+  beforeEach(() => {
+    (VideoUrlRegistry.get as any).mockReturnValue('blob:mock');
+  });
+
+  it('transitions from video=null to an active video without violating Rules of Hooks', () => {
+    const { rerender } = render(
+      <VideoPlayerModal video={null} isOpen={false} onClose={() => {}} />,
+    );
+    expect(screen.queryByTestId('player-surface')).toBeNull();
+
+    rerender(<VideoPlayerModal video={makeVideo()} isOpen={true} onClose={() => {}} />);
+    expect(screen.getByTestId('player-surface')).toBeTruthy();
+    expect(screen.getAllByTestId('text-video-title')[0].textContent).toBe('clip');
+  });
+});

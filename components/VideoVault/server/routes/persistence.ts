@@ -92,6 +92,7 @@ export async function bulkUpsertVideos(req: Request, res: Response) {
     rootKey: v.rootKey ?? (null as any),
     hashFast: v.hashFast || null,
     hashPerceptual: v.hashPerceptual || null,
+    processingStatus: v.processingStatus ?? (v.thumbnail ? 'completed' : 'pending'),
   }));
 
   if (rows.length === 0) return res.json({ upserted: 0 });
@@ -121,18 +122,19 @@ export async function bulkUpsertVideos(req: Request, res: Response) {
     .onConflictDoUpdate({
       target: videos.id,
       set: {
-        filename: (rows as any)[0].filename, // placeholders required by drizzle; real values taken per-row
-        displayName: (rows as any)[0].displayName,
-        path: (rows as any)[0].path,
-        size: (rows as any)[0].size,
-        lastModified: (rows as any)[0].lastModified,
-        metadata: (rows as any)[0].metadata,
-        categories: (rows as any)[0].categories,
-        customCategories: (rows as any)[0].customCategories,
-        thumbnail: (rows as any)[0].thumbnail,
-        rootKey: (rows as any)[0].rootKey,
-        hashFast: (rows as any)[0].hashFast,
-        hashPerceptual: (rows as any)[0].hashPerceptual,
+        filename: sql`excluded.filename`,
+        displayName: sql`excluded.display_name`,
+        path: sql`excluded.path`,
+        size: sql`excluded.size`,
+        lastModified: sql`excluded.last_modified`,
+        metadata: sql`excluded.metadata`,
+        categories: sql`excluded.categories`,
+        customCategories: sql`excluded.custom_categories`,
+        thumbnail: sql`excluded.thumbnail`,
+        rootKey: sql`excluded.root_key`,
+        hashFast: sql`excluded.hash_fast`,
+        hashPerceptual: sql`excluded.hash_perceptual`,
+        processingStatus: sql`excluded.processing_status`,
       },
     });
 

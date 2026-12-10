@@ -1,6 +1,7 @@
 # Goal: videovault-devmesh-revival
 
 health_probe: {"id":"G-VV01","title":"VideoVault im devmesh bereit","cmd":"kubectl --context devmesh -n workspace get deploy videovault -o jsonpath='{.status.readyReplicas}' 2>/dev/null | grep -qx 1 && echo 0 || echo 1","target":0}
+plan_refs: [.agents/plans/videovault-devmesh/tasks.md]
 
 ## Objective
 VideoVault läuft wieder dauerhaft unter `videovault.devmesh.korczewski.de` hinter oauth2-proxy/Pocket ID, mit Postgres-Persistenz und Uploads-PVC. Alle im README genannten Funktionen sind dort benutzbar und per Playwright-E2E gegen die Live-Instanz belegt.

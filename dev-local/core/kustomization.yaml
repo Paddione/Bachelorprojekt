@@ -33,6 +33,7 @@ resources:
   - gpu-endpoint.yaml
   - ingress.yaml
   - shared-db-backup.yaml
+  - pocket-id-secret-hash-sync.yaml
 
 # CPU-gebundene LLM- und DB-Dienste (T900191, design.md D4).
 components:
@@ -55,6 +56,9 @@ configMapGenerator:
   - name: shared-db-backup-script
     files:
       - db-backup.sh=../../scripts/devmesh/db-backup.sh
+  - name: pocket-id-secret-hash-sync-script
+    files:
+      - pocket-id-secret-hash-sync.sh=../../scripts/devmesh/pocket-id-secret-hash-sync.sh
 
 generatorOptions:
   disableNameSuffixHash: true

@@ -3408,6 +3408,12 @@
     "kind": "pytest"
   },
   {
+    "id": "devmesh/pocket_id_secret_hash_sync",
+    "file": "tests/py/spec/devmesh/test_pocket_id_secret_hash_sync.py",
+    "category": "devmesh",
+    "kind": "pytest"
+  },
+  {
     "id": "divergence-guard",
     "file": "tests/py/spec/remaining_domain_specs/test_divergence_guard.py",
     "category": "divergence-guard",

@@ -82,6 +82,12 @@ def test_videovault_on_devmesh(devmesh):
     assert "--client-id=videovault" in proxy["args"]
     assert "--upstream=http://videovault:80" in proxy["args"]
     assert "--redirect-url=https://videovault.devmesh.korczewski.de/oauth2/callback" in proxy["args"]
+    # Token/JWKS/Userinfo intern: der Hairpin ueber auth.devmesh.* scheitert an default-deny-egress.
+    internal = "http://pocket-id.workspace.svc.cluster.local:1411"
+    assert f"--redeem-url={internal}/api/oidc/token" in proxy["args"]
+    assert f"--oidc-jwks-url={internal}/.well-known/jwks.json" in proxy["args"]
+    assert f"--profile-url={internal}/api/oidc/userinfo" in proxy["args"]
+    assert "--oidc-issuer-url=https://auth.devmesh.korczewski.de" in proxy["args"]
     vv_docs = [d for (_, name), d in docs.items() if "videovault" in name]
     dumped = yaml.safe_dump_all(vv_docs)
     assert "localhost" not in dumped and "mentolder.de" not in dumped

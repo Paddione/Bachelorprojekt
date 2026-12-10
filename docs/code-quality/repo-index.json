@@ -5,7 +5,7 @@
       "id": "tests",
       "name": "Test suites (pytest + Playwright + vitest)",
       "owner_agent": "bp-ship",
-      "file_count": 1304,
+      "file_count": 1305,
       "files": [
         "components/website/test/fixtures/einvoice/kleinunternehmer.cii.xml",
         "components/website/test/fixtures/einvoice/mixed-rate.cii.xml",
@@ -417,6 +417,7 @@
         "tests/py/spec/devmesh/test_opencode_public.py",
         "tests/py/spec/devmesh/test_opencode_serve_args.py",
         "tests/py/spec/devmesh/test_opencode_writable_home.py",
+        "tests/py/spec/devmesh/test_pocket_id_secret_hash_sync.py",
         "tests/py/spec/e2e-vision-agent/test_api_state.py",
         "tests/py/spec/fleet/test_ai_services_scale_zero.py",
         "tests/py/spec/health-goals/test_health_pipeline_integrity.py",
@@ -3766,7 +3767,7 @@
       "id": "scripts-infra",
       "name": "Operational + build scripts",
       "owner_agent": "bp-build",
-      "file_count": 905,
+      "file_count": 906,
       "files": [
         "scripts/README.md",
         "scripts/add-whiteboard-library.py",
@@ -4016,6 +4017,7 @@
         "scripts/devmesh/longhorn-prereqs.sh",
         "scripts/devmesh/migrate-from-k3d.sh",
         "scripts/devmesh/onboard-machine.sh",
+        "scripts/devmesh/pocket-id-secret-hash-sync.sh",
         "scripts/devmesh/preflight.sh",
         "scripts/devmesh/prepare-bootable-ssd.sh",
         "scripts/devmesh/render-stack.sh",

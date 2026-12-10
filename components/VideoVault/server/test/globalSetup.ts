@@ -7,7 +7,8 @@ const CONTAINER_NAME = 'videovault-test-db';
 const TEST_DB_NAME = 'videovault_test';
 const TEST_DB_USER = 'videovault_user';
 const TEST_DB_PASS = 'videovault_test_pass';
-const TEST_DB_PORT = 5433;
+// Overridable when 5433 is taken on the host (e.g. by a kubectl port-forward).
+const TEST_DB_PORT = Number(process.env.VIDEOVAULT_TEST_DB_PORT ?? 5433);
 const PROJECT_ROOT = resolve(__dirname, '../..');
 
 const TEST_DB_URL = `postgresql://${TEST_DB_USER}:${TEST_DB_PASS}@localhost:${TEST_DB_PORT}/${TEST_DB_NAME}`;

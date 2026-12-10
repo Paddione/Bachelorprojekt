@@ -41,6 +41,7 @@ components:
   - ../components/voice
   - ../components/dev-pod
   - ../components/brain
+  - ../components/videovault
   - ../components/k1-embed
   - ../components/opencode
   - ../components/sessions

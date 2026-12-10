@@ -13,6 +13,7 @@ flowchart LR
         devmesh_auth["auth.${DEVMESH_DOMAIN}"]
         devmesh_mail["mail.${DEVMESH_DOMAIN}"]
         devmesh_brain["brain.${DEVMESH_DOMAIN}"]
+        devmesh_videovault["videovault.${DEVMESH_DOMAIN}"]
         devmesh_files["files.${DEVMESH_DOMAIN}"]
         devmesh_office["office.${DEVMESH_DOMAIN}"]
         devmesh_signaling["signaling.${DEVMESH_DOMAIN}"]
@@ -35,6 +36,7 @@ flowchart LR
     devmesh_auth --> owner_bp_ship
     devmesh_mail --> owner_bp_ship
     devmesh_brain --> owner_bp_ship
+    devmesh_videovault --> owner_bp_ship
     devmesh_files --> owner_bp_ship
     devmesh_office --> owner_bp_ship
     devmesh_signaling --> owner_bp_ship
@@ -52,9 +54,9 @@ flowchart LR
 
 | Funktion | Frontend | Hosts | Status |
 |---|---|---|---|
-| backend | bp-ship | `web.${DEVMESH_DOMAIN}` | live |
+| backend | bp-ship | `web.${DEVMESH_DOMAIN}`<br>`videovault.${DEVMESH_DOMAIN}` | live |
 | files | bp-ship | `files.${DEVMESH_DOMAIN}` | live |
-| frontend | bp-ship | `web.${PROD_DOMAIN}`<br>`web.${PROD_DOMAIN}`<br>`web.${DEVMESH_DOMAIN}`<br>`${WEBSITE_HOST}`<br>`${KORCZEWSKI_PROD_WEB_HOST}`<br>`${KORCZEWSKI_PROD_APEX_HOST}` | frozen/live |
+| frontend | bp-ship | `web.${PROD_DOMAIN}`<br>`web.${PROD_DOMAIN}`<br>`web.${DEVMESH_DOMAIN}`<br>`${WEBSITE_HOST}`<br>`videovault.${DEVMESH_DOMAIN}`<br>`${KORCZEWSKI_PROD_WEB_HOST}`<br>`${KORCZEWSKI_PROD_APEX_HOST}` | frozen/live |
 | mail | bp-ship | `mail.${DEVMESH_DOMAIN}` | live |
 | middleware | bp-ship | `auth.${DEVMESH_DOMAIN}` | live |
 | office | bp-ship | `office.${DEVMESH_DOMAIN}` | live |
@@ -109,6 +111,7 @@ flowchart LR
 | `office.${DEVMESH_DOMAIN}` | devmesh | components | collabora:9980 | open | bp-ship | office | live | dev-local/components/collabora/ingress.yaml |
 | `signaling.${DEVMESH_DOMAIN}` | devmesh | components | spreed-signaling:8080 | token | bp-ship | signaling | live | dev-local/components/talk/ingress.yaml |
 | `vault.${DEVMESH_DOMAIN}` | devmesh | components | vaultwarden:80 | open | bp-ship | secrets | live | dev-local/components/vaultwarden/ingress.yaml |
+| `videovault.${DEVMESH_DOMAIN}` | devmesh | components | oauth2-proxy-videovault:4180 | oidc | bp-ship | frontend, backend | live | dev-local/components/videovault/ingress.yaml |
 | `web.${DEVMESH_DOMAIN}` | devmesh | components | sdlc-console:8080 | oidc | bp-ship | frontend, backend | live | dev-local/core/ingress.yaml |
 | `web.${PROD_DOMAIN}` | prodmesh | website-korczewski | website:80 | open | bp-ship | frontend | live | prod-fleet/website-korczewski/website-ingress-web.yaml |
 | `web.${PROD_DOMAIN}` | prodmesh | website-staging | website:80 | open | bp-ship | frontend | frozen | prod-fleet/website-staging/website-ingress-web.yaml |

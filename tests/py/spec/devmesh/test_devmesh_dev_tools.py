@@ -63,3 +63,25 @@ def test_k1_embed_cronjob(devmesh):
     assert all("$JOB_ID" not in str(v) and "$MERGE_SHA" not in str(v) for v in env.values())
     # [#7006] SSOT scripts/lib/dense-embedding.mjs ist embeddinggemma-300m, kein bge-m3.
     assert env["LLM_EMBED_MODEL"] == "embeddinggemma-300m", env.get("LLM_EMBED_MODEL")
+
+
+def test_videovault_on_devmesh(devmesh):
+    """VideoVault lief bis #7055 in mentolder-Prod; seither nur noch auf devmesh (Goal videovault-devmesh-revival)."""
+    _, docs = devmesh
+    for name in ("videovault", "oauth2-proxy-videovault"):
+        assert docs["Deployment", name]["metadata"]["namespace"] == "workspace"
+    app = docs["Deployment", "videovault"]["spec"]["template"]["spec"]
+    assert app["nodeSelector"].get("storage") == "true"
+    assert any(v.get("persistentVolumeClaim", {}).get("claimName") == "videovault-uploads-pvc" for v in app["volumes"])
+    assert docs["PersistentVolumeClaim", "videovault-uploads-pvc"]["metadata"]["namespace"] == "workspace"
+    rules = docs["Ingress", "devmesh-videovault"]["spec"]["rules"]
+    assert [r["host"] for r in rules] == ["videovault.devmesh.korczewski.de"]
+    backend = rules[0]["http"]["paths"][0]["backend"]["service"]
+    assert backend == {"name": "oauth2-proxy-videovault", "port": {"number": 4180}}
+    proxy = docs["Deployment", "oauth2-proxy-videovault"]["spec"]["template"]["spec"]["containers"][-1]
+    assert "--client-id=videovault" in proxy["args"]
+    assert "--upstream=http://videovault:80" in proxy["args"]
+    assert "--redirect-url=https://videovault.devmesh.korczewski.de/oauth2/callback" in proxy["args"]
+    vv_docs = [d for (_, name), d in docs.items() if "videovault" in name]
+    dumped = yaml.safe_dump_all(vv_docs)
+    assert "localhost" not in dumped and "mentolder.de" not in dumped

@@ -5,9 +5,11 @@
 # per configMapGenerator eingebunden). Hintergrund: der Seed-Job legt fehlende Clients per API an,
 # Pocket ID erzeugt dabei ein eigenes Secret, das der Seed nach workspace-secrets schreibt. Auf
 # devmesh gehoert workspace-secrets einem SealedSecret; der Controller setzt den Wert zurueck und
-# jeder Login endet in `invalid_client`. Dieses Skript haengt den sha256 des versiegelten Werts als
-# zusaetzliches Credential an (Pocket ID v2.x: oidc_clients.credentials.secrets[] mit alg sha256,
-# hash hex, prefix = erste 4 Zeichen). Vorhandene Credentials bleiben unangetastet; idempotent.
+# jeder Login endet in `invalid_client`. Dieses Skript macht den sha256 des versiegelten Werts zum
+# einzigen Credential des Clients (Pocket ID v2.x: oidc_clients.credentials.secrets[] mit alg sha256,
+# hash hex, prefix = erste 4 Zeichen). Alle anderen Eintraege (von Pocket ID erzeugte Secrets, Hashes
+# vor einer Rotation des SealedSecrets) werden entfernt, damit Rotation alte Werte wirklich sperrt.
+# Idempotent: steht nur der aktuelle Hash drin, bleibt die Zeile unveraendert (ok).
 #
 # Env:  PGHOST/PGUSER/PGDATABASE/PGPASSWORD fuer psql (DB pocket_id)
 #       <SECRET_KEY> je Zeile in CLIENTS (leer -> Client wird uebersprungen)
@@ -80,23 +82,25 @@ echo "$CLIENTS" | {
     state=$(psql -X -At -v ON_ERROR_STOP=1 -v cid="$cid" -v h="$h" -v pf="$pf" <<'SQL'
 with c as (
   select id, credentials from oidc_clients where id = :'cid'
+), k as (
+  select (select s from jsonb_array_elements(coalesce(c.credentials->'secrets', '[]'::jsonb)) s
+           where s->>'hash' = :'h' limit 1) as keep,
+         coalesce(jsonb_array_length(c.credentials->'secrets'), 0) as total
+    from c
 ), upd as (
   update oidc_clients o
      set credentials = jsonb_set(
            coalesce(o.credentials, '{}'::jsonb), '{secrets}',
-           coalesce(o.credentials->'secrets', '[]'::jsonb) || jsonb_build_array(jsonb_build_object(
+           jsonb_build_array(coalesce(k.keep, jsonb_build_object(
              'id', gen_random_uuid()::text, 'alg', 'sha256', 'hash', :'h', 'prefix', :'pf',
-             'createdAt', to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'))))
-    from c
+             'createdAt', to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')))))
+    from c, k
    where o.id = c.id
-     and not exists (
-       select 1 from jsonb_array_elements(coalesce(c.credentials->'secrets', '[]'::jsonb)) s
-        where s->>'hash' = :'h')
-  returning o.id
+     and not (k.keep is not null and k.total = 1)
+  returning case when k.keep is null then 'replaced' else 'pruned' end as st
 )
 select case when not exists (select 1 from c) then 'missing'
-            when exists (select 1 from upd) then 'added'
-            else 'ok' end;
+            else coalesce((select st from upd), 'ok') end;
 SQL
 )
     echo "$state $cid"

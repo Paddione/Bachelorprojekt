@@ -89,7 +89,7 @@ esac
 sql=$(cat | tr '\\n' ' ')
 echo "$* || $sql" >> "$STUB_LOG"
 for a in "$@"; do case "$a" in cid=*) cid=${a#cid=} ;; esac; done
-case " $STUB_MISSING " in *" $cid "*) echo missing ;; *) echo added ;; esac
+case " $STUB_MISSING " in *" $cid "*) echo missing ;; *) echo replaced ;; esac
 """
 
 
@@ -115,7 +115,7 @@ def test_sync_registers_sha256_of_sealed_secret(repo_root, tmp_path, run_cmd):
     secret = "28dbdeadbeef" * 6
     res, calls = _run_sync(repo_root, tmp_path, run_cmd, {"POCKET_ID_VIDEOVAULT_SECRET": secret})
     assert res.returncode == 0, res.output
-    assert "added videovault" in res.output
+    assert "replaced videovault" in res.output
     assert "skip brain" in res.output
     assert len(calls) == 1
     call = calls[0]
@@ -131,7 +131,7 @@ def test_sync_fails_when_client_missing(repo_root, tmp_path, run_cmd):
                        {"POCKET_ID_BRAIN_SECRET": "x" * 40, "POCKET_ID_DOCS_SECRET": "y" * 40}, missing="brain")
     assert res.returncode == 1
     assert "missing brain" in res.output
-    assert "added docs" in res.output
+    assert "replaced docs" in res.output
 
 
 def test_sync_aborts_on_unknown_schema(repo_root, tmp_path, run_cmd):

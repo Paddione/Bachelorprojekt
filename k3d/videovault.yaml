@@ -85,11 +85,16 @@ spec:
               mountPath: /app/uploads
             - name: tmp
               mountPath: /tmp
+            # server/lib/logger.ts schreibt nach $CWD/logs; das Image legt /app/logs nicht an.
+            - name: logs
+              mountPath: /app/logs
       volumes:
         - name: uploads
           persistentVolumeClaim:
             claimName: videovault-uploads-pvc
         - name: tmp
+          emptyDir: {}
+        - name: logs
           emptyDir: {}
 ---
 apiVersion: v1

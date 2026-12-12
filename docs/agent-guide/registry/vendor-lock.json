@@ -14,8 +14,8 @@
           ".opencode/opencode.jsonc",
           ".opencode/package-lock.json"
         ],
-        "ref": "22f0b463e7a5e579904dd6211a520321035526f7",
-        "version": "v7.0.2"
+        "ref": "522986dabe61efd8bee711a6ffe30df679cf6195",
+        "version": "v7.1.0"
       }
     },
     "npm": {

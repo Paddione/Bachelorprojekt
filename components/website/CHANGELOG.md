@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.456.2](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.1...website-v1.456.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **mcp:** accept SHA-256 git OIDs in cbm-freshness and cover all indexed repos in normalize watchdog ([#7408](https://github.com/Paddione/Bachelorprojekt/issues/7408)) ([988a0a3](https://github.com/Paddione/Bachelorprojekt/commit/988a0a395f07eb24278d1676fda3d53837be89e4))
+
 ## [1.456.1](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.0...website-v1.456.1) (2026-12-10)
 
 

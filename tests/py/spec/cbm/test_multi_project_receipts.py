@@ -246,3 +246,31 @@ def test_resolve_keeps_explicit_subdir_repo(run_cmd, repo_root, tmp_path):
 
     root2, _head2 = mod.resolve(argparse.Namespace(repo=os.path.realpath(repo)))
     assert root2 == os.path.realpath(repo), root2
+
+
+def test_git_head_accepts_sha256_repository(run_cmd, repo_root, tmp_path):
+    """SHA-256 Git repositories (64-char OIDs, e.g. study-buddy) must produce a
+    valid HEAD hash instead of failing with head-unknown."""
+    repo = tmp_path / "sha256-repo"
+    repo.mkdir()
+    run_cmd(["git", "init", "--object-format=sha256", "-b", "main", str(repo)]).check()
+    run_cmd(["git", "-C", str(repo), "config", "user.email", "t@t.local"]).check()
+    run_cmd(["git", "-C", str(repo), "config", "user.name", "t"]).check()
+    (repo / "a.txt").write_text("hi\n", encoding="utf-8")
+    run_cmd(["git", "-C", str(repo), "add", "."]).check()
+    run_cmd(["git", "-C", str(repo), "commit", "-m", "init"]).check()
+
+    code = (
+        "import importlib.util, sys; "
+        "spec = importlib.util.spec_from_file_location('st', sys.argv[1]); "
+        "st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st); "
+        "h = st.git_head(sys.argv[2]); "
+        "print(h or 'NONE')"
+    )
+    res = run_cmd([
+        "python3", "-c", code,
+        str(repo_root / "scripts" / "mcp" / "cbm-freshness-state.py"),
+        str(repo),
+    ], timeout=60)
+    sha = res.stdout.strip()
+    assert len(sha) == 64 and all(c in "0123456789abcdef" for c in sha), sha

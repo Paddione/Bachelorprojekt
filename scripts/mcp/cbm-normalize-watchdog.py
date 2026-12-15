@@ -31,6 +31,10 @@ DEFAULT_PROJECTS = [
     "home-patrick-agentic-resources",
     "home-patrick-news-agent",
     "home-patrick-unsloth-boxes",
+    "home-patrick-unity-sandbox",
+    "home-patrick-study-buddy",
+    "home-patrick-mentolder-prod",
+    "home-patrick-opt-llama.cpp-src",
     "home-patrick-mcp-servers-task-runner",
 ]
 

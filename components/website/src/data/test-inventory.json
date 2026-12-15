@@ -1494,6 +1494,12 @@
     "kind": "pytest"
   },
   {
+    "id": "SHA-256",
+    "file": "tests/py/spec/cbm/test_multi_project_receipts.py",
+    "category": "SHA",
+    "kind": "pytest"
+  },
+  {
     "id": "T002196-1",
     "file": "tests/py/spec/native_ported/spec/test_website_interfaces.py",
     "category": "T002196",
@@ -2612,12 +2618,6 @@
   {
     "id": "cbm/k3_model_labels",
     "file": "tests/py/spec/cbm/test_k3_model_labels.py",
-    "category": "cbm",
-    "kind": "pytest"
-  },
-  {
-    "id": "cbm/multi_project_receipts",
-    "file": "tests/py/spec/cbm/test_multi_project_receipts.py",
     "category": "cbm",
     "kind": "pytest"
   },

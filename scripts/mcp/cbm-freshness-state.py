@@ -89,7 +89,7 @@ def git_head(repo):
         sha = out.decode("utf-8", "surrogateescape").strip()
     except Exception:
         return None
-    if len(sha) != 40:
+    if len(sha) not in (40, 64) or any(c not in "0123456789abcdef" for c in sha):
         return None
     return sha
 
@@ -104,7 +104,7 @@ def git_origin_main(repo):
         sha = out.decode("utf-8", "surrogateescape").strip()
     except Exception:
         return None
-    if len(sha) != 40:
+    if len(sha) not in (40, 64) or any(c not in "0123456789abcdef" for c in sha):
         return None
     return sha
 

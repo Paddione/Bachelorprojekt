@@ -22,6 +22,11 @@ spec:
         runAsUser: 1000
         fsGroup: 1000
         seccompProfile: {type: RuntimeDefault}
+      # Arch-Pin (2026-12-15): repo-sync:latest hat kein arm64-Manifest, der
+      # Rollout auf k3w-2 (arm64) hing in Init:ImagePullBackOff und blockierte
+      # die devmesh-workspace-Health; Node gpu-cluster ist seit 2026-12-10 tot.
+      # Pin auf amd64 (gpu-cluster2/gpu-cluster-3), bis repo-sync multi-arch baut.
+      nodeSelector: {kubernetes.io/arch: amd64}
       initContainers:
         - name: repo-sync
           image: ghcr.io/paddione/repo-sync:latest

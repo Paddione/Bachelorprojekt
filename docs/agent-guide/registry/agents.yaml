@@ -40,6 +40,16 @@ runtimes:
   # Entfernt: alibaba-intl-Drittschiene (qwen-cloud, helper-alibaba,
   # pro-alibaba, alibaba-primary) — 2-Rail-Entscheidung (Go + direkt).
   # Details siehe docs/agent-guide/registry/retired.md.
+  qwen4-nvfp4:
+    mode: primary
+    model: qwen4-freetoken/Qwen4-35B-A3B-NVFP4
+    write_capable: true
+    note: "PRIMARY: direct agentic engineering driver on local Qwen4-35B-A3B-NVFP4 via FreeToken :1921 (RTX 5070 Ti, DFlash 2, NVFP4 KV, 131072 ctx, Vision, reasoning high)."
+  local-nvfp4:
+    mode: subagent
+    model: qwen4-freetoken/Qwen4-35B-A3B-NVFP4
+    write_capable: true
+    note: "Dispatchable local implementation worker on Qwen4-35B-A3B-NVFP4 via FreeToken :1921 (RTX 5070 Ti, DFlash 2, NVFP4 KV, 131072 ctx, Vision, reasoning low, single slot queued)."
   local:
     mode: subagent
     model: qwen4-local/qwen4-35b-a3b-abliterated

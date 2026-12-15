@@ -83,3 +83,12 @@ def test_t900220_other_providers_are_not_touched(run_cmd, plugin):
                  '[{"role":"system","content":"A"},{"role":"system","content":"B"},{"role":"user","content":"hi"}]')
     assert res.returncode == 0, res.output
     assert res.output.splitlines()[0] == "system,system,user"
+
+
+def test_qwen4_freetoken_system_messages_are_merged(run_cmd, plugin):
+    res = _drive(run_cmd, plugin, "qwen4-freetoken",
+                 '[{"role":"system","content":"A"},{"role":"system","content":"B"},{"role":"user","content":"hi"}]')
+    assert res.returncode == 0, res.output
+    lines = res.output.splitlines()
+    assert lines[0] == "system,user"
+    assert lines[1] == '"A\\n\\nB"'

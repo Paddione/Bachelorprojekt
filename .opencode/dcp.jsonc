@@ -17,10 +17,12 @@
     //   40 % = 52428 → Nudge, der Prefill eines Wechsels bleibt kurz
     //   70 % = 91750 → Zwang, unter dem Compaction-Trigger
     "modelMinLimits": {
-      "qwen4-local/qwen4-35b-a3b-abliterated": "40%"
+      "qwen4-local/qwen4-35b-a3b-abliterated": "40%",
+      "qwen4-freetoken/Qwen4-35B-A3B-NVFP4": "40%"
     },
     "modelMaxLimits": {
-      "qwen4-local/qwen4-35b-a3b-abliterated": "70%"
+      "qwen4-local/qwen4-35b-a3b-abliterated": "70%",
+      "qwen4-freetoken/Qwen4-35B-A3B-NVFP4": "70%"
     },
     // "soft": Nudge verwendet sanften Hinweis statt Erzwang, um JSON-Parse-Schleifen
     // bei fehlerhaften LLM-Antworten während der Kompaktierung zu verhindern.

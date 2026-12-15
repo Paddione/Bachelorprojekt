@@ -83,45 +83,49 @@ function mergeSystemMessages(messages: ChatMessage[]): ChatMessage[] {
   return [mergedSystemMessage, ...otherMessages]
 }
 
+const PROVIDER_IDS: ReadonlyArray<string> = ["qwen4-local", "qwen4-freetoken"]
+
 export const SystemMessageMerge = async () => {
   return {
     config: async (cfg: any) => {
-      const provider = cfg?.provider?.["qwen4-local"]
-      if (!provider) return
+      for (const providerId of PROVIDER_IDS) {
+        const provider = cfg?.provider?.[providerId]
+        if (!provider) continue
 
-      provider.options = provider.options ?? {}
-      const upstream = provider.options.fetch ?? globalThis.fetch
+        provider.options = provider.options ?? {}
+        const upstream = provider.options.fetch ?? globalThis.fetch
 
-      provider.options.fetch = async (input: any, init?: any) => {
-        if (!init || typeof init.body !== "string") {
-          return upstream(input, init)
+        provider.options.fetch = async (input: any, init?: any) => {
+          if (!init || typeof init.body !== "string") {
+            return upstream(input, init)
+          }
+
+          let bodyObj: ChatRequestBody
+          try {
+            bodyObj = JSON.parse(init.body)
+          } catch {
+            return upstream(input, init)
+          }
+
+          if (!bodyObj || !Array.isArray(bodyObj.messages)) {
+            return upstream(input, init)
+          }
+
+          const newMessages = mergeSystemMessages(bodyObj.messages)
+          if (newMessages === bodyObj.messages) {
+            return upstream(input, init)
+          }
+
+          const newInit = {
+            ...init,
+            body: JSON.stringify({
+              ...bodyObj,
+              messages: newMessages,
+            }),
+          }
+
+          return upstream(input, newInit)
         }
-
-        let bodyObj: ChatRequestBody
-        try {
-          bodyObj = JSON.parse(init.body)
-        } catch {
-          return upstream(input, init)
-        }
-
-        if (!bodyObj || !Array.isArray(bodyObj.messages)) {
-          return upstream(input, init)
-        }
-
-        const newMessages = mergeSystemMessages(bodyObj.messages)
-        if (newMessages === bodyObj.messages) {
-          return upstream(input, init)
-        }
-
-        const newInit = {
-          ...init,
-          body: JSON.stringify({
-            ...bodyObj,
-            messages: newMessages,
-          }),
-        }
-
-        return upstream(input, newInit)
       }
     },
   }
@@ -131,7 +135,7 @@ export default {
   id: "system-message-merge",
   async setup(ctx: { session: { hook: (name: string, callback: (event: { model: { providerID: string }; request: Request }) => Promise<void>) => Promise<unknown> } }) {
     await ctx.session.hook("http.request", async (event) => {
-      if (event.model.providerID !== "qwen4-local") return
+      if (!PROVIDER_IDS.includes(event.model.providerID)) return
       let body: ChatRequestBody
       try { body = await event.request.clone().json() } catch { return }
       if (!Array.isArray(body?.messages)) return

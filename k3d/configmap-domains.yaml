@@ -37,7 +37,6 @@ data:
   OTEL_DOMAIN: "otel.localhost"
   MEDIAVIEWER_HOST: "mediaviewer.localhost"
   TERMINAL_HOST: "terminal.localhost"
-  VIDEOVAULT_DOMAIN: "videovault.localhost"
   STUDIO_DOMAIN: "studio.localhost"
   STUDIO_IMAGE: "studio-server:latest"
   # Interne wg-mesh-Endpunkte für das bge-Paar (T016422) — bewusst OHNE

@@ -65,32 +65,13 @@ def test_k1_embed_cronjob(devmesh):
     assert env["LLM_EMBED_MODEL"] == "embeddinggemma-300m", env.get("LLM_EMBED_MODEL")
 
 
-def test_videovault_on_devmesh(devmesh):
-    """VideoVault lief bis #7055 in mentolder-Prod; seither nur noch auf devmesh (Goal videovault-devmesh-revival)."""
+def test_videovault_isolated_from_devmesh(devmesh):
+    """VideoVault wurde in das eigene Repo Paddione/VideoVault + apps/agent-board/k8s isoliert."""
     _, docs = devmesh
-    for name in ("videovault", "oauth2-proxy-videovault"):
-        assert docs["Deployment", name]["metadata"]["namespace"] == "workspace"
-    app = docs["Deployment", "videovault"]["spec"]["template"]["spec"]
-    assert app["nodeSelector"].get("storage") == "true"
-    assert any(v.get("persistentVolumeClaim", {}).get("claimName") == "videovault-uploads-pvc" for v in app["volumes"])
-    # server/lib/logger.ts schreibt nach $CWD/logs; das Image legt /app/logs nicht an (runAsUser 1000 -> EACCES).
-    mounts = {m["mountPath"] for m in app["containers"][0]["volumeMounts"]}
-    assert "/app/logs" in mounts
-    assert docs["PersistentVolumeClaim", "videovault-uploads-pvc"]["metadata"]["namespace"] == "workspace"
-    rules = docs["Ingress", "devmesh-videovault"]["spec"]["rules"]
-    assert [r["host"] for r in rules] == ["videovault.devmesh.korczewski.de"]
-    backend = rules[0]["http"]["paths"][0]["backend"]["service"]
-    assert backend == {"name": "oauth2-proxy-videovault", "port": {"number": 4180}}
-    proxy = docs["Deployment", "oauth2-proxy-videovault"]["spec"]["template"]["spec"]["containers"][-1]
-    assert "--client-id=videovault" in proxy["args"]
-    assert "--upstream=http://videovault:80" in proxy["args"]
-    assert "--redirect-url=https://videovault.devmesh.korczewski.de/oauth2/callback" in proxy["args"]
-    # Token/JWKS/Userinfo intern: der Hairpin ueber auth.devmesh.* scheitert an default-deny-egress.
-    internal = "http://pocket-id.workspace.svc.cluster.local:1411"
-    assert f"--redeem-url={internal}/api/oidc/token" in proxy["args"]
-    assert f"--oidc-jwks-url={internal}/.well-known/jwks.json" in proxy["args"]
-    assert f"--profile-url={internal}/api/oidc/userinfo" in proxy["args"]
-    assert "--oidc-issuer-url=https://auth.devmesh.korczewski.de" in proxy["args"]
-    vv_docs = [d for (_, name), d in docs.items() if "videovault" in name]
-    dumped = yaml.safe_dump_all(vv_docs)
-    assert "localhost" not in dumped and "mentolder.de" not in dumped
+    for kind, name in (
+        ("Deployment", "videovault"),
+        ("Deployment", "oauth2-proxy-videovault"),
+        ("PersistentVolumeClaim", "videovault-uploads-pvc"),
+        ("Ingress", "devmesh-videovault"),
+    ):
+        assert (kind, name) not in docs, f"{kind}/{name} should no longer be rendered by devmesh-workspace"

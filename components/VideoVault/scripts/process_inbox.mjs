@@ -236,6 +236,8 @@ async function extractFrames(videoPath, outputDir) {
       '1',
       '-vf',
       `scale=${CONFIG.FRAME_WIDTH}:-1`,
+      '-strict',
+      'unofficial',
       '-q:v',
       '2',
       framePath,

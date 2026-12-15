@@ -73,6 +73,9 @@ def test_videovault_on_devmesh(devmesh):
     app = docs["Deployment", "videovault"]["spec"]["template"]["spec"]
     assert app["nodeSelector"].get("storage") == "true"
     assert any(v.get("persistentVolumeClaim", {}).get("claimName") == "videovault-uploads-pvc" for v in app["volumes"])
+    # server/lib/logger.ts schreibt nach $CWD/logs; das Image legt /app/logs nicht an (runAsUser 1000 -> EACCES).
+    mounts = {m["mountPath"] for m in app["containers"][0]["volumeMounts"]}
+    assert "/app/logs" in mounts
     assert docs["PersistentVolumeClaim", "videovault-uploads-pvc"]["metadata"]["namespace"] == "workspace"
     rules = docs["Ingress", "devmesh-videovault"]["spec"]["rules"]
     assert [r["host"] for r in rules] == ["videovault.devmesh.korczewski.de"]

@@ -18,7 +18,7 @@ the selected role: a research worker cannot create files; the primary plan worke
 may edit and create the files assigned to its partial.
 
 The worker pool has three slots sharing a provisional 98304-token KV allocation.
-Do not assume a private full context window or a 27B planner's capacity. Keep tool
+Do not assume a private full context window or a Qwen4-35B-A3B primary's capacity. Keep tool
 output focused and compact; summarize bulky output while retaining exact errors
 and relevant evidence. Escalate oversized or under-specified packets to the
 primary agent with a concrete blocker and the work already completed.

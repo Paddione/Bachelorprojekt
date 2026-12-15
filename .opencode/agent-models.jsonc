@@ -45,6 +45,37 @@
         }
       }
     },
+    // FreeToken :1921 (Qwen4-35B-A3B-NVFP4 + DFlash 2, NVFP4 KV, 131072 ctx, Vision).
+    "qwen4-freetoken": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "FreeToken :1921 (Qwen4-35B-A3B-NVFP4, RTX 5070 Ti, DFlash 2, NVFP4 KV, 131072 ctx)",
+      "options": {
+        "baseURL": "http://127.0.0.1:1921/v1",
+        "timeout": 1800000,
+        "chunkTimeout": 900000
+      },
+      "models": {
+        "Qwen4-35B-A3B-NVFP4": {
+          "name": "Qwen4-35B-A3B-NVFP4 (FreeToken :1921, RTX 5070 Ti, DFlash 2, NVFP4 KV, 131072 ctx, Vision)",
+          "reasoning": true,
+          "attachment": true,
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "variants": {
+            "low": { "reasoningEffort": "low" },
+            "high": { "reasoningEffort": "high" },
+            "xhigh": { "reasoningEffort": "xhigh" }
+          },
+          "limit": {
+            "context": 131072,
+            "input": 131072,
+            "output": 16384
+          }
+        }
+      }
+    },
     // OpenCode Zen/Go: "opencode-go" statt "opencode" (Zen) - Subscription-Tier
     // ($10/mo). Nur Modelle mit gemessener Bindung werden hier eingetragen
     // (verifiziert per `opencode run --model ...` IN-CLIENT — rohes curl wird
@@ -191,6 +222,43 @@
     }
   },
   "agent": {
+    // Direkter Agentic-Primary und dispatchbarer Worker auf FreeToken :1921
+    // (Qwen4-35B-A3B-NVFP4, DFlash 2, NVFP4 KV, 131072 ctx, Vision).
+    "qwen4-nvfp4": {
+      "description": "PRIMARY: direct agentic engineering driver on local Qwen4-35B-A3B-NVFP4 via FreeToken :1921 (RTX 5070 Ti, DFlash 2, NVFP4 KV, 131072 ctx, Vision, reasoning high). Full tools + fleet-workspace MCP; optional task dispatch to local-nvfp4, local, muse-4b, and exe-muse.",
+      "mode": "primary",
+      "model": "qwen4-freetoken/Qwen4-35B-A3B-NVFP4",
+      "variant": "high",
+      "prompt": "{file:./prompts/qwen4-nvfp4-primary.md}",
+      "color": "#10B981",
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "steps": 150,
+      "permission": {
+        "edit": "allow",
+        "write": "allow",
+        "bash": "allow",
+        "task": {
+          "local-nvfp4": "allow",
+          "local": "allow",
+          "muse-4b": "allow",
+          "exe-muse": "allow",
+          "reviewer": "allow"
+        }
+      }
+    },
+    "local-nvfp4": {
+      "description": "Local implementation worker on Qwen4-35B-A3B-NVFP4 via FreeToken :1921 (RTX 5070 Ti, DFlash 2, NVFP4 KV, 131072 ctx, Vision, reasoning low, single slot queued). Dispatchable leaf worker with edit/write/bash and per-packet budget_tokens.",
+      "mode": "subagent",
+      "model": "qwen4-freetoken/Qwen4-35B-A3B-NVFP4",
+      "variant": "low",
+      "prompt": "{file:./prompts/local-nvfp4-worker.md}",
+      "color": "#2DD4BF",
+      "temperature": 0.4,
+      "top_p": 0.95,
+      "steps": 60,
+      "permission": { "edit": "allow", "write": "allow", "bash": "allow", "task": "deny", "webfetch": "deny", "websearch": "deny" }
+    },
     // Der staerkere lokale Implementierungs-Subagent auf der 5070 Ti.
     // 2026-09-16: die fuenf Familien-Handles
     // (gptoss/devstral/gemma/gemma12/qwen38) zeigten alle auf dasselbe
@@ -289,6 +357,7 @@
         "webfetch": "deny",
         "websearch": "deny",
         "task": {
+          "local-nvfp4": "allow",
           "local": "allow",
           "vllm-4b": "allow",
           "reviewer": "allow",
@@ -312,6 +381,7 @@
         "webfetch": "deny",
         "websearch": "deny",
         "task": {
+          "local-nvfp4": "allow",
           "local": "allow",
           "vllm-4b": "allow",
           "exe-muse": "allow",
@@ -335,6 +405,7 @@
         "webfetch": "deny",
         "websearch": "deny",
         "task": {
+          "local-nvfp4": "allow",
           "local": "allow",
           "vllm-4b": "allow",
           "reviewer": "allow",

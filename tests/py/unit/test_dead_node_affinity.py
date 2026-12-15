@@ -106,13 +106,7 @@ def test_no_resource_dropped_by_all_consumers(built_overlays: dict[str, Path]):
         ('Ingress', 'workspace-ingress-brett'),
         ('NetworkPolicy', 'brett-ingress'),
         ('NetworkPolicy', 'brett-egress'),
-        # T016561: Videovault + Mediaviewer-Widget laufen nur noch in Dev.
-        ('Deployment', 'videovault'),
-        ('Service', 'videovault'),
-        ('PersistentVolumeClaim', 'videovault-uploads-pvc'),
-        ('Ingress', 'workspace-ingress-videovault'),
-        ('Deployment', 'oauth2-proxy-videovault'),
-        ('Service', 'oauth2-proxy-videovault'),
+        # T016561: Mediaviewer-Widget laeuft nur noch in Dev (VideoVault in eigenem Repo isoliert).
         ('Deployment', 'mediaviewer-widget'),
         ('Service', 'mediaviewer-widget'),
         ('Ingress', 'workspace-ingress-mediaviewer'),

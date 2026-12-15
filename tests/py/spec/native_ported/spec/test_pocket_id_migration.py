@@ -76,7 +76,6 @@ def _migrated_oauth2(P):
         k3d / "oauth2-proxy-comfy.yaml",
         k3d / "oauth2-proxy-brett.yaml",
         k3d / "oauth2-proxy-mediaviewer.yaml",
-        k3d / "oauth2-proxy-videovault.yaml",
         k3d / "oauth2-proxy-studio.yaml",
         k3d / "oauth2-proxy-docs.yaml",
         k3d / "dev-stack" / "oauth2-proxy-brainstorm.yaml",
@@ -271,10 +270,6 @@ def test_pocket_id_oauth2_proxy_brett_rewires_brett_oidc_secret_to_pocket_id_bre
 
 def test_pocket_id_oauth2_proxy_mediaviewer_rewires_mediaviewer_oidc_client_secret_to_pocket_id_mediaviewer_secret(P):
     _rewire(P, "oauth2-proxy-mediaviewer.yaml", "POCKET_ID_MEDIAVIEWER_SECRET", "MEDIAVIEWER_OIDC_CLIENT_SECRET")
-
-
-def test_pocket_id_oauth2_proxy_videovault_rewires_videovault_oidc_secret_to_pocket_id_videovault_secret(P):
-    _rewire(P, "oauth2-proxy-videovault.yaml", "POCKET_ID_VIDEOVAULT_SECRET", "VIDEOVAULT_OIDC_SECRET")
 
 
 def test_pocket_id_oauth2_proxy_studio_rewires_studio_oidc_secret_to_pocket_id_studio_secret(P):

@@ -40,17 +40,12 @@ def test_p1_website_dockerfile_has_syntax_and_npm_cache_mount(root):
 
 def test_p1_no_no_cache_in_switched_build_workflows(root):
     assert "--no-cache" not in _read(root, ".github/workflows/build-website.yml")
-    assert "--no-cache" not in _read(root, ".github/workflows/build-videovault.yml")
 
 
 def test_p1_website_workflow_uses_build_push_action_and_gha_cache_mode_max(root):
     text = _read(root, ".github/workflows/build-website.yml")
     assert "docker/build-push-action" in text
     assert "cache-to: type=gha,mode=max" in text
-
-
-def test_p1_videovault_workflow_uses_gha_cache_mode_max(root):
-    assert "cache-to: type=gha,mode=max" in _read(root, ".github/workflows/build-videovault.yml")
 
 
 def test_p1_transcriber_pip_layer_has_cache_mount_and_no_no_cache_dir(root):

@@ -65,10 +65,6 @@ resources:
   # Sessions Server (session-<slug>.sessions.mentolder.de)
   # Website egress: allow Prometheus queries from factory-observability API
   - website-allow-egress-monitoring.yaml
-  # VideoVault
-  - videovault-uploads-pvc.yaml
-  - videovault.yaml
-  - oauth2-proxy-videovault.yaml
   # Dev-Werkzeuge
   - mailpit.yaml
   # SSO-gated downloads (RustDesk MSI distribution — mentolder only)

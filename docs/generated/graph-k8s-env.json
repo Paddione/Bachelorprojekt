@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-06T13:31:39.675Z",
+  "generatedAt": "2026-12-15T16:58:29.803Z",
   "nodes": [
     {
       "id": "admin-actions-cleanup",
@@ -368,12 +368,6 @@
       "name": "oauth2-proxy-traefik"
     },
     {
-      "id": "oauth2-proxy-videovault",
-      "namespace": "mentolder",
-      "type": "Deployment",
-      "name": "oauth2-proxy-videovault"
-    },
-    {
       "id": "oauth2-proxy-web-korczewski",
       "namespace": "mentolder",
       "type": "Deployment",
@@ -474,12 +468,6 @@
       "namespace": "mentolder",
       "type": "Deployment",
       "name": "vaultwarden"
-    },
-    {
-      "id": "videovault",
-      "namespace": "mentolder",
-      "type": "Deployment",
-      "name": "videovault"
     },
     {
       "id": "website-korczewski",
@@ -1096,12 +1084,6 @@
       "kind": "initContainer"
     },
     {
-      "from": "videovault",
-      "to": "shared-db",
-      "via": "env:DATABASE_URL",
-      "kind": "env"
-    },
-    {
       "from": "website-korczewski",
       "to": "website",
       "via": "env:SESSIONS_DATABASE_URL",
@@ -1332,12 +1314,6 @@
     {
       "from": "traefik",
       "to": "oauth2-proxy-mediaviewer",
-      "via": "ingress",
-      "kind": "ingress"
-    },
-    {
-      "from": "traefik",
-      "to": "oauth2-proxy-videovault",
       "via": "ingress",
       "kind": "ingress"
     },
@@ -1692,12 +1668,6 @@
     {
       "from": "talk-recording",
       "to": "talk-recording",
-      "via": "selector",
-      "kind": "selector"
-    },
-    {
-      "from": "videovault",
-      "to": "videovault",
       "via": "selector",
       "kind": "selector"
     },
@@ -2069,18 +2039,6 @@
     },
     {
       "from": "admin-actions-cleanup",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "admin-actions-cleanup",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "admin-actions-cleanup",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -2183,18 +2141,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "admin-actions-cleanup",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "admin-actions-cleanup",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "admin-actions-cleanup",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -2573,18 +2519,6 @@
     },
     {
       "from": "admin-actions-prune",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "admin-actions-prune",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "admin-actions-prune",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -2687,18 +2621,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "admin-actions-prune",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "admin-actions-prune",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "admin-actions-prune",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -3065,18 +2987,6 @@
     },
     {
       "from": "sessions-purge",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "sessions-purge",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "sessions-purge",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -3179,18 +3089,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "sessions-purge",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "sessions-purge",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "sessions-purge",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -3545,18 +3443,6 @@
     },
     {
       "from": "appointment-reminders",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "appointment-reminders",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "appointment-reminders",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -3659,18 +3545,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "appointment-reminders",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "appointment-reminders",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "appointment-reminders",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -4013,18 +3887,6 @@
     },
     {
       "from": "db-backup",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "db-backup",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "db-backup",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -4127,18 +3989,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "db-backup",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "db-backup",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "db-backup",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -4469,18 +4319,6 @@
     },
     {
       "from": "db-restore-verify",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "db-restore-verify",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "db-restore-verify",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -4583,18 +4421,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "db-restore-verify",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "db-restore-verify",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "db-restore-verify",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -4913,18 +4739,6 @@
     },
     {
       "from": "brett",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "brett",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "brett",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -5027,18 +4841,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "brett",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "brett",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "brett",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -5345,18 +5147,6 @@
     },
     {
       "from": "billing-dunning-detection",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "billing-dunning-detection",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "billing-dunning-detection",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -5459,18 +5249,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "billing-dunning-detection",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "billing-dunning-detection",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "billing-dunning-detection",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -5765,18 +5543,6 @@
     },
     {
       "from": "monthly-billing",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "monthly-billing",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "monthly-billing",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -5879,18 +5645,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "monthly-billing",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "monthly-billing",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "monthly-billing",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -6173,18 +5927,6 @@
     },
     {
       "from": "scheduled-publish",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "scheduled-publish",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "scheduled-publish",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -6287,18 +6029,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "scheduled-publish",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "scheduled-publish",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "scheduled-publish",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -6569,18 +6299,6 @@
     },
     {
       "from": "oauth2-proxy-brainstorm",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-brainstorm",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-brainstorm",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -6683,18 +6401,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-brainstorm",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-brainstorm",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-brainstorm",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -6953,18 +6659,6 @@
     },
     {
       "from": "oauth2-proxy-dev",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-dev",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-dev",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -7067,18 +6761,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-dev",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-dev",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-dev",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -7325,18 +7007,6 @@
     },
     {
       "from": "oauth2-proxy-session-hub",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-session-hub",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-session-hub",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -7439,18 +7109,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-session-hub",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-session-hub",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-session-hub",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -7685,18 +7343,6 @@
     },
     {
       "from": "error-log-retention",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "error-log-retention",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "error-log-retention",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -7799,18 +7445,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "error-log-retention",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "error-log-retention",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "error-log-retention",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8033,18 +7667,6 @@
     },
     {
       "from": "knowledge-ingest-prs",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "knowledge-ingest-prs",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "knowledge-ingest-prs",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8147,18 +7769,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "knowledge-ingest-prs",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "knowledge-ingest-prs",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "knowledge-ingest-prs",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8369,18 +7979,6 @@
     },
     {
       "from": "knowledge-ingest-bugs",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "knowledge-ingest-bugs",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "knowledge-ingest-bugs",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8483,18 +8081,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "knowledge-ingest-bugs",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "knowledge-ingest-bugs",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "knowledge-ingest-bugs",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8693,18 +8279,6 @@
     },
     {
       "from": "knowledge-reindex-all",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "knowledge-reindex-all",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "knowledge-reindex-all",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8807,18 +8381,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "knowledge-reindex-all",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "knowledge-reindex-all",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "knowledge-reindex-all",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9005,18 +8567,6 @@
     },
     {
       "from": "nextcloud",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "nextcloud",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "nextcloud",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9119,18 +8669,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "nextcloud",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "nextcloud",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "nextcloud",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9305,18 +8843,6 @@
     },
     {
       "from": "notify-unread",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "notify-unread",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "notify-unread",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9419,18 +8945,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "notify-unread",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "notify-unread",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "notify-unread",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9593,18 +9107,6 @@
     },
     {
       "from": "oauth2-proxy-brett",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-brett",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-brett",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9707,18 +9209,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-brett",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-brett",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-brett",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9869,18 +9359,6 @@
     },
     {
       "from": "oauth2-proxy-comfy",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-comfy",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-comfy",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9983,18 +9461,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-comfy",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-comfy",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-comfy",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10133,18 +9599,6 @@
     },
     {
       "from": "oauth2-proxy-downloads",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-downloads",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-downloads",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10247,18 +9701,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-downloads",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-downloads",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-downloads",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10385,18 +9827,6 @@
     },
     {
       "from": "oauth2-proxy-mailpit",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-mailpit",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-mailpit",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10499,18 +9929,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-mailpit",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-mailpit",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-mailpit",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10625,18 +10043,6 @@
     },
     {
       "from": "oauth2-proxy-massage-korczewski",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-massage-korczewski",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-massage-korczewski",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10745,18 +10151,6 @@
     },
     {
       "from": "oauth2-proxy-massage-korczewski",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "oauth2-proxy-massage-korczewski",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-massage-korczewski",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10853,18 +10247,6 @@
     },
     {
       "from": "oauth2-proxy-mediaviewer",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-mediaviewer",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-mediaviewer",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10973,18 +10355,6 @@
     },
     {
       "from": "oauth2-proxy-mediaviewer",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "oauth2-proxy-mediaviewer",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-mediaviewer",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11069,18 +10439,6 @@
     },
     {
       "from": "oauth2-proxy-rustdesk-web",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-rustdesk-web",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-rustdesk-web",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11189,18 +10547,6 @@
     },
     {
       "from": "oauth2-proxy-rustdesk-web",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "oauth2-proxy-rustdesk-web",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-rustdesk-web",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11273,18 +10619,6 @@
     },
     {
       "from": "oauth2-proxy-studio",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-studio",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-studio",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11387,18 +10721,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-studio",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-studio",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-studio",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11465,18 +10787,6 @@
     },
     {
       "from": "oauth2-proxy-terminal",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-terminal",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-terminal",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11579,18 +10889,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-terminal",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-terminal",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-terminal",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11645,18 +10943,6 @@
     },
     {
       "from": "oauth2-proxy-traefik",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-traefik",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-traefik",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11759,18 +11045,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-traefik",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-traefik",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-traefik",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11824,174 +11098,6 @@
       "kind": "secret"
     },
     {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-web-korczewski",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-web-korczewski",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "pocket-id",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "pocket-id",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "oauth2-proxy-recovery",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-recovery",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "sdlc-console",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "sdlc-console",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "shared-db",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "shared-db",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "studio-server",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "studio-server",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "spreed-signaling",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "spreed-signaling",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "talk-recording",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "talk-recording",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "vaultwarden",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "vaultwarden",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "whiteboard",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "whiteboard",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "talk-transcriber",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "talk-transcriber",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-videovault",
-      "to": "dev-db-refresh",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "dev-db-refresh",
-      "to": "oauth2-proxy-videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
       "from": "oauth2-proxy-web-korczewski",
       "to": "pocket-id",
       "via": "secret:workspace-secrets",
@@ -12083,18 +11189,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "oauth2-proxy-web-korczewski",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-web-korczewski",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
       "to": "oauth2-proxy-web-korczewski",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12233,18 +11327,6 @@
     },
     {
       "from": "pocket-id",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "pocket-id",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "pocket-id",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12365,18 +11447,6 @@
     },
     {
       "from": "oauth2-proxy-recovery",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "oauth2-proxy-recovery",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-recovery",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12485,18 +11555,6 @@
     },
     {
       "from": "sdlc-console",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "sdlc-console",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "sdlc-console",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12593,18 +11651,6 @@
     },
     {
       "from": "shared-db",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "shared-db",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "shared-db",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12689,18 +11735,6 @@
     },
     {
       "from": "studio-server",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "studio-server",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "studio-server",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12773,18 +11807,6 @@
     },
     {
       "from": "spreed-signaling",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "spreed-signaling",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "spreed-signaling",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12845,18 +11867,6 @@
     },
     {
       "from": "talk-recording",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "talk-recording",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "talk-recording",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12905,18 +11915,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "vaultwarden",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "vaultwarden",
       "to": "whiteboard",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12960,54 +11958,6 @@
     {
       "from": "dev-db-refresh",
       "to": "vaultwarden",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "whiteboard",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "whiteboard",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "talk-transcriber",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "talk-transcriber",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "videovault",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "videovault",
-      "to": "dev-db-refresh",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "dev-db-refresh",
-      "to": "videovault",
       "via": "secret:workspace-secrets",
       "kind": "secret"
     },

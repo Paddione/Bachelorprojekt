@@ -1,6 +1,6 @@
 # Architektur — Living Docs
 
-104 Services · 2136 Abhängigkeitskanten · 316 API-Endpoints
+102 Services · 1963 Abhängigkeitskanten · 316 API-Endpoints
 
 ## Service-Map
 
@@ -72,7 +72,6 @@ flowchart LR
   oauth2_proxy_studio["oauth2-proxy-studio"]:::default
   oauth2_proxy_terminal["oauth2-proxy-terminal"]:::default
   oauth2_proxy_traefik["oauth2-proxy-traefik"]:::default
-  oauth2_proxy_videovault["oauth2-proxy-videovault"]:::default
   oauth2_proxy_web_korczewski["oauth2-proxy-web-korczewski"]:::default
   collabora["collabora"]:::default
   pocket_id["pocket-id"]:::default
@@ -90,7 +89,6 @@ flowchart LR
   talk_recording["talk-recording"]:::default
   tests_results_retention["tests-results-retention"]:::default
   vaultwarden["vaultwarden"]:::default
-  videovault["videovault"]:::default
   website_korczewski["website-korczewski"]:::default
   website_massage["website-massage"]:::default
   whiteboard["whiteboard"]:::default
@@ -176,7 +174,6 @@ flowchart LR
   vaultwarden -->|"DATABASE_URL"| shared_db
   vaultwarden -->|"configmap:domain-c…"| brett
   vaultwarden -->|"configmap:domain-c…"| traefik
-  videovault -->|"DATABASE_URL"| shared_db
   website_korczewski -->|"SESSIONS_DATABASE_…"| website
   website_korczewski -->|"configmap:website-…"| nextcloud
   website_korczewski -->|"configmap:website-…"| brett
@@ -212,7 +209,6 @@ flowchart LR
   traefik -->|"ingress"| oauth2_proxy_brett
   traefik -->|"ingress"| oauth2_proxy_comfy
   traefik -->|"ingress"| oauth2_proxy_mediaviewer
-  traefik -->|"ingress"| oauth2_proxy_videovault
   traefik -->|"ingress"| oauth2_proxy_studio
   traefik -->|"ingress"| oauth2_proxy_rustdesk_web
   traefik -->|"ingress"| oauth2_proxy_terminal
@@ -272,7 +268,6 @@ flowchart LR
   nats -->|"selector"| nats
   spreed_signaling -->|"selector"| spreed_signaling
   talk_recording -->|"selector"| talk_recording
-  videovault -->|"selector"| videovault
   website_korczewski -->|"selector"| website_korczewski
   website_massage -->|"selector"| website_massage
   whiteboard -->|"selector"| whiteboard
@@ -334,8 +329,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| admin_actions_cleanup
   admin_actions_cleanup -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| admin_actions_cleanup
-  admin_actions_cleanup -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| admin_actions_cleanup
   admin_actions_cleanup -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| admin_actions_cleanup
   admin_actions_cleanup -->|"secret:workspace-s…"| pocket_id
@@ -353,8 +346,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| admin_actions_cleanup
   admin_actions_cleanup -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| admin_actions_cleanup
-  admin_actions_cleanup -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| admin_actions_cleanup
   admin_actions_cleanup -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| admin_actions_cleanup
   admin_actions_cleanup -->|"secret:workspace-s…"| talk_transcriber
@@ -417,8 +408,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| admin_actions_prune
   admin_actions_prune -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| admin_actions_prune
-  admin_actions_prune -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| admin_actions_prune
   admin_actions_prune -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| admin_actions_prune
   admin_actions_prune -->|"secret:workspace-s…"| pocket_id
@@ -436,8 +425,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| admin_actions_prune
   admin_actions_prune -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| admin_actions_prune
-  admin_actions_prune -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| admin_actions_prune
   admin_actions_prune -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| admin_actions_prune
   admin_actions_prune -->|"secret:workspace-s…"| talk_transcriber
@@ -498,8 +485,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| sessions_purge
   sessions_purge -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| sessions_purge
-  sessions_purge -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| sessions_purge
   sessions_purge -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| sessions_purge
   sessions_purge -->|"secret:workspace-s…"| pocket_id
@@ -518,8 +503,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| sessions_purge
   sessions_purge -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| sessions_purge
-  sessions_purge -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| sessions_purge
   sessions_purge -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| sessions_purge
   sessions_purge -->|"secret:workspace-s…"| talk_transcriber
@@ -578,8 +561,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| appointment_reminders
   appointment_reminders -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| appointment_reminders
-  appointment_reminders -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| appointment_reminders
   appointment_reminders -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| appointment_reminders
   appointment_reminders -->|"secret:workspace-s…"| pocket_id
@@ -598,8 +579,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| appointment_reminders
   appointment_reminders -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| appointment_reminders
-  appointment_reminders -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| appointment_reminders
   appointment_reminders -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| appointment_reminders
   appointment_reminders -->|"secret:workspace-s…"| talk_transcriber
@@ -655,8 +634,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| db_backup
   db_backup -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| db_backup
-  db_backup -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| db_backup
   db_backup -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| db_backup
   db_backup -->|"secret:workspace-s…"| pocket_id
@@ -673,8 +650,6 @@ flowchart LR
   db_backup -->|"secret:workspace-s…"| talk_recording
   talk_recording -->|"secret:workspace-s…"| db_backup
   vaultwarden -->|"secret:workspace-s…"| db_backup
-  db_backup -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| db_backup
   db_backup -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| db_backup
   db_backup -->|"secret:workspace-s…"| talk_transcriber
@@ -729,8 +704,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| db_restore_verify
   db_restore_verify -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| db_restore_verify
-  db_restore_verify -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| db_restore_verify
   db_restore_verify -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| db_restore_verify
   db_restore_verify -->|"secret:workspace-s…"| pocket_id
@@ -748,8 +721,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| db_restore_verify
   db_restore_verify -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| db_restore_verify
-  db_restore_verify -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| db_restore_verify
   db_restore_verify -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| db_restore_verify
   db_restore_verify -->|"secret:workspace-s…"| talk_transcriber
@@ -800,8 +771,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| brett
   brett -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| brett
-  brett -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| brett
   brett -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| brett
   brett -->|"secret:workspace-s…"| pocket_id
@@ -816,8 +785,6 @@ flowchart LR
   brett -->|"secret:workspace-s…"| talk_recording
   talk_recording -->|"secret:workspace-s…"| brett
   brett -->|"secret:workspace-s…"| vaultwarden
-  brett -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| brett
   brett -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| brett
   brett -->|"secret:workspace-s…"| talk_transcriber
@@ -868,8 +835,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| billing_dunning_detection
   billing_dunning_detection -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| billing_dunning_detection
-  billing_dunning_detection -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| billing_dunning_detection
   billing_dunning_detection -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| billing_dunning_detection
   billing_dunning_detection -->|"secret:workspace-s…"| pocket_id
@@ -888,8 +853,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| billing_dunning_detection
   billing_dunning_detection -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| billing_dunning_detection
-  billing_dunning_detection -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| billing_dunning_detection
   billing_dunning_detection -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| billing_dunning_detection
   billing_dunning_detection -->|"secret:workspace-s…"| talk_transcriber
@@ -938,8 +901,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| monthly_billing
   monthly_billing -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| monthly_billing
-  monthly_billing -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| monthly_billing
   monthly_billing -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| monthly_billing
   monthly_billing -->|"secret:workspace-s…"| pocket_id
@@ -958,8 +919,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| monthly_billing
   monthly_billing -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| monthly_billing
-  monthly_billing -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| monthly_billing
   monthly_billing -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| monthly_billing
   monthly_billing -->|"secret:workspace-s…"| talk_transcriber
@@ -1006,8 +965,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| scheduled_publish
   scheduled_publish -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| scheduled_publish
-  scheduled_publish -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| scheduled_publish
   scheduled_publish -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| scheduled_publish
   scheduled_publish -->|"secret:workspace-s…"| pocket_id
@@ -1026,8 +983,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| scheduled_publish
   scheduled_publish -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| scheduled_publish
-  scheduled_publish -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| scheduled_publish
   scheduled_publish -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| scheduled_publish
   scheduled_publish -->|"secret:workspace-s…"| talk_transcriber
@@ -1072,8 +1027,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
   oauth2_proxy_brainstorm -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
-  oauth2_proxy_brainstorm -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
   oauth2_proxy_brainstorm -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
   oauth2_proxy_brainstorm -->|"secret:workspace-s…"| pocket_id
@@ -1092,8 +1045,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
   oauth2_proxy_brainstorm -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
-  oauth2_proxy_brainstorm -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
   oauth2_proxy_brainstorm -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
   oauth2_proxy_brainstorm -->|"secret:workspace-s…"| talk_transcriber
@@ -1136,8 +1087,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_dev
   oauth2_proxy_dev -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_dev
-  oauth2_proxy_dev -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_dev
   oauth2_proxy_dev -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_dev
   oauth2_proxy_dev -->|"secret:workspace-s…"| pocket_id
@@ -1156,8 +1105,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_dev
   oauth2_proxy_dev -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_dev
-  oauth2_proxy_dev -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_dev
   oauth2_proxy_dev -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_dev
   oauth2_proxy_dev -->|"secret:workspace-s…"| talk_transcriber
@@ -1198,8 +1145,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_session_hub
   oauth2_proxy_session_hub -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_session_hub
-  oauth2_proxy_session_hub -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_session_hub
   oauth2_proxy_session_hub -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_session_hub
   oauth2_proxy_session_hub -->|"secret:workspace-s…"| pocket_id
@@ -1218,8 +1163,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_session_hub
   oauth2_proxy_session_hub -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_session_hub
-  oauth2_proxy_session_hub -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_session_hub
   oauth2_proxy_session_hub -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_session_hub
   oauth2_proxy_session_hub -->|"secret:workspace-s…"| talk_transcriber
@@ -1258,8 +1201,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| error_log_retention
   error_log_retention -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| error_log_retention
-  error_log_retention -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| error_log_retention
   error_log_retention -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| error_log_retention
   error_log_retention -->|"secret:workspace-s…"| pocket_id
@@ -1278,8 +1219,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| error_log_retention
   error_log_retention -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| error_log_retention
-  error_log_retention -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| error_log_retention
   error_log_retention -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| error_log_retention
   error_log_retention -->|"secret:workspace-s…"| talk_transcriber
@@ -1316,8 +1255,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| knowledge_ingest_prs
   knowledge_ingest_prs -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| knowledge_ingest_prs
-  knowledge_ingest_prs -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| knowledge_ingest_prs
   knowledge_ingest_prs -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| knowledge_ingest_prs
   knowledge_ingest_prs -->|"secret:workspace-s…"| pocket_id
@@ -1335,8 +1272,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| knowledge_ingest_prs
   knowledge_ingest_prs -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| knowledge_ingest_prs
-  knowledge_ingest_prs -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| knowledge_ingest_prs
   knowledge_ingest_prs -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| knowledge_ingest_prs
   knowledge_ingest_prs -->|"secret:workspace-s…"| talk_transcriber
@@ -1371,8 +1306,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| knowledge_ingest_bugs
   knowledge_ingest_bugs -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| knowledge_ingest_bugs
-  knowledge_ingest_bugs -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| knowledge_ingest_bugs
   knowledge_ingest_bugs -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| knowledge_ingest_bugs
   knowledge_ingest_bugs -->|"secret:workspace-s…"| pocket_id
@@ -1390,8 +1323,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| knowledge_ingest_bugs
   knowledge_ingest_bugs -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| knowledge_ingest_bugs
-  knowledge_ingest_bugs -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| knowledge_ingest_bugs
   knowledge_ingest_bugs -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| knowledge_ingest_bugs
   knowledge_ingest_bugs -->|"secret:workspace-s…"| talk_transcriber
@@ -1424,8 +1355,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| knowledge_reindex_all
   knowledge_reindex_all -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| knowledge_reindex_all
-  knowledge_reindex_all -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| knowledge_reindex_all
   knowledge_reindex_all -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| knowledge_reindex_all
   knowledge_reindex_all -->|"secret:workspace-s…"| pocket_id
@@ -1443,8 +1372,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| knowledge_reindex_all
   knowledge_reindex_all -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| knowledge_reindex_all
-  knowledge_reindex_all -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| knowledge_reindex_all
   knowledge_reindex_all -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| knowledge_reindex_all
   knowledge_reindex_all -->|"secret:workspace-s…"| talk_transcriber
@@ -1475,8 +1402,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| nextcloud
   nextcloud -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| nextcloud
-  nextcloud -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| nextcloud
   nextcloud -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| nextcloud
   nextcloud -->|"secret:workspace-s…"| pocket_id
@@ -1492,8 +1417,6 @@ flowchart LR
   nextcloud -->|"secret:workspace-s…"| talk_recording
   nextcloud -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| nextcloud
-  nextcloud -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| nextcloud
   nextcloud -->|"secret:workspace-s…"| whiteboard
   nextcloud -->|"secret:workspace-s…"| talk_transcriber
   nextcloud -->|"secret:workspace-s…"| ddns_updater
@@ -1520,8 +1443,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| notify_unread
   notify_unread -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| notify_unread
-  notify_unread -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| notify_unread
   notify_unread -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| notify_unread
   notify_unread -->|"secret:workspace-s…"| pocket_id
@@ -1540,8 +1461,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| notify_unread
   notify_unread -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| notify_unread
-  notify_unread -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| notify_unread
   notify_unread -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| notify_unread
   notify_unread -->|"secret:workspace-s…"| talk_transcriber
@@ -1568,8 +1487,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_brett
   oauth2_proxy_brett -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_brett
-  oauth2_proxy_brett -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_brett
   oauth2_proxy_brett -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_brett
   oauth2_proxy_brett -->|"secret:workspace-s…"| pocket_id
@@ -1588,8 +1505,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_brett
   oauth2_proxy_brett -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_brett
-  oauth2_proxy_brett -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_brett
   oauth2_proxy_brett -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_brett
   oauth2_proxy_brett -->|"secret:workspace-s…"| talk_transcriber
@@ -1614,8 +1529,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_comfy
   oauth2_proxy_comfy -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_comfy
-  oauth2_proxy_comfy -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_comfy
   oauth2_proxy_comfy -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_comfy
   oauth2_proxy_comfy -->|"secret:workspace-s…"| pocket_id
@@ -1634,8 +1547,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_comfy
   oauth2_proxy_comfy -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_comfy
-  oauth2_proxy_comfy -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_comfy
   oauth2_proxy_comfy -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_comfy
   oauth2_proxy_comfy -->|"secret:workspace-s…"| talk_transcriber
@@ -1658,8 +1569,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_downloads
   oauth2_proxy_downloads -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_downloads
-  oauth2_proxy_downloads -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_downloads
   oauth2_proxy_downloads -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_downloads
   oauth2_proxy_downloads -->|"secret:workspace-s…"| pocket_id
@@ -1678,8 +1587,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_downloads
   oauth2_proxy_downloads -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_downloads
-  oauth2_proxy_downloads -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_downloads
   oauth2_proxy_downloads -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_downloads
   oauth2_proxy_downloads -->|"secret:workspace-s…"| talk_transcriber
@@ -1700,8 +1607,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_mailpit
   oauth2_proxy_mailpit -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_mailpit
-  oauth2_proxy_mailpit -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_mailpit
   oauth2_proxy_mailpit -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_mailpit
   oauth2_proxy_mailpit -->|"secret:workspace-s…"| pocket_id
@@ -1720,8 +1625,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_mailpit
   oauth2_proxy_mailpit -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_mailpit
-  oauth2_proxy_mailpit -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_mailpit
   oauth2_proxy_mailpit -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_mailpit
   oauth2_proxy_mailpit -->|"secret:workspace-s…"| talk_transcriber
@@ -1740,8 +1643,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
   oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
-  oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
   oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
   oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| pocket_id
@@ -1760,8 +1661,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
   oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
-  oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
   oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
   oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| talk_transcriber
@@ -1778,8 +1677,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
   oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
-  oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
   oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
   oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| pocket_id
@@ -1798,8 +1695,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
   oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
-  oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
   oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
   oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| talk_transcriber
@@ -1814,8 +1709,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
   oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
-  oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
   oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
   oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| pocket_id
@@ -1834,8 +1727,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
   oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
-  oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
   oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
   oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| talk_transcriber
@@ -1848,8 +1739,6 @@ flowchart LR
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_studio -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_studio
-  oauth2_proxy_studio -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_studio -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_studio -->|"secret:workspace-s…"| pocket_id
@@ -1868,8 +1757,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_studio -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_studio
-  oauth2_proxy_studio -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_studio -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_studio -->|"secret:workspace-s…"| talk_transcriber
@@ -1880,8 +1767,6 @@ flowchart LR
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_terminal
-  oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_terminal
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_terminal
   oauth2_proxy_terminal -->|"secret:workspace-s…"| pocket_id
@@ -1900,8 +1785,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_terminal
   oauth2_proxy_terminal -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_terminal
-  oauth2_proxy_terminal -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_terminal
   oauth2_proxy_terminal -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_terminal
   oauth2_proxy_terminal -->|"secret:workspace-s…"| talk_transcriber
@@ -1910,8 +1793,6 @@ flowchart LR
   ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_terminal
   oauth2_proxy_terminal -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_terminal
-  oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| pocket_id
@@ -1930,8 +1811,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_traefik
-  oauth2_proxy_traefik -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| talk_transcriber
@@ -1940,34 +1819,6 @@ flowchart LR
   ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_traefik
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
-  oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| pocket_id
-  pocket_id -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| oauth2_proxy_recovery
-  oauth2_proxy_recovery -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| sdlc_console
-  sdlc_console -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| shared_db
-  shared_db -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| studio_server
-  studio_server -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| spreed_signaling
-  spreed_signaling -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| talk_recording
-  talk_recording -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| vaultwarden
-  vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| whiteboard
-  whiteboard -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| talk_transcriber
-  talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_videovault
-  oauth2_proxy_videovault -->|"secret:workspace-s…"| dev_db_refresh
-  dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_videovault
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| pocket_id
   pocket_id -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| oauth2_proxy_recovery
@@ -1984,8 +1835,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
-  oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| talk_transcriber
@@ -2007,8 +1856,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| pocket_id
   pocket_id -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| pocket_id
-  pocket_id -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| pocket_id
   pocket_id -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| pocket_id
   pocket_id -->|"secret:workspace-s…"| talk_transcriber
@@ -2029,8 +1876,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| oauth2_proxy_recovery
   oauth2_proxy_recovery -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| oauth2_proxy_recovery
-  oauth2_proxy_recovery -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| oauth2_proxy_recovery
   oauth2_proxy_recovery -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_recovery
   oauth2_proxy_recovery -->|"secret:workspace-s…"| talk_transcriber
@@ -2049,8 +1894,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| sdlc_console
   sdlc_console -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| sdlc_console
-  sdlc_console -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| sdlc_console
   sdlc_console -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| sdlc_console
   sdlc_console -->|"secret:workspace-s…"| talk_transcriber
@@ -2065,7 +1908,6 @@ flowchart LR
   spreed_signaling -->|"secret:workspace-s…"| shared_db
   shared_db -->|"secret:workspace-s…"| talk_recording
   talk_recording -->|"secret:workspace-s…"| shared_db
-  shared_db -->|"secret:workspace-s…"| videovault
   whiteboard -->|"secret:workspace-s…"| shared_db
   shared_db -->|"secret:workspace-s…"| talk_transcriber
   shared_db -->|"secret:workspace-s…"| ddns_updater
@@ -2077,8 +1919,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| studio_server
   studio_server -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| studio_server
-  studio_server -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| studio_server
   studio_server -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| studio_server
   studio_server -->|"secret:workspace-s…"| talk_transcriber
@@ -2090,8 +1930,6 @@ flowchart LR
   spreed_signaling -->|"secret:workspace-s…"| talk_recording
   spreed_signaling -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| spreed_signaling
-  spreed_signaling -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| spreed_signaling
   spreed_signaling -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| spreed_signaling
   spreed_signaling -->|"secret:workspace-s…"| talk_transcriber
@@ -2102,8 +1940,6 @@ flowchart LR
   dev_db_refresh -->|"secret:workspace-s…"| spreed_signaling
   talk_recording -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| talk_recording
-  talk_recording -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| talk_recording
   talk_recording -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| talk_recording
   talk_recording -->|"secret:workspace-s…"| talk_transcriber
@@ -2112,8 +1948,6 @@ flowchart LR
   ddns_updater -->|"secret:workspace-s…"| talk_recording
   talk_recording -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| talk_recording
-  vaultwarden -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| talk_transcriber
@@ -2122,14 +1956,6 @@ flowchart LR
   ddns_updater -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| vaultwarden
-  videovault -->|"secret:workspace-s…"| whiteboard
-  whiteboard -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| talk_transcriber
-  talk_transcriber -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| videovault
-  videovault -->|"secret:workspace-s…"| dev_db_refresh
-  dev_db_refresh -->|"secret:workspace-s…"| videovault
   whiteboard -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| ddns_updater
@@ -2244,7 +2070,6 @@ flowchart TB
     oauth2_proxy_studio["oauth2-proxy-studio"]
     oauth2_proxy_terminal["oauth2-proxy-terminal"]
     oauth2_proxy_traefik["oauth2-proxy-traefik"]
-    oauth2_proxy_videovault["oauth2-proxy-videovault"]
     oauth2_proxy_web_korczewski["oauth2-proxy-web-korczewski"]
     pocket_id["pocket-id"]
     pvc_backup(["pvc-backup"])
@@ -2257,7 +2082,6 @@ flowchart TB
     spreed_signaling["spreed-signaling"]
     talk_recording["talk-recording"]
     vaultwarden["vaultwarden"]
-    videovault["videovault"]
     website_korczewski["website-korczewski"]
     website_massage["website-massage"]
     whiteboard["whiteboard"]

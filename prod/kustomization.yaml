@@ -156,7 +156,6 @@ patches:
   - path: patch-oauth2-proxy-traefik-deployment.yaml
   - path: patch-oauth2-proxy-mailpit-deployment.yaml
   - path: patch-oauth2-proxy-brett-deployment.yaml
-  - path: patch-oauth2-proxy-videovault-deployment.yaml
   - path: patch-oauth2-proxy-rustdesk-web-deployment.yaml
   - path: patch-oauth2-proxy-studio-deployment.yaml
   - path: patch-oauth2-proxy-mediaviewer-deployment.yaml

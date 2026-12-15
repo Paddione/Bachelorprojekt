@@ -65,23 +65,21 @@ def test_prod_render_korczewski_every_email_domain_gate_is_group_restricted(rend
 
 def test_prod_render_korczewski_exactly_5_gates_carry_allowed_group_workspace_users(rendered):
     # Zaehl-Evolution: mentolder 3 (T016561-Dev-Umzug, Brett-Entfernung,
-    # devmesh-Umzug) — korczewski-Render hat 5 (per Lauf verifiziert).
+    # devmesh-Umzug) — korczewski-Render hat 4 nach VideoVault-Isolation.
     count = _count_lines(rendered["korczewski"], "- --allowed-group=workspace-users")
-    assert count == 5, f"FAIL: expected 5 allowed-group gates, got {count}"
+    assert count == 4, f"FAIL: expected 4 allowed-group gates, got {count}"
 
 
 def test_prod_render_korczewski_exactly_6_gates_carry_oidc_groups_claim_groups(rendered):
-    # Zaehl-Evolution: mentolder 4 — korczewski-Render hat 6, plus 2 private
-    # dev-Gates (web/massage.korczewski.de, workspace-owners) = 8 (per Lauf verifiziert).
+    # Zaehl-Evolution: korczewski-Render 5 + 2 private dev-Gates = 7 nach VideoVault-Isolation.
     count = _count_lines(rendered["korczewski"], "- --oidc-groups-claim=groups")
-    assert count == 8, f"FAIL: expected 8 oidc-groups-claim gates, got {count}"
+    assert count == 7, f"FAIL: expected 7 oidc-groups-claim gates, got {count}"
 
 
 def test_prod_render_korczewski_exactly_6_gates_request_the_groups_scope(rendered):
-    # Zaehl-Evolution: mentolder 4 — korczewski-Render hat 6, plus 2 private
-    # dev-Gates (web/massage.korczewski.de, workspace-owners) = 8 (per Lauf verifiziert).
+    # Zaehl-Evolution: korczewski-Render 5 + 2 private dev-Gates = 7 nach VideoVault-Isolation.
     count = _count_lines(rendered["korczewski"], "- --scope=openid email profile groups")
-    assert count == 8, f"FAIL: expected 8 gates with groups scope, got {count}"
+    assert count == 7, f"FAIL: expected 7 gates with groups scope, got {count}"
 
 
 def test_prod_render_korczewski_the_3_allowlist_gates_keep_authenticated_emails_file(rendered):

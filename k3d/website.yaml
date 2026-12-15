@@ -467,11 +467,6 @@ spec:
                 configMapKeyRef:
                   name: domain-config
                   key: TERMINAL_HOST
-            - name: VIDEOVAULT_DOMAIN
-              valueFrom:
-                configMapKeyRef:
-                  name: domain-config
-                  key: VIDEOVAULT_DOMAIN
             # T001490 Task 9 — content-publish bot token (fine-grained
             # `contents:write` + `pull-requests:write` on website/content/**).
             # Sourced from k3d/website-content-token-secret.yaml in dev and

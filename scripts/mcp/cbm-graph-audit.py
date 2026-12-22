@@ -51,13 +51,22 @@ def structure(conn, project):
 
 
 def vectors(conn, project, cache):
+    """Die Suche verwirft die Vektoren, sobald ein Knoten vom Schnappschuss abweicht."""
+    directory = cache / "qwen3-embeddings" / project
+    kinds = "'Function','Method','Class','Interface','Section','Route'"
+    nodes = ("SELECT id, label, qualified_name, file_path, start_line, end_line, properties FROM {}.nodes"
+             f" WHERE project=:p AND label IN ({kinds})")
     generation = conn.execute("SELECT indexed_at FROM projects WHERE name=?", (project,)).fetchone()[0]
     try:
-        manifest = json.loads((cache / "qwen3-embeddings" / project / "embed-manifest.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        manifest = json.loads((directory / "embed-manifest.json").read_text(encoding="utf-8"))
+        conn.execute("ATTACH ? AS snapshot", (f"file:{directory / 'graph-snapshot.db'}?mode=ro",))
+        live, frozen = nodes.format("main"), nodes.format("snapshot")
+        changed = sum(conn.execute(f"SELECT COUNT(*) FROM ({x} EXCEPT {y})", {"p": project}).fetchone()[0]
+                      for x, y in ((live, frozen), (frozen, live)))
+    except (OSError, ValueError, sqlite3.Error):
         return {"vectors_unavailable": 1}
     ok = manifest.get("status") == "complete" and (manifest.get("graph") or {}).get("indexed_at") == generation
-    return {"vectors_stale": 0 if ok else 1}
+    return {"vectors_stale": 0 if ok and not changed else 1}
 
 
 def audit(project, cache):

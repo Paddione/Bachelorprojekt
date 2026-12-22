@@ -5,7 +5,7 @@
       "id": "tests",
       "name": "Test suites (pytest + Playwright + vitest)",
       "owner_agent": "bp-ship",
-      "file_count": 1304,
+      "file_count": 1305,
       "files": [
         "components/website/test/fixtures/einvoice/kleinunternehmer.cii.xml",
         "components/website/test/fixtures/einvoice/mixed-rate.cii.xml",
@@ -359,6 +359,7 @@
         "tests/py/spec/cbm/test_begin_exit_status.py",
         "tests/py/spec/cbm/test_cbm_csharp_edges.py",
         "tests/py/spec/cbm/test_cbm_csharp_semantic.py",
+        "tests/py/spec/cbm/test_cbm_graph_audit.py",
         "tests/py/spec/cbm/test_cbm_normalize_kinds.py",
         "tests/py/spec/cbm/test_cbm_normalize_watchdog.py",
         "tests/py/spec/cbm/test_cbm_script_edges.py",

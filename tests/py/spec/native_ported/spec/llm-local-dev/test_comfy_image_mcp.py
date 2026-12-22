@@ -295,6 +295,8 @@ def test_trim_defaults_to_transparent_when_building_post_process_arguments(ctx, 
 
 
 def test_an_idle_server_stops_comfyui(ctx):
+    # Selbst starten: Allein in einem CI-Shard hat noch kein anderer Test ComfyUI hochgefahren.
+    ctx.run_job({"prompt": "x", "out_path": str(ctx.repo / "assets" / "idle.png")})
     time.sleep(5)
     assert "--user stop comfyui" in ctx.log().splitlines()
     status = json.loads(ctx.call("image_status", {})["content"][0]["text"])

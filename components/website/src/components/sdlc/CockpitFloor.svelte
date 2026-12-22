@@ -2,7 +2,7 @@
   import { PHASE_ORDER } from '../../lib/cockpit-floor-types.ts';
   import type { Phase } from '../../lib/cockpit-floor-types.ts';
   import { MOBILE_COL_INDEX } from './cockpit/MobileTabBar.svelte';
-  export { MOBILE_COL_INDEX }; // eslint-disable-line no-import-assign
+  export { MOBILE_COL_INDEX };
   export const MOBILE_COL_COUNT = 11;
   export const STATIONS: { key: Phase; label: string }[] =
     PHASE_ORDER.map((key) => ({ key, label: key.charAt(0).toUpperCase() + key.slice(1) }));

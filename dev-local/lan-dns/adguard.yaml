@@ -65,7 +65,7 @@ spec:
               mountPath: /opt/adguardhome/conf
       containers:
         - name: adguard
-          image: adguard/adguardhome:v1.0.0
+          image: adguard/adguardhome:v1.0.2
           readinessProbe:
             tcpSocket:
               port: 53

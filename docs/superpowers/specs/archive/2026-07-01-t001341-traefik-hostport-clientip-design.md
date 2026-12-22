@@ -32,7 +32,7 @@ k3s' eingebautes ServiceLB ("Klipper LB", `svclb-traefik`-DaemonSet in
 hostIPs`/`DEST_PORT=<NodePort>`. Der Traffic-Flow:
 
 ```
-Client → Node-Public-IP:80/443 (DNS Round-Robin, pk-hetzner-4/6/8)
+Client → Node-Public-IP:80/443 (DNS Round-Robin, cp-1/2/3)
        → svclb-traefik Pod (hostPort-Listener, EIGENE Pod-Netns)
        → iptables-DNAT zur NodePort-Backend-IP (DEST_IPS=status.hostIPs)
        → Re-Egress aus der svclb-Pod-Netns: src wird zu deren Pod-IP (10.42.x.x)

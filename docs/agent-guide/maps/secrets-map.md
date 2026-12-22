@@ -302,12 +302,6 @@ Bestehender Env-Check: `task env:validate` (Taskfile.platform.yml:253).
 | `WG_MESH_K3S3_PUBLIC_KEY` | setup | ja | — | runtime-generated (nicht versiegelt) |
 | `WG_MESH_PK_L1_WORKER_PRIVATE_KEY` | setup | ja | `prodmesh-korczewski.yaml` | workspace-korczewski/workspace-secrets |
 | `WG_MESH_PK_L1_WORKER_PUBLIC_KEY` | setup | ja | `prodmesh-korczewski.yaml` | workspace-korczewski/workspace-secrets |
-| `WG_MESH_PK4_PRIVATE_KEY` | setup | ja | `prodmesh-korczewski.yaml` | workspace-korczewski/workspace-secrets |
-| `WG_MESH_PK4_PUBLIC_KEY` | setup | ja | `prodmesh-korczewski.yaml` | workspace-korczewski/workspace-secrets |
-| `WG_MESH_PK6_PRIVATE_KEY` | setup | ja | `prodmesh-korczewski.yaml` | workspace-korczewski/workspace-secrets |
-| `WG_MESH_PK6_PUBLIC_KEY` | setup | ja | `prodmesh-korczewski.yaml` | workspace-korczewski/workspace-secrets |
-| `WG_MESH_PK8_PRIVATE_KEY` | setup | ja | `prodmesh-korczewski.yaml` | workspace-korczewski/workspace-secrets |
-| `WG_MESH_PK8_PUBLIC_KEY` | setup | ja | `prodmesh-korczewski.yaml` | workspace-korczewski/workspace-secrets |
 | `WG_MESH_PKL1_PRIVATE_KEY` | setup | ja | — | runtime-generated (nicht versiegelt) |
 | `WG_MESH_PKL1_PUBLIC_KEY` | setup | ja | — | runtime-generated (nicht versiegelt) |
 | `WG_MESH_PKT_PRIVATE_KEY` | setup | ja | — | runtime-generated (nicht versiegelt) |

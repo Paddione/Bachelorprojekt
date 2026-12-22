@@ -35,9 +35,9 @@ def test_t005565_auto_merge_ist_aus_dem_implementer_mandat_entfernt(skill_text):
     assert "merge --auto" not in mandate
 
 
-def test_t900687_merge_gate_schritt_3_8_fordert_auto_merge_an_review_nur_auf_zuruf(skill_text):
+def test_t900687_merge_gate_schritt_3_8_gibt_merge_frei_review_nur_auf_zuruf(skill_text):
     gate = _awk_section(skill_text, "## Schritt 3.8: Merge-Gate")
-    assert "gh pr merge --auto" in gate
+    assert "gh pr ready" in gate and "agent-workspace.py pr merge" in gate
     assert "requesting-code-review" in gate
     assert "Orchestrator" in gate
     assert "Zuruf" in gate

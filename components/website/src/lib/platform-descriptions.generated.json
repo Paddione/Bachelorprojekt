@@ -125,18 +125,6 @@
     "k3s-3": {
       "de": "Heim-Server (zuhause).",
       "en": "Home Worker 3"
-    },
-    "pk-hetzner-4": {
-      "de": "Fleet-Steuerknoten (Control-Plane) in Helsinki. Beherbergt den LiveKit-Server (per Node-Affinität gebunden); LiveKit-DNS zeigt hierhin.",
-      "en": "Control-plane Helsinki (LiveKit pinned here)"
-    },
-    "pk-hetzner-6": {
-      "de": "Fleet-Steuerknoten (Control-Plane) in Helsinki (Hetzner).",
-      "en": "Control-plane Helsinki"
-    },
-    "pk-hetzner-8": {
-      "de": "Fleet-Steuerknoten (Control-Plane) in Helsinki (Hetzner).",
-      "en": "Control-plane Helsinki"
     }
   }
 }

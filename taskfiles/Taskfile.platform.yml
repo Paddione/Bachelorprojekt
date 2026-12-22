@@ -537,29 +537,6 @@ tasks:
         kubectl --context fleet rollout status deploy/hbbs -n rustdesk --timeout=180s
         kubectl --context fleet rollout status deploy/hbbr -n rustdesk --timeout=180s
 
-  prodmesh:dns:cutover:
-    desc: "Flip a brand's cluster A-records onto the prodmesh nodes via ipv64 REST. Plan-by-default; pass ACTION=cutover to apply. Usage: task prodmesh:dns:cutover ENV=fleet-mentolder [ACTION=cutover]"
-    requires:
-      vars: [ENV]
-    cmds:
-      - |
-        set -euo pipefail
-        # env-resolve exports PROD_DOMAIN + LIVEKIT_PIN_IP from environments/<env>.yaml.
-        # IPV64_API_KEY must be present in the ambient environment for ACTION=cutover
-        # (the fleet token controls both brands' domains — see the cutover runbook).
-        source scripts/env-resolve.sh "{{.ENV}}"
-        bash scripts/fleet-dns-cutover.sh '{{.ACTION | default "plan"}}'
-
-  prodmesh:dns:rollback:
-    desc: "Restore a brand's A-records from the rollback state file captured by the last cutover. Usage: task prodmesh:dns:rollback ENV=fleet-mentolder"
-    requires:
-      vars: [ENV]
-    cmds:
-      - |
-        set -euo pipefail
-        source scripts/env-resolve.sh "{{.ENV}}"
-        bash scripts/fleet-dns-cutover.sh rollback
-
   ci:local:
     desc: |
       Run all CI steps locally (mirrors .github/workflows/ci.yml offline-tests job).
@@ -670,7 +647,7 @@ tasks:
                 "nodeSelectorTerms":[{"matchExpressions":[{
                   "key":"kubernetes.io/hostname",
                   "operator":"In",
-                  "values":["gekko-hetzner-2","gekko-hetzner-3","gekko-hetzner-4","pk-hetzner-4","pk-hetzner-6","pk-hetzner-8"]
+                  "values":["gekko-hetzner-2","gekko-hetzner-3","gekko-hetzner-4"]
                 }]}]
               }
             }}}}}
@@ -693,7 +670,7 @@ tasks:
                 "nodeSelectorTerms":[{"matchExpressions":[{
                   "key":"kubernetes.io/hostname",
                   "operator":"In",
-                  "values":["gekko-hetzner-2","gekko-hetzner-3","gekko-hetzner-4","pk-hetzner-4","pk-hetzner-6","pk-hetzner-8"]
+                  "values":["gekko-hetzner-2","gekko-hetzner-3","gekko-hetzner-4"]
                 }]}]
               }
             }}}}}

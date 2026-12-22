@@ -55,20 +55,20 @@ zeigt für echte Browser-Requests (`user_agent=Mozilla/5.0 ...`) `ip=`-Werte wie
 6 Fleet-Knoten):
 
 ```
-kube-system   svclb-traefik-861f0436-2xbnl   10.42.0.125   pk-hetzner-4
-kube-system   svclb-traefik-861f0436-5js9v   10.42.2.136   pk-hetzner-8
-kube-system   svclb-traefik-861f0436-nx8c8   10.42.1.106   pk-hetzner-6
+kube-system   svclb-traefik-861f0436-2xbnl   10.42.0.125   cp-1
+kube-system   svclb-traefik-861f0436-5js9v   10.42.2.136   cp-3
+kube-system   svclb-traefik-861f0436-nx8c8   10.42.1.106   cp-2
 ```
 
 ### Tatsächlicher Traffic-Flow (prod, fleet)
 
 ```
-Client → Hetzner-Node-IP:80/443 (DNS round-robin auf pk-hetzner-4/6/8,
+Client → Hetzner-Node-IP:80/443 (DNS round-robin auf cp-1/2/3,
          KEIN Hetzner-LB davor)
        → svclb-traefik Pod (Klipper LB, hostPort-Listener auf diesem Node)
        → iptables-Forward zur Traefik-Service-ClusterIP
        → kube-proxy (Service `kube-system/traefik`, externalTrafficPolicy: Cluster)
-       → Traefik-Pod (aktuell: Deployment mit 1 Replica auf pk-hetzner-4)
+       → Traefik-Pod (aktuell: Deployment mit 1 Replica auf cp-1)
        → Pocket-ID-Service → Pocket-ID-Pod
 ```
 
@@ -118,7 +118,7 @@ Zwei Konsequenzen:
 2. Der bisherige Code-Pfad nutzt inline `--set`-Flags (kein Values-File). Die
    bislang ungenutzte (durch `grep` bestätigt: 0 Referenzen im Repo)
    `prod-korczewski/traefik-values.yaml` beschreibt zwar bereits eine
-   `DaemonSet`+Node-Affinity-Topologie auf `pk-hetzner-4/6/8` — wird aber
+   `DaemonSet`+Node-Affinity-Topologie auf `cp-1/2/3` — wird aber
    nirgends tatsächlich angewendet. Der laufende Cluster ist aktuell ein
    **Single-Replica-`Deployment`** (bestätigt: `kubectl get deployment -n
    kube-system traefik` → `1/1`), nicht das dort beschriebene DaemonSet.
@@ -127,22 +127,22 @@ Zwei Konsequenzen:
 
 `externalTrafficPolicy: Local` lässt `kube-proxy` Verbindungen auf Knoten
 **ohne lokalen Backend-Pod** verwerfen. Mit der aktuellen Topologie (1
-Traefik-Pod auf `pk-hetzner-4`, aber DNS verteilt auf alle drei
-`pk-hetzner-4/6/8`) würde ein blindes Umschalten auf `Local` **~2/3 des
+Traefik-Pod auf `cp-1`, aber DNS verteilt auf alle drei
+`cp-1/2/3`) würde ein blindes Umschalten auf `Local` **~2/3 des
 Ingress-Traffics für beide Brands stillschweigend verwerfen** — ein
 Outage, kein Fix.
 
 **Reihenfolge ist zwingend:**
 1. Traefik-Topologie zuerst auf alle drei öffentlichen Knoten ausweiten
-   (DaemonSet + Node-Affinity auf `pk-hetzner-4/6/8` — funktional neutral
+   (DaemonSet + Node-Affinity auf `cp-1/2/3` — funktional neutral
    unter `externalTrafficPolicy: Cluster`, da Service-Routing weiterhin über
    alle Pods load-balanced).
 2. Verifizieren, dass Ingress für beide Brands weiterhin funktioniert
    (3 Traefik-Pods statt 1, kein Verhaltenswechsel erwartet).
 3. **Erst danach** `externalTrafficPolicy: Local` setzen.
 4. Verifizieren: `ip=`-Werte in Pocket-ID-Logs sind echte externe Client-IPs;
-   alle drei öffentlichen IPs (`204.168.244.104`, `37.27.251.38`,
-   `62.238.23.79`) sind weiterhin erreichbar.
+   alle drei öffentlichen IPs (`<cp-1-ip>`, `<cp-2-ip>`,
+   `<cp-3-ip>`) sind weiterhin erreichbar.
 
 Rollback (jederzeit): `helm upgrade traefik traefik/traefik -n kube-system
 --reuse-values --set service.spec.externalTrafficPolicy=Cluster` (Topologie-
@@ -182,7 +182,7 @@ mehr durch geteilte Pseudo-IPs.
 1. **`prod/traefik-values.yaml` (neu)** — konsolidiert die bisher tote
    `prod-korczewski/traefik-values.yaml` mit den inline-`--set`-Flags aus
    `prod/cloud-init.yaml` zu einer einzigen, testbaren Quelle: `deployment.kind:
-   DaemonSet`, Node-Affinity auf `pk-hetzner-4/6/8`, `ports.web/websecure.hostPort`,
+   DaemonSet`, Node-Affinity auf `cp-1/2/3`, `ports.web/websecure.hostPort`,
    `ingressRoute.dashboard.enabled: false`, **neu:** `service.spec.externalTrafficPolicy: Local`.
 2. **`prod/cloud-init.yaml`** — Helm-Install-Zeile auf `-f traefik-values.yaml`
    umstellen (Datei wird wie `install-dev-tools.sh` per `curl` aus dem Repo

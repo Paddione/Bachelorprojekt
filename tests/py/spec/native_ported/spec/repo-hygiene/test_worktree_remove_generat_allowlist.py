@@ -69,7 +69,7 @@ def test_t003121_s1_discards_git_log_main_branch_as_merge_proof(ctx):
     assert ctx["ops"].is_file()
     sec = _section(ctx["ops"].read_text(encoding="utf-8"), r"^## 1[.]")
     assert sec, "section 1 empty"
-    assert "git worktree remove" in sec
+    assert "agent-workspace.py finish" in sec
     assert "squash-and-merge" in sec
     assert re.search(r"blob-vergleich", sec, re.IGNORECASE)
 

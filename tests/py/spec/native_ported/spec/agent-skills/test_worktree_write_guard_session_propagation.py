@@ -66,7 +66,7 @@ def test_t2_dev_flow_execute_skill_md_propagiert_die_parent_sid_an_den_implement
     handoff = ctx["root"] / ".claude/skills/dev-flow-execute/references/implementer-handoff.md"
     assert skill.is_file()
     text = _text(skill, handoff)
-    assert re.search("agent-lock.sh mine", text, re.I)
+    assert re.search(r"agent-workspace\.py lock mine", text, re.I)
     assert re.search("AGENT_LOCK_SID", text, re.I)
 
 
@@ -79,7 +79,7 @@ def test_t4_dev_flow_plan_skill_md_propagiert_die_parent_sid_an_plan_subagenten(
     skill = ctx["root"] / ".claude/skills/dev-flow-plan/SKILL.md"
     assert skill.is_file()
     text = skill.read_text(encoding="utf-8")
-    assert re.search("agent-lock.sh mine", text, re.I)
+    assert re.search(r"agent-workspace\.py lock mine", text, re.I)
     assert re.search("AGENT_LOCK_SID", text, re.I)
 
 

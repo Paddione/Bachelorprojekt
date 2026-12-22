@@ -1,6 +1,6 @@
 # Architektur — Living Docs
 
-102 Services · 1963 Abhängigkeitskanten · 316 API-Endpoints
+101 Services · 1879 Abhängigkeitskanten · 316 API-Endpoints
 
 ## Service-Map
 
@@ -96,7 +96,6 @@ flowchart LR
   tls_sync["tls-sync"]:::default
   talk_transcriber["talk-transcriber"]:::default
   whisper["whisper"]:::default
-  ddns_updater["ddns-updater"]:::default
   dev_db_refresh["dev-db-refresh"]:::default
   traefik["traefik"]:::ingress
   llm_gateway_embed["llm-gateway-embed"]:::default
@@ -190,8 +189,6 @@ flowchart LR
   tls_sync -->|"command"| coturn
   talk_transcriber -->|"NC_DB_HOST"| shared_db
   talk_transcriber -->|"NC_DB_NAME"| nextcloud
-  ddns_updater -->|"command"| coturn
-  ddns_updater -->|"command"| janus
   dev_db_refresh -->|"SOURCE_PGHOST"| shared_db
   traefik -->|"ingress"| oauth2_proxy_dev
   traefik -->|"ingress"| llm_gateway_embed
@@ -350,8 +347,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| admin_actions_cleanup
   admin_actions_cleanup -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| admin_actions_cleanup
-  admin_actions_cleanup -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| admin_actions_cleanup
   admin_actions_cleanup -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| admin_actions_cleanup
   admin_actions_prune -->|"secret:workspace-s…"| sessions_purge
@@ -429,8 +424,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| admin_actions_prune
   admin_actions_prune -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| admin_actions_prune
-  admin_actions_prune -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| admin_actions_prune
   admin_actions_prune -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| admin_actions_prune
   sessions_purge -->|"secret:workspace-s…"| appointment_reminders
@@ -507,8 +500,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| sessions_purge
   sessions_purge -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| sessions_purge
-  sessions_purge -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| sessions_purge
   sessions_purge -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| sessions_purge
   appointment_reminders -->|"secret:workspace-s…"| db_backup
@@ -583,8 +574,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| appointment_reminders
   appointment_reminders -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| appointment_reminders
-  appointment_reminders -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| appointment_reminders
   appointment_reminders -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| appointment_reminders
   db_backup -->|"secret:workspace-s…"| db_restore_verify
@@ -654,8 +643,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| db_backup
   db_backup -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| db_backup
-  db_backup -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| db_backup
   db_backup -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| db_backup
   db_restore_verify -->|"secret:workspace-s…"| brett
@@ -725,8 +712,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| db_restore_verify
   db_restore_verify -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| db_restore_verify
-  db_restore_verify -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| db_restore_verify
   db_restore_verify -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| db_restore_verify
   brett -->|"secret:workspace-s…"| billing_dunning_detection
@@ -789,8 +774,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| brett
   brett -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| brett
-  brett -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| brett
   brett -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| brett
   billing_dunning_detection -->|"secret:workspace-s…"| monthly_billing
@@ -857,8 +840,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| billing_dunning_detection
   billing_dunning_detection -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| billing_dunning_detection
-  billing_dunning_detection -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| billing_dunning_detection
   billing_dunning_detection -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| billing_dunning_detection
   monthly_billing -->|"secret:workspace-s…"| scheduled_publish
@@ -923,8 +904,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| monthly_billing
   monthly_billing -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| monthly_billing
-  monthly_billing -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| monthly_billing
   monthly_billing -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| monthly_billing
   scheduled_publish -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
@@ -987,8 +966,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| scheduled_publish
   scheduled_publish -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| scheduled_publish
-  scheduled_publish -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| scheduled_publish
   scheduled_publish -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| scheduled_publish
   oauth2_proxy_brainstorm -->|"secret:workspace-s…"| oauth2_proxy_dev
@@ -1049,8 +1026,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
   oauth2_proxy_brainstorm -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
-  oauth2_proxy_brainstorm -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
   oauth2_proxy_brainstorm -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_brainstorm
   oauth2_proxy_dev -->|"secret:workspace-s…"| oauth2_proxy_session_hub
@@ -1109,8 +1084,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_dev
   oauth2_proxy_dev -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_dev
-  oauth2_proxy_dev -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_dev
   oauth2_proxy_dev -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_dev
   oauth2_proxy_session_hub -->|"secret:workspace-s…"| error_log_retention
@@ -1167,8 +1140,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_session_hub
   oauth2_proxy_session_hub -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_session_hub
-  oauth2_proxy_session_hub -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_session_hub
   oauth2_proxy_session_hub -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_session_hub
   error_log_retention -->|"secret:workspace-s…"| knowledge_ingest_prs
@@ -1223,8 +1194,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| error_log_retention
   error_log_retention -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| error_log_retention
-  error_log_retention -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| error_log_retention
   error_log_retention -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| error_log_retention
   knowledge_ingest_prs -->|"secret:workspace-s…"| knowledge_ingest_bugs
@@ -1276,8 +1245,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| knowledge_ingest_prs
   knowledge_ingest_prs -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| knowledge_ingest_prs
-  knowledge_ingest_prs -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| knowledge_ingest_prs
   knowledge_ingest_prs -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| knowledge_ingest_prs
   knowledge_ingest_bugs -->|"secret:workspace-s…"| knowledge_reindex_all
@@ -1327,8 +1294,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| knowledge_ingest_bugs
   knowledge_ingest_bugs -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| knowledge_ingest_bugs
-  knowledge_ingest_bugs -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| knowledge_ingest_bugs
   knowledge_ingest_bugs -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| knowledge_ingest_bugs
   knowledge_reindex_all -->|"secret:workspace-s…"| nextcloud
@@ -1376,8 +1341,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| knowledge_reindex_all
   knowledge_reindex_all -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| knowledge_reindex_all
-  knowledge_reindex_all -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| knowledge_reindex_all
   knowledge_reindex_all -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| knowledge_reindex_all
   nextcloud -->|"secret:workspace-s…"| notify_unread
@@ -1419,8 +1382,6 @@ flowchart LR
   vaultwarden -->|"secret:workspace-s…"| nextcloud
   nextcloud -->|"secret:workspace-s…"| whiteboard
   nextcloud -->|"secret:workspace-s…"| talk_transcriber
-  nextcloud -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| nextcloud
   nextcloud -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| nextcloud
   notify_unread -->|"secret:workspace-s…"| oauth2_proxy_brett
@@ -1465,8 +1426,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| notify_unread
   notify_unread -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| notify_unread
-  notify_unread -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| notify_unread
   notify_unread -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| notify_unread
   oauth2_proxy_brett -->|"secret:workspace-s…"| oauth2_proxy_comfy
@@ -1509,8 +1468,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_brett
   oauth2_proxy_brett -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_brett
-  oauth2_proxy_brett -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_brett
   oauth2_proxy_brett -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_brett
   oauth2_proxy_comfy -->|"secret:workspace-s…"| oauth2_proxy_downloads
@@ -1551,8 +1508,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_comfy
   oauth2_proxy_comfy -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_comfy
-  oauth2_proxy_comfy -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_comfy
   oauth2_proxy_comfy -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_comfy
   oauth2_proxy_downloads -->|"secret:workspace-s…"| oauth2_proxy_mailpit
@@ -1591,8 +1546,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_downloads
   oauth2_proxy_downloads -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_downloads
-  oauth2_proxy_downloads -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_downloads
   oauth2_proxy_downloads -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_downloads
   oauth2_proxy_mailpit -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
@@ -1629,8 +1582,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_mailpit
   oauth2_proxy_mailpit -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_mailpit
-  oauth2_proxy_mailpit -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_mailpit
   oauth2_proxy_mailpit -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_mailpit
   oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
@@ -1665,8 +1616,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
   oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
-  oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
   oauth2_proxy_massage_korczewski -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_massage_korczewski
   oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
@@ -1699,8 +1648,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
   oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
-  oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
   oauth2_proxy_mediaviewer -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_mediaviewer
   oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| oauth2_proxy_studio
@@ -1731,8 +1678,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
   oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
-  oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
   oauth2_proxy_rustdesk_web -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_rustdesk_web
   oauth2_proxy_studio -->|"secret:workspace-s…"| oauth2_proxy_terminal
@@ -1761,8 +1706,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_studio -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_studio
-  oauth2_proxy_studio -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_studio -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_studio
   oauth2_proxy_terminal -->|"secret:workspace-s…"| oauth2_proxy_traefik
@@ -1789,8 +1732,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_terminal
   oauth2_proxy_terminal -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_terminal
-  oauth2_proxy_terminal -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_terminal
   oauth2_proxy_terminal -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_terminal
   oauth2_proxy_traefik -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
@@ -1815,8 +1756,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_traefik
-  oauth2_proxy_traefik -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_traefik -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_traefik
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| pocket_id
@@ -1839,8 +1778,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
-  oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   oauth2_proxy_web_korczewski -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_web_korczewski
   pocket_id -->|"secret:workspace-s…"| oauth2_proxy_recovery
@@ -1860,8 +1797,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| pocket_id
   pocket_id -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| pocket_id
-  pocket_id -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| pocket_id
   pocket_id -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| pocket_id
   oauth2_proxy_recovery -->|"secret:workspace-s…"| sdlc_console
@@ -1880,8 +1815,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| oauth2_proxy_recovery
   oauth2_proxy_recovery -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| oauth2_proxy_recovery
-  oauth2_proxy_recovery -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| oauth2_proxy_recovery
   oauth2_proxy_recovery -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| oauth2_proxy_recovery
   sdlc_console -->|"secret:workspace-s…"| shared_db
@@ -1898,8 +1831,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| sdlc_console
   sdlc_console -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| sdlc_console
-  sdlc_console -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| sdlc_console
   sdlc_console -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| sdlc_console
   shared_db -->|"secret:workspace-s…"| studio_server
@@ -1910,8 +1841,6 @@ flowchart LR
   talk_recording -->|"secret:workspace-s…"| shared_db
   whiteboard -->|"secret:workspace-s…"| shared_db
   shared_db -->|"secret:workspace-s…"| talk_transcriber
-  shared_db -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| shared_db
   shared_db -->|"secret:workspace-s…"| dev_db_refresh
   studio_server -->|"secret:workspace-s…"| spreed_signaling
   spreed_signaling -->|"secret:workspace-s…"| studio_server
@@ -1923,8 +1852,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| studio_server
   studio_server -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| studio_server
-  studio_server -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| studio_server
   studio_server -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| studio_server
   spreed_signaling -->|"secret:workspace-s…"| talk_recording
@@ -1934,8 +1861,6 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| spreed_signaling
   spreed_signaling -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| spreed_signaling
-  spreed_signaling -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| spreed_signaling
   spreed_signaling -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| spreed_signaling
   talk_recording -->|"secret:workspace-s…"| vaultwarden
@@ -1944,30 +1869,20 @@ flowchart LR
   whiteboard -->|"secret:workspace-s…"| talk_recording
   talk_recording -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| talk_recording
-  talk_recording -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| talk_recording
   talk_recording -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| talk_recording
   vaultwarden -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| vaultwarden
-  vaultwarden -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| vaultwarden
   vaultwarden -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| vaultwarden
   whiteboard -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| whiteboard
-  whiteboard -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| whiteboard
   whiteboard -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| whiteboard
-  talk_transcriber -->|"secret:workspace-s…"| ddns_updater
-  ddns_updater -->|"secret:workspace-s…"| talk_transcriber
   talk_transcriber -->|"secret:workspace-s…"| dev_db_refresh
   dev_db_refresh -->|"secret:workspace-s…"| talk_transcriber
-  ddns_updater -->|"secret:workspace-s…"| dev_db_refresh
-  dev_db_refresh -->|"secret:workspace-s…"| ddns_updater
   systemtest_cleanup -->|"secret:website-sec…"| systemtest_purge_all
   systemtest_purge_all -->|"secret:website-sec…"| systemtest_cleanup
   systemtest_cleanup -->|"secret:website-sec…"| systemtest_outbox
@@ -2087,7 +2002,6 @@ flowchart TB
     whiteboard["whiteboard"]
     talk_transcriber["talk-transcriber"]
     whisper["whisper"]
-    ddns_updater(["ddns-updater"])
     traefik["traefik"]
     llm_gateway_embed["llm-gateway-embed"]
     llm_gateway_rerank["llm-gateway-rerank"]

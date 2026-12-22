@@ -151,7 +151,7 @@ host the token gate + routing entirely **inside** the dev k3d cluster.
 - Korczewski / fleet dev MCP (mentolder dev only).
 - Repairing the **prod** `mcp.mentolder.de` 404 (separate issue — logged as a
   mishap).
-- The stale fleet IP `204.168.244.104` in mentolder DNS (pre-existing DNS
+- The stale fleet IP `<cp-1-ip>` in mentolder DNS (pre-existing DNS
   hygiene — logged as a mishap; ~1/3 of requests to any mentolder hostname hit a
   dead IP).
 - Multi-tier (business) tokens in dev.

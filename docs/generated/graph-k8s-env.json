@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T16:58:29.803Z",
+  "generatedAt": "2026-12-22T17:05:46.636Z",
   "nodes": [
     {
       "id": "admin-actions-cleanup",
@@ -510,12 +510,6 @@
       "namespace": "mentolder",
       "type": "Deployment",
       "name": "whisper"
-    },
-    {
-      "id": "ddns-updater",
-      "namespace": "mentolder",
-      "type": "CronJob",
-      "name": "ddns-updater"
     },
     {
       "id": "dev-db-refresh",
@@ -1202,18 +1196,6 @@
       "to": "nextcloud",
       "via": "env:NC_DB_USER",
       "kind": "env"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "coturn",
-      "via": "command",
-      "kind": "command"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "janus",
-      "via": "command",
-      "kind": "command"
     },
     {
       "from": "dev-db-refresh",
@@ -2171,18 +2153,6 @@
     },
     {
       "from": "admin-actions-cleanup",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "admin-actions-cleanup",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "admin-actions-cleanup",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -2651,18 +2621,6 @@
     },
     {
       "from": "admin-actions-prune",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "admin-actions-prune",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "admin-actions-prune",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -3119,18 +3077,6 @@
     },
     {
       "from": "sessions-purge",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "sessions-purge",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "sessions-purge",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -3575,18 +3521,6 @@
     },
     {
       "from": "appointment-reminders",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "appointment-reminders",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "appointment-reminders",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -4019,18 +3953,6 @@
     },
     {
       "from": "db-backup",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "db-backup",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "db-backup",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -4451,18 +4373,6 @@
     },
     {
       "from": "db-restore-verify",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "db-restore-verify",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "db-restore-verify",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -4871,18 +4781,6 @@
     },
     {
       "from": "brett",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "brett",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "brett",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -5279,18 +5177,6 @@
     },
     {
       "from": "billing-dunning-detection",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "billing-dunning-detection",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "billing-dunning-detection",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -5675,18 +5561,6 @@
     },
     {
       "from": "monthly-billing",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "monthly-billing",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "monthly-billing",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -6059,18 +5933,6 @@
     },
     {
       "from": "scheduled-publish",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "scheduled-publish",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "scheduled-publish",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -6431,18 +6293,6 @@
     },
     {
       "from": "oauth2-proxy-brainstorm",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-brainstorm",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-brainstorm",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -6791,18 +6641,6 @@
     },
     {
       "from": "oauth2-proxy-dev",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-dev",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-dev",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -7139,18 +6977,6 @@
     },
     {
       "from": "oauth2-proxy-session-hub",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-session-hub",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-session-hub",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -7475,18 +7301,6 @@
     },
     {
       "from": "error-log-retention",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "error-log-retention",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "error-log-retention",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -7799,18 +7613,6 @@
     },
     {
       "from": "knowledge-ingest-prs",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "knowledge-ingest-prs",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "knowledge-ingest-prs",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8111,18 +7913,6 @@
     },
     {
       "from": "knowledge-ingest-bugs",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "knowledge-ingest-bugs",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "knowledge-ingest-bugs",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8411,18 +8201,6 @@
     },
     {
       "from": "knowledge-reindex-all",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "knowledge-reindex-all",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "knowledge-reindex-all",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8699,18 +8477,6 @@
     },
     {
       "from": "nextcloud",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "nextcloud",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "nextcloud",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -8975,18 +8741,6 @@
     },
     {
       "from": "notify-unread",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "notify-unread",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "notify-unread",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9239,18 +8993,6 @@
     },
     {
       "from": "oauth2-proxy-brett",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-brett",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-brett",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9491,18 +9233,6 @@
     },
     {
       "from": "oauth2-proxy-comfy",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-comfy",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-comfy",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9731,18 +9461,6 @@
     },
     {
       "from": "oauth2-proxy-downloads",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-downloads",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-downloads",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -9959,18 +9677,6 @@
     },
     {
       "from": "oauth2-proxy-mailpit",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-mailpit",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-mailpit",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10175,18 +9881,6 @@
     },
     {
       "from": "oauth2-proxy-massage-korczewski",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-massage-korczewski",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-massage-korczewski",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10379,18 +10073,6 @@
     },
     {
       "from": "oauth2-proxy-mediaviewer",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-mediaviewer",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-mediaviewer",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10571,18 +10253,6 @@
     },
     {
       "from": "oauth2-proxy-rustdesk-web",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-rustdesk-web",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-rustdesk-web",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10751,18 +10421,6 @@
     },
     {
       "from": "oauth2-proxy-studio",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-studio",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-studio",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -10919,18 +10577,6 @@
     },
     {
       "from": "oauth2-proxy-terminal",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-terminal",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-terminal",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11075,18 +10721,6 @@
     },
     {
       "from": "oauth2-proxy-traefik",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-traefik",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-traefik",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11219,18 +10853,6 @@
     },
     {
       "from": "oauth2-proxy-web-korczewski",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-web-korczewski",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-web-korczewski",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11351,18 +10973,6 @@
     },
     {
       "from": "pocket-id",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "pocket-id",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "pocket-id",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11471,18 +11081,6 @@
     },
     {
       "from": "oauth2-proxy-recovery",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "oauth2-proxy-recovery",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "oauth2-proxy-recovery",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11579,18 +11177,6 @@
     },
     {
       "from": "sdlc-console",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "sdlc-console",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "sdlc-console",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11675,18 +11261,6 @@
     },
     {
       "from": "shared-db",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "shared-db",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "shared-db",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11759,18 +11333,6 @@
     },
     {
       "from": "studio-server",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "studio-server",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "studio-server",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11831,18 +11393,6 @@
     },
     {
       "from": "spreed-signaling",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "spreed-signaling",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "spreed-signaling",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11891,18 +11441,6 @@
     },
     {
       "from": "talk-recording",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "talk-recording",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "talk-recording",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11939,18 +11477,6 @@
     },
     {
       "from": "vaultwarden",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "vaultwarden",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "vaultwarden",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11975,18 +11501,6 @@
     },
     {
       "from": "whiteboard",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "whiteboard",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "whiteboard",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -11999,18 +11513,6 @@
     },
     {
       "from": "talk-transcriber",
-      "to": "ddns-updater",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "talk-transcriber",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "talk-transcriber",
       "to": "dev-db-refresh",
       "via": "secret:workspace-secrets",
       "kind": "secret"
@@ -12018,18 +11520,6 @@
     {
       "from": "dev-db-refresh",
       "to": "talk-transcriber",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "ddns-updater",
-      "to": "dev-db-refresh",
-      "via": "secret:workspace-secrets",
-      "kind": "secret"
-    },
-    {
-      "from": "dev-db-refresh",
-      "to": "ddns-updater",
       "via": "secret:workspace-secrets",
       "kind": "secret"
     },

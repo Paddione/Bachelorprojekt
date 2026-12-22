@@ -1,9 +1,7 @@
 """korczewski-Prod: RustDesk-Web-Bridge im Flux-Render.
 
-Rot-Anker: Bridge-Endpoints zeigten auf die Overlay-IP des abgebauten
-pk-hetzner-4 (10.20.0.1, LAN-Netz) statt auf den TURN_NODE — seit
-brand-trennung p8 ist pk-hetzner-4 der TURN_NODE (TURN_OVERLAY_IP aus
-environments/prodmesh-korczewski.yaml), die Bridge zeigt korrekt dorthin.
+Die Bridge-Endpoints folgen TURN_OVERLAY_IP aus environments/prodmesh-korczewski.yaml.
+Ohne TURN-Knoten ist das die reservierte Adresse 192.0.2.1, nie ein fremder Server.
 """
 import os
 import shutil
@@ -18,9 +16,7 @@ SYNTH_DIGESTS = {
     "BRETT_IMAGE_DIGEST": "sha256:9090909090909090909090909090909090909090909090909090909090909090",
 }
 
-# TURN-Overlay-IP des TURN_NODE pk-hetzner-4
-# (environments/prodmesh-korczewski.yaml, per Render-Lauf belegt).
-TURN_NODE_INTERNAL_IP = "10.20.0.1"
+TURN_NODE_INTERNAL_IP = "192.0.2.1"
 
 
 

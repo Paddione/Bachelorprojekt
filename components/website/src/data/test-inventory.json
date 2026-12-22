@@ -2604,6 +2604,12 @@
     "kind": "pytest"
   },
   {
+    "id": "cbm/cbm_csharp_edges",
+    "file": "tests/py/spec/cbm/test_cbm_csharp_edges.py",
+    "category": "cbm",
+    "kind": "pytest"
+  },
+  {
     "id": "cbm/cbm_normalize_kinds",
     "file": "tests/py/spec/cbm/test_cbm_normalize_kinds.py",
     "category": "cbm",

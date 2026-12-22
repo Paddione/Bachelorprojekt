@@ -49,7 +49,7 @@
 <h2 id="2026-05-09--cluster-re-split-zurueck-zu-zwei-separaten-clustern">2026-05-09 — Cluster Re-Split: zurück zu zwei separaten Clustern</h2>
 <p><strong>Status:</strong> akzeptiert · PRs #621/#622 · gerollt am 2026-05-09 · supersedes 2026-05-05</p>
 <p><strong>Kontext:</strong> Die Cluster-Vereinigung vom 2026-05-05 wurde nach wenigen Tagen zurückgenommen. Die WireGuard-CNI-Partition (Flannel VXLAN traversierte den doppelten WG-Hop nicht) war zwar fixbar, aber die Komplexität (9-Node-Cluster, gemischte Netzwerk-Topologie, zwei Domains im gleichen Traefik) überwog den Vorteil. Außerdem hatte jeder Cluster unterschiedliche Hardware-Charakteristik und unterschiedliche Nutzergruppen.</p>
-<p><strong>Entscheidung:</strong> korczewski-Nodes verlassen den mentolder-Cluster und bilden wieder einen eigenständigen 3-Node-k3s-Cluster (<code>pk-hetzner-4/6/8</code>). Jeder Cluster hat eigene: Traefik-Instanz, shared-db, Keycloak-Realm, Sealed-Secrets-Controller, cert-manager.</p>
+<p><strong>Entscheidung:</strong> korczewski-Nodes verlassen den mentolder-Cluster und bilden wieder einen eigenständigen 3-Node-k3s-Cluster (<code>cp-1/2/3</code>). Jeder Cluster hat eigene: Traefik-Instanz, shared-db, Keycloak-Realm, Sealed-Secrets-Controller, cert-manager.</p>
 <p><strong>Konsequenz:</strong> Cross-Cluster-Operationen (DB-Passwort-Rotation, Schema-Migrations, OIDC-Tweaks) müssen explizit auf beide Cluster angewendet werden — kein implizites Fan-out. Deploy-Umbrellas (<code>task feature:*</code>, <code>task workspace:*:all-prods</code>) fan-outen automatisch auf mentolder + korczewski.</p>
 <hr>
 <h2 id="2026-05-05--korczewski--und-mentolder-cluster-vereinen">2026-05-05 — Korczewski- und Mentolder-Cluster vereinen</h2>

@@ -10,7 +10,7 @@ def test_key_recopied(repo_root):
 
 def test_created_pr_url_verified(repo_root):
     text = (repo_root / '.claude/skills/dev-flow-execute/SKILL.md').read_text()
-    assert 'gh pr create' in text
+    assert 'agent-workspace.py pr create' in text
     assert "PR_URL=$(gh pr view --json url -q '.url')" in text
 
 # test_status_consistency retiriert 2026-10-14: die Status/Done_at-Invariante

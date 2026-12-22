@@ -117,7 +117,7 @@ s3:
     - components/website/src/
   # configmap-domains.yaml is the *.localhost dev SSOT — never a violation.
   # sitemap.xml.ts derives domain from BRAND env var (legitimate conditional) — not a hardcoded host.
-  # Brand-specific overlays (prod-<brand>/kustomization.yaml + prod-<brand>/ddns-updater.yaml)
+  # Brand-specific overlays (prod-<brand>/kustomization.yaml)
   # pin the brand's own domain by design — the file is the brand-scoped overlay, not a
   # cross-brand hardcode. prod/coredns-signaling-override.yaml is a special-purpose
   # config (CoreDNS rewrite) where the host is
@@ -152,7 +152,6 @@ s3:
     - prod-fleet/mentolder/bge-hosts-patch.yaml
     - prod-mentolder/kustomization.yaml
     - prod-korczewski/kustomization.yaml
-    - prod-korczewski/ddns-updater.yaml
     - prod/coredns-signaling-override.yaml
     - components/website/src/lib/agent-guide.generated.json
     - components/website/src/lib/platform-descriptions.generated.json

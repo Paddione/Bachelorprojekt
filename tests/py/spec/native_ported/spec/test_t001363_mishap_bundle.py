@@ -18,10 +18,10 @@ def test_t001363_agent_lock_reap_prunes_orphaned_git_worktree_admin_entries(repo
     assert hits, "no 'git worktree prune' in scripts/agent-lock*.sh"
 
 
-def test_t001363_dev_flow_execute_skill_step_0_creates_worktree_via_worktree_create(repo):
+def test_t001363_dev_flow_execute_skill_step_0_creates_worktree_via_agent_workspace(repo):
     skill = repo / ".claude" / "skills" / "dev-flow-execute" / "SKILL.md"
     assert skill.is_file()
-    assert "worktree-create.sh" in skill.read_text(encoding="utf-8")
+    assert "agent-workspace.py create" in skill.read_text(encoding="utf-8")
 
 
 def test_t001363_git_crypt_guard_has_check_tracked_function_or_case(repo):

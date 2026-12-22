@@ -5,7 +5,6 @@ namespace: workspace-korczewski
 # Inherit full prod overlay (k3d base + all prod patches)
 resources:
   - ../prod
-  - ddns-updater.yaml
   - netpol-cross-namespace.yaml
   # Whisper (faster-whisper transcription) — korczewski-only.
   # Removed from the shared base in #623 because mentolder couldn't
@@ -25,10 +24,7 @@ configMapGenerator:
 generatorOptions:
   disableNameSuffixHash: true
 
-# korczewski standalone cluster (korczewski).
-#
-# Three-node dedicated cluster: pk-hetzner-4 (control-plane,etcd),
-# pk-hetzner-6 + pk-hetzner-8 (workers). All cluster-scoped resources
+# korczewski overlay. All cluster-scoped resources
 # (ClusterIssuer letsencrypt-prod, ClusterRole/Binding tls-sync,
 # ClusterRole/Binding claude-code-agent, IngressClass traefik) are
 # created on this cluster — unlike the previous unified-cluster overlay
@@ -47,116 +43,7 @@ patches:
   - path: patch-data-pvc-storage.yaml
   - path: patch-cronjob-urls.yaml
 
-  # ── Standalone korczewski node placement ──────────────────────
-  # Base manifests pin certain workloads to the mentolder Hetzner CPs
-  # (gekko-hetzner-2/3/4, pk-hetzner/-2/-3) which do NOT exist on
-  # korczewski. Override the node values list to korczewski's
-  # nodes (pk-hetzner-4, pk-hetzner-6, pk-hetzner-8) so workloads can
-  # actually schedule. Replace operates on the whole values array.
-
-  # website Deployment (k3d/website.yaml) — the T001853 base carries no
-  # affinity block at all (must schedule on any single-node dev cluster), so
-  # this adds the whole affinity subtree rather than replacing a values array
-  # nested inside a block that no longer exists in the base.
-  - target:
-      kind: Deployment
-      name: website
-    patch: |-
-      - op: add
-        path: /spec/template/spec/affinity
-        value:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: In
-                      values:
-                        - pk-hetzner-4
-                        - pk-hetzner-6
-                        - pk-hetzner-8
-
-  # CronJobs that pin to mentolder Hetzner CPs:
-  #   - tests-retention      (k3d/tests-retention-cronjob.yaml — applied separately, not via kustomize)
-  #   - knowledge-ingest     (init + main containers both pinned)
-  #   - bug-tickets-ingest   (k3d/bug-tickets-ingest-cronjob.yaml)
-  #   - feedback-tickets-ingest
-  #
-  # Note: tests-retention-cronjob.yaml is applied OUTSIDE kustomize (see
-  # workspace:deploy task line ~1304). The base affinity there must also
-  # be safe on korczewski; on this 3-node cluster the In-list misses,
-  # so the pod stays Pending. The CronJob is best-effort — flag for follow-up.
-  #
-  # CronJobs in k3d/knowledge-ingest-cronjob.yaml — 4 of them, all pinned to
-  # mentolder Hetzner CPs in base. Repoint to korczewski node pool.
-  - target:
-      kind: CronJob
-      name: knowledge-ingest-prs
-    patch: |-
-      - op: add
-        path: /spec/jobTemplate/spec/template/spec/affinity
-        value:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: In
-                      values:
-                        - pk-hetzner-4
-                        - pk-hetzner-6
-                        - pk-hetzner-8
-  - target:
-      kind: CronJob
-      name: knowledge-ingest-markdown
-    patch: |-
-      - op: add
-        path: /spec/jobTemplate/spec/template/spec/affinity
-        value:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: In
-                      values:
-                        - pk-hetzner-4
-                        - pk-hetzner-6
-                        - pk-hetzner-8
-  - target:
-      kind: CronJob
-      name: knowledge-ingest-bugs
-    patch: |-
-      - op: add
-        path: /spec/jobTemplate/spec/template/spec/affinity
-        value:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                    - key: kubernetes.io/hostname
-                      operator: In
-                      values:
-                        - pk-hetzner-4
-                        - pk-hetzner-6
-                        - pk-hetzner-8
-  - target:
-      kind: CronJob
-      name: knowledge-reindex-all
-    patch: |-
-      - op: add
-        path: /spec/jobTemplate/spec/template/spec/affinity
-        value:
-          nodeAffinity:
-            requiredDuringSchedulingIgnoredDuringExecution:
-              nodeSelectorTerms:
-                - matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - pk-hetzner-4
-                      - pk-hetzner-6
-                      - pk-hetzner-8
+  # Keine Knotenbindung: website und die knowledge-CronJobs laufen auf jedem Knoten des Ziel-Clusters.
 
   # pvc-backup CronJob: referenziert vaultwarden/nextcloud Pods, die in
   # korczewski auf 0 skaliert sind (T012964).

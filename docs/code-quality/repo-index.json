@@ -3375,7 +3375,7 @@
       "id": "infra-manifests",
       "name": "Kubernetes manifests, overlays, env registry",
       "owner_agent": "bp-build",
-      "file_count": 379,
+      "file_count": 378,
       "files": [
         ".opencode/agent-models.jsonc",
         ".opencode/commands/dev-flow-exe.md",
@@ -3689,7 +3689,6 @@
         "prod-fleet/website-staging/website-patch.yaml",
         "prod-fleet/website-staging/website-security-headers.yaml",
         "prod-korczewski/cert-dev-wildcard.yaml",
-        "prod-korczewski/ddns-updater.yaml",
         "prod-korczewski/dev-db-refresh-cron.yaml",
         "prod-korczewski/dev-db-refresh.sh",
         "prod-korczewski/dev-ingress.yaml",

@@ -21,14 +21,14 @@ resources:
 # Hier standen bis T002699 drei globale nodeAffinity-Patches (Deployment, CronJob,
 # Job), die k3s-1/2/3 und k3w-1/2/3 per NotIn ausschlossen — die Worker des
 # stillgelegten mentolder-Standalone-Clusters. Seit der Fleet-Konsolidierung
-# (2026-05-31) existiert keiner dieser Knoten; der Cluster hat pk-hetzner-4/6/8
-# und gekko-hetzner-3/4. Ein NotIn gegen nicht existierende Knoten schliesst
+# (2026-05-31) existiert keiner dieser Knoten; den Cluster bilden heute
+# die gekko-Knoten. Ein NotIn gegen nicht existierende Knoten schliesst
 # nichts aus, ging aber mit rund 300 Zeilen bei jedem Reconcile nach Produktion.
 #
 # Mit ihnen fielen zwei JSON6902-op:replace-Overrides weg, die sich auf die von
 # ihnen erzeugte Struktur bezogen: whisper (In: k3s-1/2/3) und dev-db-refresh
-# (In: k3s-1). whisper wird ohnehin von prod-fleet/mentolder auf die
-# pk-hetzner-Knoten gesetzt; dev-db-refresh entfaellt vollstaendig.
+# (In: k3s-1). whisper wird ohnehin von prod-fleet/mentolder auf
+# Cluster-Knoten gesetzt; dev-db-refresh entfaellt vollstaendig.
 #
 # Praezedenzfall derselben Bereinigung: k3d/pvc-backup-cronjob.yaml [T000368].
 # Nicht wieder einfuegen, ohne vorher `kubectl get nodes` gegen fleet zu halten.

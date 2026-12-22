@@ -169,12 +169,12 @@ def test_g_e2e02_e2e_yml_has_an_always_guarded_post_run_test_data_purge_step(ci)
 
 
 
-def test_t002272_m2_dev_flow_execute_merge_gate_requests_auto_merge_before_the_ci_watch_loop(repo_root):
+def test_t002272_m2_dev_flow_execute_merge_gate_releases_merge_before_the_ci_watch_loop(repo_root):
     exec_skill = repo_root / ".claude/skills/dev-flow-execute/SKILL.md"
     text = exec_skill.read_text()
     gate = _first_line_no(text, r"^## Schritt 3.8: Merge-Gate")
     assert gate is not None
-    merge_line = _first_line_no(text, r"gh pr merge --auto", after=gate)
+    merge_line = _first_line_no(text, r"agent-workspace\.py pr merge", after=gate)
     watch_line = _first_line_no(text, r"devflow-ci-watch\.sh", after=gate)
     assert merge_line is not None and watch_line is not None
     assert merge_line < watch_line

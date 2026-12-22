@@ -131,7 +131,7 @@ def test_repo_hygiene_ops_md_ruft_den_guard_vor_dem_allowlist_gefilterten_vorche
     section_lines = _awk_range(lines, r"^## 1\. Stale Git Worktrees", r"^## 2\.")
     section = "\n".join(section_lines)
     # Positiv-Anker: der Abschnitt und sein Vorcheck existieren weiterhin.
-    assert "git worktree remove" in section
+    assert "agent-workspace.py finish" in section
     assert "worktree-git-op-guard.sh" in section
     guard_line = next((i for i, l in enumerate(section_lines, 1) if "worktree-git-op-guard.sh" in l), None)
     porcelain_line = next((i for i, l in enumerate(section_lines, 1) if "status --porcelain | cut -c4-" in l), None)

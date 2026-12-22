@@ -1,6 +1,9 @@
 # docs/agent-guide/registry/mcp.yaml
-# SSOT MCP Server Registry — single source of truth for MCP server
-# definitions across all three agent harnesses (Claude Code, agy, opencode).
+# Project MCP Registry — Cluster-Metadaten + llama.cpp-Stdio-Konfiguration.
+# Interaktive Harnesses (Claude Code, Codex, OpenCode, agy, Qwen, Muse) beziehen
+# sämtliche MCP-Backends ausschließlich über den User-Scope-Gateway `fleet-workspace`
+# (SSOT: ~/agentic-resources/runtimes/mcp-servers.json -> scripts/render-mcp-configs.py).
+# Projekt-.mcp.json und .opencode/opencode.jsonc tragen daher keine Direkt-Duplikate.
 #
 # Two top-level sections:
 #   clients:  MCP client/harness configuration (per-server)
@@ -44,19 +47,6 @@ clients:
       even when anonymous access works on the standard endpoint.
       Codex and Gemini CLI user configuration: docs/runbooks/context7-harnesses.md.
     harness:
-      claude_code:
-        command: npx
-        args: [-y, "@upstash/context7-mcp@4.1.1"]
-      agy:
-        command: npx
-        args: [-y, "@upstash/context7-mcp@4.1.1"]
-      opencode:
-        type: local
-        command: [npx, -y, "@upstash/context7-mcp@4.1.1"]
-        enabled: true
-      qwen_code:
-        command: npx
-        args: [-y, "@upstash/context7-mcp@4.1.1"]
       llamacpp:
         command: npx
         args: [-y, "@upstash/context7-mcp@4.1.1"]
@@ -75,16 +65,7 @@ clients:
       Der OTS-Image kubernetes_mcp_server wirft 403 auf jede Anfrage mit Origin-Header
       (eigener CSRF-Schutz) — der Proxy entfernt Origin/Referer beim Weiterreichen
       an :18080 und setzt die CORS-Header am Antwortweg. [T900052]
-    harness:
-      claude_code:
-        type: http
-        url: http://localhost:18080/mcp
-      agy:
-        serverUrl: http://localhost:18080/mcp
-      opencode:
-        type: remote
-        url: http://localhost:18080/mcp
-        enabled: true
+    harness: {}
     windows_note: >-
       Windows: Port-Forward manuell starten (kubectl fleet-Kontext):
       kubectl --context fleet port-forward -n workspace-dev svc/dev-pod
@@ -119,19 +100,7 @@ clients:
       Nicht-Ticket-SQL gegen die korczewski-DB läuft über kubectl exec gegen den
       shared-db-Pod in Namespace workspace-korczewski (Context fleet), nicht über
       diesen Server.
-    harness:
-      claude_code:
-        type: http
-        url: http://localhost:13001/mcp
-      agy:
-        serverUrl: http://localhost:13001/mcp
-      qwen_code:
-        httpUrl: http://localhost:13001/mcp
-      opencode:
-        type: remote
-        url: http://127.0.0.1:13001/mcp
-        oauth: false
-        enabled: true
+    harness: {}
     windows_note: >-
       Windows: Port 13001 kommt seit T900191 aus dem devmesh-Cluster:
       kubectl --context devmesh port-forward -n workspace svc/llm-services
@@ -182,21 +151,7 @@ clients:
       uebernimmt Windows-seitig scripts/mcp-gateway/start-windows.ps1; der
       Taskfile-Einstieg bleibt task agents:mcp-gateway:start/agents:mcp-gateway:install.
       Der lokale Shim (scripts/bge-mcp/server.mjs) wird nicht mehr gestartet.
-    harness:
-      claude_code:
-        type: http
-        url: http://localhost:13005/mcp
-      agy:
-        serverUrl: http://localhost:13005/mcp
-      opencode:
-        # T900039: Windows hat mit scripts/mcp-gateway/start-windows.ps1 einen
-        # eigenen Startmechanismus (Port-Forwards + Shim-Start). Der Server ist
-        # damit auch auf Windows (pk-desktop) erreichbar, solange das Skript laeuft.
-        type: remote
-        url: http://localhost:13005/mcp
-        enabled: true
-      qwen_code:
-        httpUrl: http://localhost:13005/mcp
+    harness: {}
 
   # Node.js ports of the custom MCP servers — zero npm dependencies, stdlib only.
   # ticket-mcp-node retiriert 2026-10-14 mit dem Ticket-System (Server + Go-Quellen
@@ -219,16 +174,6 @@ clients:
     command: node
     args: [/home/patrick/mcp-servers/devflow/server.mjs]
     harness:
-      claude_code:
-        command: node
-        args: [scripts/mcp-central/launch.mjs, devflow/server.mjs]
-      agy:
-        command: node
-        args: [/home/patrick/mcp-servers/devflow/server.mjs]
-      opencode:
-        type: local
-        command: [node, scripts/mcp-central/launch.mjs, devflow/server.mjs]
-        enabled: true
       llamacpp:
         command: node
         args: [/home/patrick/mcp-servers/devflow/server.mjs]
@@ -243,27 +188,9 @@ clients:
       - localhost:4317
       - --taskfile
       - /home/patrick/Bachelorprojekt/Taskfile.yml
-    # Absoluter taskfile-Pfad: nicht portabel, wird durch MCPB-Bundle ersetzt (T002301)
-    # Der Browser-Bridge-Pfad wurde entfernt: llm-proxy laeuft im Container,
-    # der Task-Runner braucht dagegen den lokalen Checkout. Harnesses starten
-    # ihn weiterhin als lokalen stdio-Prozess.
-    harness:
-      claude_code:
-        # T900039: /usr/local/bin/mcp-task-runner ist nur ein Bash-Wrapper um
-        # `node ~/mcp-servers/task-runner/server.mjs` (install.sh daneben, T901492) — der
-        # Server selbst ist reines Node.js, ohne Plattformbindung. Start ueber den
-        # zentralen Launcher (G-AGENTIC14 vergleicht genau diese beiden).
-        command: node
-        args: [scripts/mcp-central/launch.mjs, task-runner/server.mjs, --otel-endpoint, localhost:4317, --taskfile, Taskfile.yml]
-      agy:
-        command: mcp-task-runner
-        args: [--otel-endpoint, localhost:4317, --taskfile, /home/patrick/Bachelorprojekt/Taskfile.yml]
-      opencode:
-        # T900039: kein mcp-task-runner-Binary auf dem Windows-PATH noetig —
-        # der Server ist reines Node.js. Selbe Begruendung wie harness.claude_code.
-        type: local
-        command: [node, scripts/mcp-central/launch.mjs, task-runner/server.mjs, --otel-endpoint, localhost:4317, --taskfile, Taskfile.yml]
-        enabled: true
+    # Zentrale Quelle: ~/mcp-servers/task-runner/server.mjs (bereitgestellt ueber
+    # fleet-workspace hub_mcp_task_runner__*; keine direkte Projekt-Registrierung).
+    harness: {}
 
   # codebase-memory-mcp: natives Binary (T900921: npx -y braucht ~39s +
   # CBM-Daemon-Single-Flight 30s -> `Request timed out`; nativ ~1s, v0.10.8).
@@ -290,16 +217,6 @@ clients:
     # referenzierte ein Host-Binary, das dort nicht existiert. Die lokalen
     # stdio-Harnesses bleiben erhalten.
     harness:
-      claude_code:
-        command: codebase-memory-mcp
-        args: []
-      agy:
-        command: codebase-memory-mcp
-        args: []
-      opencode:
-        type: local
-        command: [codebase-memory-mcp]
-        enabled: true
       llamacpp:
         command: codebase-memory-mcp
         cwd: /home/patrick/Bachelorprojekt
@@ -318,14 +235,7 @@ clients:
     args:
       - -y
       - "@playwright/mcp@latest"
-    harness:
-      claude_code:
-        command: npx
-        args: [-y, "@playwright/mcp@latest"]
-      opencode:
-        type: local
-        command: [npx, -y, "@playwright/mcp@latest"]
-        enabled: false
+    harness: {}
     note: "In Claude Code aktiv (T002678) — Browser-Automatisierung fuer dev-flow-e2e und web-audit. In opencode weiterhin disabled. Das offizielle Paket ist @playwright/mcp; das unscoped playwright-mcp ist ein anderes Projekt und darf hier nicht eingetragen werden."
 
   warden:
@@ -343,14 +253,7 @@ clients:
       Windows und WSL brauchen bw <= 2026.6.x, neuere bw-CLIs koennen Vaultwarden
       1.36.0 nicht entschluesseln; der Launcher sucht PATH, ~/.local/bin/bw und
       winget. [T900404]
-    harness:
-      claude_code:
-        command: node
-        args: [scripts/warden-mcp/launch.mjs]
-      opencode:
-        type: local
-        command: [node, scripts/warden-mcp/launch.mjs]
-        enabled: true
+    harness: {}
 
 cluster:
   # In-Cluster-Bundle: k3d/dev-pod/{deployment,service,pvc,rbac}.yaml [T900107]

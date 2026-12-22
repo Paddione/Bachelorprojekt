@@ -63,14 +63,12 @@ def test_generated_mcp_json_does_not_carry_bge_mcp_t004272(repo_root):
     assert data["mcpServers"].get("bge-mcp") is None
 
 
-def test_generated_opencode_jsonc_carries_the_bge_mcp_authorization_header(repo_root):
-    """generated opencode.jsonc carries the bge-mcp Authorization header"""
-    lines = (repo_root / ".opencode" / "opencode.jsonc").read_text(encoding="utf-8").splitlines()
-    count = 0
-    for i, line in enumerate(lines):
-        if '"bge-mcp"' in line:
-            count += sum(1 for w in lines[i : i + 9] if "Authorization" in w)
-    assert count >= 1
+def test_generated_opencode_jsonc_has_no_direct_bge_mcp_duplicate(repo_root):
+    """generated project opencode.jsonc does not duplicate gateway-managed bge-mcp"""
+    text = (repo_root / ".opencode" / "opencode.jsonc").read_text(encoding="utf-8")
+    stripped = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+    data = json.loads(stripped)
+    assert "bge-mcp" not in (data.get("mcp") or {})
 
 
 def test_mcp_sync_sh_check_stays_green_headers_are_generated_not_hand_edited(

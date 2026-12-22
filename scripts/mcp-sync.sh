@@ -533,6 +533,17 @@ diff_or_drift() {
   return 0
 }
 
+registry_has_harness() {
+  local key="$1"
+  node -e "
+    const fs = require('fs'), yaml = require('yaml');
+    const reg = yaml.parse(fs.readFileSync('$REGISTRY', 'utf8'));
+    const clients = (reg && reg.clients) || {};
+    const found = Object.values(clients).some(c => c && c.harness && c.harness['$key']);
+    process.exit(found ? 0 : 1);
+  "
+}
+
 cmd_render() {
   # Unter einem alternativen OUT_DIR existieren die Unterverzeichnisse noch nicht.
   mkdir -p "$(dirname "$OPENCODE_TARGET")" "$(dirname "$LLAMACPP_TARGET")"
@@ -546,7 +557,9 @@ cmd_render() {
   render_opencode_jsonc > "${OPENCODE_TARGET}.tmp"
   mv "${OPENCODE_TARGET}.tmp" "$OPENCODE_TARGET"
 
-  if [ -d "$(dirname "$AGY_TARGET")" ]; then
+  if ! registry_has_harness agy; then
+    echo "mcp-sync: render: no agy entries in registry (gateway-managed) — skipped" >&2
+  elif [ -d "$(dirname "$AGY_TARGET")" ]; then
     echo "mcp-sync: render: writing $AGY_TARGET"
     # [T002704] Diese Datei ist die einzige, die einen AUFGELOESTEN Token traegt
     # (siehe render_agy_json). Sie muss deshalb dieselben Rechte haben wie ihre
@@ -560,7 +573,9 @@ cmd_render() {
     echo "mcp-sync: render: $AGY_TARGET dir missing — skipped" >&2
   fi
 
-  if [ -d "$(dirname "$QWEN_TARGET")" ]; then
+  if ! registry_has_harness qwen_code; then
+    echo "mcp-sync: render: no qwen_code entries in registry (gateway-managed) — skipped" >&2
+  elif [ -d "$(dirname "$QWEN_TARGET")" ]; then
     echo "mcp-sync: render: writing $QWEN_TARGET"
     # [T004272] Qwen Code expandiert ${VAR} in Headers NICHT — Token wird zur
     # Sync-Zeit aufgeloest (wie agy, T002704). Die Datei liegt unter $HOME und
@@ -572,7 +587,9 @@ cmd_render() {
     echo "mcp-sync: render: $QWEN_TARGET dir missing — skipped" >&2
   fi
 
-  if [ -d "$(dirname "$CLAUDE_USER_TARGET")" ]; then
+  if ! registry_has_harness claude_code; then
+    echo "mcp-sync: render: no claude_code entries in registry (gateway-managed) — skipped" >&2
+  elif [ -d "$(dirname "$CLAUDE_USER_TARGET")" ]; then
     echo "mcp-sync: render: merging $CLAUDE_USER_TARGET"
     # [T0141xx] User-Scope-Merge: nur gemanagte Keys mit aufgeloestem Token;
     # alle anderen Keys (env, permissions, hooks, eigene mcpServers) bleiben.
@@ -602,21 +619,27 @@ cmd_check() {
   render_opencode_jsonc > "$tmpd/opencode.jsonc"
   diff_or_drift ".opencode/opencode.jsonc" "$tmpd/opencode.jsonc" "$OPENCODE_TARGET" || exit_code=1
 
-  if [ -f "$AGY_TARGET" ]; then
+  if ! registry_has_harness agy; then
+    echo "SKIP: no agy entries in registry (gateway-managed) — skipped"
+  elif [ -f "$AGY_TARGET" ]; then
     render_agy_json > "$tmpd/agy.json"
     diff_or_drift "mcp_config.json" "$tmpd/agy.json" "$AGY_TARGET" || exit_code=1
   else
     echo "SKIP: $AGY_TARGET not present — skipped (exit 0 based on repo files)"
   fi
 
-  if [ -f "$QWEN_TARGET" ]; then
+  if ! registry_has_harness qwen_code; then
+    echo "SKIP: no qwen_code entries in registry (gateway-managed) — skipped"
+  elif [ -f "$QWEN_TARGET" ]; then
     render_qwen_json > "$tmpd/qwen.json"
     diff_or_drift "settings.json (qwen)" "$tmpd/qwen.json" "$QWEN_TARGET" || exit_code=1
   else
     echo "SKIP: $QWEN_TARGET not present — skipped (exit 0 based on repo files)"
   fi
 
-  if [ -f "$CLAUDE_USER_TARGET" ]; then
+  if ! registry_has_harness claude_code; then
+    echo "SKIP: no claude_code entries in registry (gateway-managed) — skipped"
+  elif [ -f "$CLAUDE_USER_TARGET" ]; then
     render_claude_user_json > "$tmpd/claude-user.json"
     check_claude_user_json "$tmpd/claude-user.json" || exit_code=1
   else

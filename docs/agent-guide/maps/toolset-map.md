@@ -359,10 +359,13 @@ für einen Agent-Prompt liefert `bash scripts/toolset-context.sh <rolle>`.
 
 ## Fähigkeit: `browser-automation`
 
-- **`plugin:chrome-devtools-mcp@claude-plugins-official`** — Status `canonical` · Tier `caution`
-  - _Wann:_ Seiten debuggen: DOM, Konsole, Netzwerk, Performance, Screenshots.
-  - _Nicht:_ E2E-Testsuiten — die laufen über die Playwright-CLI in dev-flow-e2e.
+- **`cli:playwright`** — Status `canonical` · Tier `caution`
+  - _Wann:_ Browser-Automatisierung via Playwright-CLI oder Hub-MCP (fleet-workspace: hub_playwright/hub_browse).
+  - _Nicht:_ Ungekuratierte direkte Browser-Plugins auf derselben Ebene.
+  - _Fallback:_ `npx playwright test --headed --debug`
   - _Rollen:_ `bp-ship`
+- **`plugin:chrome-devtools-mcp@claude-plugins-official`** — Status `suppressed`
+  - _Grund:_ Dupliziert die Gateway-Browser-Backends (hub_playwright/hub_browse via fleet-workspace) auf derselben Ebene.
 - **`mcp:playwright`** — Status `suppressed`
   - _Grund:_ Nicht project-relevant; E2E läuft über die Playwright-CLI in dev-flow-e2e.
   - _Tools (25):_ 25 safe
@@ -436,11 +439,13 @@ für einen Agent-Prompt liefert `bash scripts/toolset-context.sh <rolle>`.
 
 ## Fähigkeit: `huggingface-hub-operationen`
 
-- **`plugin:huggingface-skills@claude-plugins-official`** — Status `canonical` · Tier `safe`
-  - _Wann:_ Hugging-Face-Hub bedienen: hf-CLI, Modelle/Datasets suchen, Spaces, GGUF-Auswahl.
-  - _Nicht:_ Reines lokales Finetuning — dafür unsloth-boxes/decision-train (./box up decision-train sft).
-  - _Fallback:_ `hf CLI direkt (huggingface_hub), sofern installiert.`
+- **`cli:hf`** — Status `canonical` · Tier `safe`
+  - _Wann:_ Hugging-Face-Hub über hf-CLI oder Hub-MCP (fleet-workspace: hub_huggingface__*).
+  - _Nicht:_ Reines lokales Finetuning — dafür unsloth-boxes/decision-train.
+  - _Fallback:_ `fleet-workspace hub_huggingface__*`
   - _Rollen:_ `orchestrator`
+- **`plugin:huggingface-skills@claude-plugins-official`** — Status `suppressed`
+  - _Grund:_ Dupliziert hub_huggingface via fleet-workspace auf derselben Ebene; Hugging-Face-Skills liegen direkt in ~/.agents/skills/huggingface-*.
 
 ## Fähigkeit: `skill-bibliothek`
 

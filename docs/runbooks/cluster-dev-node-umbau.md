@@ -1,7 +1,7 @@
 # Cluster-Dev-Node-Umbau (gekko-hetzner-2)
 
 Operatives, einmaliges Vorgehen für den Umbau von `gekko-hetzner-2` vom Schatten-k3s
-zur Dev-Node des fleet-Clusters — plus `tls-san`-Nachzug auf den Control-Plane-Nodes.
+zur Dev-Node des fleet-Clusters.
 _Ticket: T002630._
 
 > Die Schritte am Node sind bewusst **dokumentiert statt in ein Skript gegossen**: sie
@@ -45,7 +45,7 @@ ssh root@178.104.169.206 '/usr/local/bin/k3s-uninstall.sh'
 Node-Token von einem Control-Plane-Node holen:
 
 ```bash
-# Auf einem CP-Node (pk-hetzner-4/6/8):
+# Auf einem CP-Node:
 sudo cat /var/lib/rancher/k3s/server/node-token
 ```
 
@@ -86,41 +86,7 @@ Eintrag `gekko-hetzner-2`): ein falscher oder fehlender `pod_cidr` in `AllowedIP
 WireGuard die Pod-Pakete lautlos verwerfen (T002491). Danach `bash scripts/generate-wg-conf.sh`
 fuer den GPU-Host neu ausfuehren.
 
-## 5. tls-san auf pk-hetzner-6 und -8 nachziehen
-
-Das API-Zertifikat fuehrte als oeffentliche SAN nur `204.168.244.104` (pk-hetzner-4). Trotz
-drei Control-Plane-Nodes war die Kubernetes-API von aussen nur ueber einen einzigen Node
-erreichbar. Fuer **jeden** CP-Node die jeweilige oeffentliche Adresse eintragen:
-
-```bash
-# pk-hetzner-6 (37.27.251.38):
-ssh root@37.27.251.38 'grep -q tls-san /etc/rancher/k3s/config.yaml \
-  || printf "tls-san:\n  - 37.27.251.38\n" >> /etc/rancher/k3s/config.yaml; cat /etc/rancher/k3s/config.yaml'
-# pk-hetzner-8 (62.238.23.79):
-ssh root@62.238.23.79 'grep -q tls-san /etc/rancher/k3s/config.yaml \
-  || printf "tls-san:\n  - 62.238.23.79\n" >> /etc/rancher/k3s/config.yaml; cat /etc/rancher/k3s/config.yaml'
-```
-
-Alte Server-Zertifikate entfernen, damit k3s sie neu mit den neuen SANs ausstellt, dann k3s
-neu starten:
-
-```bash
-ssh root@37.27.251.38 'rm -rf /var/lib/rancher/k3s/server/tls/dynamic-cert.json \
-  && systemctl restart k3s && systemctl status k3s --no-pager'
-ssh root@62.238.23.79 'rm -rf /var/lib/rancher/k3s/server/tls/dynamic-cert.json \
-  && systemctl restart k3s && systemctl status k3s --no-pager'
-```
-
-Danach pruefen, dass ein `kubectl`-Aufruf gegen **jeden** CP-Node ohne x509-Fehler
-durchlaeuft — das ist der eigentliche Verfuegbarkeitsgewinn dieses Vorgangs:
-
-```bash
-kubectl --context fleet --server https://204.168.244.104:6443 get nodes
-kubectl --context fleet --server https://37.27.251.38:6443 get nodes
-kubectl --context fleet --server https://62.238.23.79:6443 get nodes
-```
-
-## 6. DNS umstellen
+## 5. DNS umstellen
 
 `dev.mentolder.de` von der Heim-ISP-Adresse `153.92.37.9` auf die oeffentliche Adresse des
 Dev-Nodes umstellen:
@@ -137,7 +103,7 @@ kubectl --context fleet get certificate -A
 curl -I --resolve dev.mentolder.de:443:178.104.169.206 https://dev.mentolder.de
 ```
 
-## 7. Abschluss-Verifikation
+## 6. Abschluss-Verifikation
 
 ```bash
 task fleet:membership   # muss jetzt OK melden (gekko-hetzner-2 ist wieder deklariert+anwesend)

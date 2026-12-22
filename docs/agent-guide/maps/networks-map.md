@@ -20,7 +20,6 @@ beteiligten Bereiche einander nennen, mit Grund und Absicherung.
 | `172.17.0.0/16` | Docker (Entwicklungsrechner) | Default-Bridge | active | Docker-Daemon |
 | `172.23.0.0/16` | Docker (Entwicklungsrechner) | Netz des lokalen k3d-SDLC-Clusters mentolder-dev (abgebaut) | retired | Docker-Daemon (k3d) |
 | `192.168.100.0/24` | mentolder | WireGuard-Mesh; GPU-Host auf .10, Laptops auf .11 und .12, Hetzner-Knoten auf .33 bis .35 | active | wireguard/wg-mesh-nodes.yaml (Sektion mentolder) |
-| `192.168.100.0/24` | Hetzner Cloud | Privates Netz der Server pk-hetzner-4 (.5), pk-hetzner-6 (.6), pk-hetzner-8 (.8) | active | Hetzner-Cloud-Konsole (nicht im Repo konfiguriert) |
 
 ## Erklärte Überschneidungen
 
@@ -38,8 +37,6 @@ beteiligten Bereiche einander nennen, mit Grund und Absicherung.
 | `service-cidr-fleet` | `home-lan` | Liegt vollständig im /8 des Heimnetzes. | Clusterintern über kube-proxy, nie vom Host adressiert. |
 | `devmesh-pod-cidr` | `home-lan` | Liegt vollständig im /8 des Heimnetzes. | Kein LAN-Host liegt im Bereich; Pod-Verkehr läuft über flannel-wg zwischen den Knoten. |
 | `devmesh-service-cidr` | `home-lan` | Liegt vollständig im /8 des Heimnetzes. | Clusterintern über kube-proxy, nie vom Host adressiert. |
-| `mentolder-mesh` | `hetzner-private` | Derselbe Bereich wird von Hetzner als privates Netz derselben Server vergeben — pk-hetzner-4/6/8 tragen dort .5, .6 und .8, während die Registry ihnen .33, .34 und .35 zuweist. | Auf den Hetzner-Knoten darf keine Route für 192.168.100.0/24 als Ganzes gesetzt werden; die Peers stehen mit /32-AllowedIPs in der WireGuard-Konfiguration. Eine Umnummerierung ist der saubere Ausweg und bewusst als eigener Vorgang zurückgestellt. |
-| `hetzner-private` | `mentolder-mesh` | Identischer Bereich auf denselben Maschinen. | Siehe mentolder-mesh — /32-AllowedIPs statt einer /24-Route. |
 
 ## Anmerkungen
 
@@ -50,4 +47,3 @@ beteiligten Bereiche einander nennen, mit Grund und Absicherung.
 - **`tailscale`** — Der einzige Bereich, der ohne eigenes Zutun kollisionsfrei bleibt — Tailscale benutzt den für Carrier-Grade-NAT reservierten Block, den sonst niemand vergibt. Einzelne Geräte-Adressen stehen bewusst nicht hier, weil sie sich bei einer Neuregistrierung ändern. k3s-Knotenverkehr läuft nicht über das Tailnet, sondern direkt über home-lan.
 - **`docker-k3d-sdlc-dev`** — Der Cluster wurde mit T900145 abgebaut (Nachfolger devmesh, ADR-008); der Bereich bleibt als retired stehen, damit eine Neuvergabe als Kollision auffällt.
 - **`mentolder-mesh`** — Auf dem Windows-Entwicklungsrechner ist .10 der nativ zugewiesene wg-gpu-Adresse (WireGuard-Mesh-Punkt).
-- **`hetzner-private`** — Bis T012645 war dieser Bereich im Repo überhaupt nicht bekannt. Genau das ist der Grund für diese Registry: ein Netz, das niemand deklariert hat, kann mit keinem Prüflauf kollidieren.

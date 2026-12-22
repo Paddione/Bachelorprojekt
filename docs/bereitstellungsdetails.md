@@ -15,18 +15,15 @@ Die gesamte Produktion der Plattform wurde am 31.05.2026 konsolidiert. Alle Dien
 
 ### 1.1 Produktions-Server (Hetzner Helsinki)
 
-Der Cluster besteht aus drei Control-Plane-Knoten (Steuerungsknoten) und drei Worker-Knoten (Arbeitsknoten).
+Verbliebene Knoten des Clusters:
 
 | Hostname | Rolle | Öffentliche IP-Adresse | WireGuard IP (`wg-fleet`) | Tailscale IP (`p.korczewski`) | WireGuard Public Key |
 |---|---|---|---|---|---|
-| **pk-hetzner-4** | Control-Plane | `204.168.244.104` | `10.20.0.1` | `100.114.20.106` | `e10sA4GsXWQbbcPAx6J98sbKQbiO8VEm+5ywHgKT2Vg=` |
-| **pk-hetzner-6** | Control-Plane | `37.27.251.38` | `10.20.0.2` | `100.81.181.32` | `Fmx/zbyADzKElBEnEL/drun0VM6mt7NNBn4m2FeUklo=` |
-| **pk-hetzner-8** | Control-Plane | `62.238.23.79` | `10.20.0.3` | `100.118.49.94` | `buA4HrVLhaOQTRUf5azhubgWPqJeGLnMJXbf/nqlmB8=` |
 | **gekko-hetzner-2** | Worker | `178.104.169.206` | `10.20.0.4` | `100.104.153.88` | `VBzLQBlMZZvygs9/90hNfOEmscCjbbKN+/Zv7Q0gsD8=` |
 | **gekko-hetzner-3** | Worker | `46.225.125.59` | `10.20.0.5` | `100.124.142.2` | `shjarf/+wXfxl4JlhTRtVvyDt8mzGodr8kj392WHa1I=` |
 | **gekko-hetzner-4** | Worker | `178.104.159.79` | `10.20.0.6` | `100.100.238.102` | `H8R7yyZ6W8lS2rlKUNF0bP0oYNtxnn1bjoy3SwmRvCY=` |
 
-*Hinweis:* Der API-Server des Clusters ist direkt über die IP des Knotens `pk-hetzner-4` unter Port `6443` erreichbar (`204.168.244.104:6443`). Die alten, separaten Standalone-Cluster-Kontexte sind stillgelegt.
+*Hinweis:* Die drei früheren Control-Plane-Knoten sind abgeschaltet. Die verbleibenden Knoten betreibt Gekko.
 
 ---
 

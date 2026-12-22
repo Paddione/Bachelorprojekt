@@ -278,9 +278,7 @@
   links: []
 
 # ── Hardware ──────────────────────────────────────────────────────────────────
-# NOTE: roles below reflect the CURRENT fleet topology (pk-* = control-plane,
-# gekko-* = workers). name / placeholder_en / summary_de / what_for_de are all
-# aligned to this topology; LiveKit is pinned to pk-hetzner-4 (nodeAffinity).
+# NOTE: the former control-plane nodes are gone; the gekko-* nodes are operated by Gekko.
 - slug: gekko-hetzner-2
   kind: hardware
   name: "Gekko Worker 1"
@@ -339,35 +337,5 @@
   placeholder_en: "Home Worker 3"
   summary_de: "Heim-Server (zuhause)."
   what_for_de: "Lokaler Knoten zuhause."
-  url: null
-  links: []
-- slug: pk-hetzner-4
-  kind: hardware
-  name: "PK CP 1"
-  emoji: "🖥️"
-  sensitivity: assisted
-  placeholder_en: "Control-plane Helsinki (LiveKit pinned here)"
-  summary_de: "Fleet-Steuerknoten (Control-Plane) in Helsinki. Beherbergt den LiveKit-Server (per Node-Affinität gebunden); LiveKit-DNS zeigt hierhin."
-  what_for_de: "Einer der drei Steuer-Knoten des Fleet-Clusters (pk-Reihe), Standort Helsinki; LiveKit ist hier per Node-Affinität verankert."
-  url: null
-  links: []
-- slug: pk-hetzner-6
-  kind: hardware
-  name: "PK CP 2"
-  emoji: "🖥️"
-  sensitivity: assisted
-  placeholder_en: "Control-plane Helsinki"
-  summary_de: "Fleet-Steuerknoten (Control-Plane) in Helsinki (Hetzner)."
-  what_for_de: "Steuer-Knoten des Fleet-Clusters (pk-Reihe), Helsinki."
-  url: null
-  links: []
-- slug: pk-hetzner-8
-  kind: hardware
-  name: "PK CP 3"
-  emoji: "🖥️"
-  sensitivity: assisted
-  placeholder_en: "Control-plane Helsinki"
-  summary_de: "Fleet-Steuerknoten (Control-Plane) in Helsinki (Hetzner)."
-  what_for_de: "Steuer-Knoten des Fleet-Clusters (pk-Reihe), Helsinki."
   url: null
   links: []

@@ -21,8 +21,7 @@ mail/brett/mediaviewer/videovault/otel/recover/web/react/studio/dev-Hosts).
 `environments/dev-cluster.yaml:13-37` (dev.mentolder.de-Stack, PROD_DOMAIN mentolder.de).
 `environments/schema.yaml:46,586-593,749-754,1187` (Schema-Defaults auth.mentolder.de, dev.mentolder.de).
 `environments/.secrets/.ssh/config:25,124,151-155` (Host dev.mentolder.de, git-crypt-verschlüsselt).
-ipv64-Referenzen (DNS-Cutover-Quelle): `scripts/fleet-dns-cutover.sh:10`,
-`taskfiles/Taskfile.platform.yml:483-497` (`fleet:dns:cutover`, `fleet:dns:rollback`),
+ipv64-Referenzen:
 `environments/sealed-secrets/*.yaml` (ipv64-Keys, verschlüsselt — nur Vorkommen gezählt),
 `prod/cluster-issuer.yaml`, `prod-fleet/platform/cluster-issuer.yaml`,
 `k3d/secrets.yaml`, `k3d/website-dev-secrets.yaml`.

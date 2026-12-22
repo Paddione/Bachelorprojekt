@@ -7,7 +7,7 @@
 
 ## Kontext
 
-Der bisherige fleet-Cluster (ADR-001) lief verteilt über zwei Hetzner-Standorte (hel1-dc2 und nbg1-dc3) mit drei Control-Plane-Nodes (`pk-hetzner-4/6/8`) und drei Worker-Nodes (`gekko-hetzner-2/3/4`). Die Knotenkommunikation erfolgte über ein WireGuard-Mesh-VPN (`wg-fleet`, `10.20.0.0/16`), auf dem auch Flannel VXLAN aufsetzte.
+Der bisherige fleet-Cluster (ADR-001) lief verteilt über zwei Hetzner-Standorte (hel1-dc2 und nbg1-dc3) mit drei Control-Plane-Nodes (`cp-1/2/3`) und drei Worker-Nodes (`gekko-hetzner-2/3/4`). Die Knotenkommunikation erfolgte über ein WireGuard-Mesh-VPN (`wg-fleet`, `10.20.0.0/16`), auf dem auch Flannel VXLAN aufsetzte.
 
 Dieser Aufbau hatte gravierende Nachteile:
 1. **Hohe Latenz & Ausfallanfälligkeit:** Cross-Datacenter-Traffic über WireGuard belastete die etcd-Synchronisation und Flannel.
@@ -24,7 +24,7 @@ Dieser Aufbau hatte gravierende Nachteile:
 
 ### D2: 3 Server mit embedded etcd
 - Alle drei Gekko-Nodes agieren als k3s-Server mit embedded etcd (`cluster-init` auf Node 2, Join von Node 3 und 4).
-- Die bisherigen Server `pk-hetzner-4/6/8` werden nach erfolgreicher Datenmigration, Abnahme und DNS-Cutover dekommissioniert und gelöscht.
+- Die bisherigen Server `cp-1/2/3` werden nach erfolgreicher Datenmigration, Abnahme und DNS-Cutover dekommissioniert und gelöscht.
 
 ### D3: Lokaler Speicher (local-path) statt Longhorn
 - Kein Longhorn-Storage im neuen Cluster; alle PVCs nutzen die `local-path` StorageClass.

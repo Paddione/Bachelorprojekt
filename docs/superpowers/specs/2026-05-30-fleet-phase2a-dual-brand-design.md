@@ -11,7 +11,7 @@ follows: docs/superpowers/specs/2026-05-30-fleet-unified-cluster-design.md
 
 ## Goal
 
-Make the empty `fleet` cluster (3-CP HA on `pk-hetzner-4/6/8`, stood up in Phase 1)
+Make the empty `fleet` cluster (3-CP HA on `cp-1/2/3`, stood up in Phase 1)
 **host both brands** — `mentolder` and `korczewski` — each as a self-contained stack in
 its own namespace, with data restored from Filen and brand isolation proven by tests, all
 on `*.korczewski.de` **test hostnames**.
@@ -99,7 +99,7 @@ Cluster-scoped, brand-agnostic, applied a single time to the fleet cluster:
 - **NEW** `environments/fleet-mentolder.yaml` and `environments/fleet-korczewski.yaml` —
   brand `env_vars` copied from the live `mentolder.yaml`/`korczewski.yaml`, with:
   - `context: fleet`
-  - node-affinity lists → `pk-hetzner-4/6/8`
+  - node-affinity lists → `cp-1/2/3`
   - domains → the 2a test hostnames (`*.fleet[-m].korczewski.de`)
   - dev-stack vars disabled (dev migration is 2c)
 - Both brands' plaintext secrets re-sealed against **fleet's** sealing cert →

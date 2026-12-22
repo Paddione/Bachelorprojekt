@@ -58,6 +58,3 @@ Ref-Guard: `scripts/agent-guide/validate.mjs` + `scripts/content-check.mjs`.
 | `k3s-1` | hardware | — | live |
 | `k3s-2` | hardware | — | live |
 | `k3s-3` | hardware | — | live |
-| `pk-hetzner-4` | hardware | — | live |
-| `pk-hetzner-6` | hardware | — | live |
-| `pk-hetzner-8` | hardware | — | live |

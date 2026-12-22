@@ -88,7 +88,7 @@ def test_t002932_runbook_s1_invokes_the_check_script(ctx):
     text = ops.read_text(encoding="utf-8")
     sec = _section(text, r"^## 1[.]")
     assert sec, "section 1 empty"
-    assert "git worktree remove" in sec
+    assert "agent-workspace.py finish" in sec
     assert "scripts/worktree-clean-check.sh" in sec
 
 

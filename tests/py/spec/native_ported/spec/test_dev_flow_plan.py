@@ -294,7 +294,7 @@ def test_dev_flow_plan_mentions_frontmatter_keys(repo_root):
 def test_dev_flow_plan_skill_claimt_den_branch_und_stagt_ohne_ticket_db(repo_root):
     # Positiv-Anker: Branch-Claim und Pre-Commit-Guard stehen im Skill; Negativ: kein stage-plan.
     text = _read(repo_root / ".claude/skills/dev-flow-plan/SKILL.md")
-    assert "agent-lock.sh claim branch" in text
+    assert "agent-workspace.py lock claim branch" in text
     assert "plan-preflight.sh pre-commit" in text
     assert "stage-plan" not in text
     assert "ticket.sh" not in text

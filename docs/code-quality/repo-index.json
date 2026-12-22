@@ -5,7 +5,7 @@
       "id": "tests",
       "name": "Test suites (pytest + Playwright + vitest)",
       "owner_agent": "bp-ship",
-      "file_count": 1302,
+      "file_count": 1303,
       "files": [
         "components/website/test/fixtures/einvoice/kleinunternehmer.cii.xml",
         "components/website/test/fixtures/einvoice/mixed-rate.cii.xml",
@@ -357,6 +357,7 @@
         "tests/py/smoke/test_harness.py",
         "tests/py/smoke/test_runtime_services.py",
         "tests/py/spec/cbm/test_begin_exit_status.py",
+        "tests/py/spec/cbm/test_cbm_csharp_edges.py",
         "tests/py/spec/cbm/test_cbm_normalize_kinds.py",
         "tests/py/spec/cbm/test_cbm_normalize_watchdog.py",
         "tests/py/spec/cbm/test_k3_model_labels.py",
@@ -3762,7 +3763,7 @@
       "id": "scripts-infra",
       "name": "Operational + build scripts",
       "owner_agent": "bp-build",
-      "file_count": 906,
+      "file_count": 907,
       "files": [
         "scripts/README.md",
         "scripts/add-whiteboard-library.py",
@@ -4443,6 +4444,7 @@
         "scripts/mcp-gateway/token-drift-heal.sh",
         "scripts/mcp-gateway/watchdog-check.sh",
         "scripts/mcp-sync.sh",
+        "scripts/mcp/cbm-csharp-edges.py",
         "scripts/mcp/cbm-embed-client.py",
         "scripts/mcp/cbm-embed-enrich.py",
         "scripts/mcp/cbm-embed-store.py",

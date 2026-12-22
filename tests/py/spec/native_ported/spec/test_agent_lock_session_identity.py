@@ -169,7 +169,7 @@ def test_t001386_feature_path_step_b1_claims_the_branch(repo):
     assert phases_ref.is_file()
     lines = phases_ref.read_text(encoding="utf-8").splitlines()
     block = _awk_blocks(lines, re.compile(r"^#### Schritt B\.1:"), re.compile(r"^#### Schritt B\.2:"))
-    assert _any_line(block, r"agent-lock\.sh[[:space:]]+claim[[:space:]]+branch")
+    assert _any_line(block, r"agent-workspace\.py[[:space:]]+lock[[:space:]]+claim[[:space:]]+branch")
 
 
 def test_t001386_feature_path_step_4_5_claims_branch_before_step_5(repo):
@@ -177,7 +177,7 @@ def test_t001386_feature_path_step_4_5_claims_branch_before_step_5(repo):
     assert skill.is_file()
     lines = skill.read_text(encoding="utf-8").splitlines()
     block = _awk_blocks(lines, re.compile(r"^### Schritt 4\.5:"), re.compile(r"^### Schritt 5:"))
-    assert _any_line(block, r"agent-lock\.sh[[:space:]]+claim[[:space:]]+branch")
+    assert _any_line(block, r"agent-workspace\.py[[:space:]]+lock[[:space:]]+claim[[:space:]]+branch")
 
 
 def test_t001386_step_5_pre_commit_guard_checks_lock_file_existence_before_reading(repo):

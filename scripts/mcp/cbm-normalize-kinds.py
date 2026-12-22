@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 
 WILD_TO_CORE = {
@@ -28,6 +29,27 @@ def parse_args(argv):
     p.add_argument("--project", default=None, help="Optionaler Projekt-Filter")
     p.add_argument("--apply", action="store_true", help="Schreiben statt Dry-Run")
     return p.parse_args(argv)
+
+
+def improve_csharp_edges(db, project):
+    """C#-Kanten nachbessern (cbm-csharp-edges.py); ohne C#-Dateien kein Lauf."""
+    conn = sqlite3.connect(db)
+    try:
+        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if not {"edges", "projects", "file_hashes"} <= tables:
+            return None
+        if not conn.execute("SELECT 1 FROM file_hashes WHERE project=? AND rel_path LIKE '%.cs' LIMIT 1",
+                            (project,)).fetchone():
+            return None
+    finally:
+        conn.close()
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cbm-csharp-edges.py")
+    proc = subprocess.run([sys.executable, script, "--db", db, "--project", project, "--apply"],
+                          capture_output=True, text=True, timeout=120)
+    try:
+        return json.loads(proc.stdout)
+    except ValueError:
+        return {"error": proc.stderr.strip()[-300:] or "exit %d" % proc.returncode}
 
 
 def main(argv=None):
@@ -88,6 +110,11 @@ def main(argv=None):
                   "apply": bool(args.apply)}
         if args.project:
             report["project"] = args.project
+        csharp = improve_csharp_edges(args.db, args.project) if args.apply and args.project else None
+        if csharp is not None:
+            report["csharp"] = csharp
+            if "error" in csharp:
+                print("cbm-csharp-edges: %s" % csharp["error"], file=sys.stderr)
         print(json.dumps(report, sort_keys=True))
         return 0
     except sqlite3.Error as exc:

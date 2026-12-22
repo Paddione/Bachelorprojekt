@@ -18,7 +18,8 @@ def test_busybox_canonical(repo_root):
 
 def test_curl_canonical(repo_root):
     # Watchdog #7050: canonical curl bumped 8.22.0 -> 8.23.0 (latest stable).
-    assert all(re.search(r'curlimages/curl:8\.23\.0(@sha256|\s|$|")',line) for line in refs(repo_root,'curlimages/curl'))
+    # Watchdog #7365: bumped 8.23.0 -> 8.24.0 (latest stable).
+    assert all(re.search(r'curlimages/curl:8\.24\.0(@sha256|\s|$|")',line) for line in refs(repo_root,'curlimages/curl'))
 
 def normalized(line):
     value=re.sub(r'.*image:\s*','',line).replace('"','').replace("'",'')

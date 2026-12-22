@@ -37,10 +37,13 @@ def _run_env(run_cmd, repo_root: Path, args: list, extra: dict, drop=("BGE_MCP_T
 
 # ── Registrierung ──────────────────────────────────────────────────────
 
-def test_mcp_kubernetes_and_mcp_postgres_are_registered_in_opencode_opencode_jsonc(repo_root):
+def test_opencode_project_overlay_does_not_duplicate_gateway_mcp_servers(repo_root):
     text = _read(repo_root, ".opencode/opencode.jsonc")
-    assert '"mcp-kubernetes"' in text, "# ERROR: mcp-kubernetes not registered in opencode.jsonc"
-    assert '"mcp-postgres"' in text, "# ERROR: mcp-postgres not registered in opencode.jsonc"
+    stripped = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+    data = json.loads(stripped)
+    assert data.get("mcp") == {}, (
+        "# ERROR: .opencode/opencode.jsonc must not duplicate fleet-workspace MCP servers"
+    )
 
 
 def test_every_skill_critical_ticket_sh_verb_has_a_ticket_mcp_wrapper(repo_root):

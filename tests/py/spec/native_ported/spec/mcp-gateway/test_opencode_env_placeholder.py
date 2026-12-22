@@ -79,8 +79,8 @@ def test_header_values_without_a_placeholder_pass_through_untouched_in_opencode(
     assert sum(1 for line in text.splitlines() if "no-placeholder-here" in line) >= 1
 
 
-def test_the_live_bge_mcp_entry_uses_the_syntax_opencode_actually_expands(repo_root):
-    """the live bge-mcp entry uses the syntax opencode actually expands"""
+def test_the_live_opencode_overlay_does_not_leak_unexpanded_dollar_placeholders(repo_root):
+    """live project opencode.jsonc carries no direct ${...} placeholders (gateway-managed)"""
     text = (repo_root / ".opencode" / "opencode.jsonc").read_text(encoding="utf-8")
-    matches = "".join(re.findall(r'"Authorization":"[^"]*"', text))
-    assert "{env:BGE_MCP_TOKEN}" in matches
+    assert "${BGE_MCP_TOKEN}" not in text
+    assert "${MCP_POSTGRES_TOKEN}" not in text

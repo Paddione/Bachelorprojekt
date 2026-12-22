@@ -463,12 +463,16 @@ capabilities:
 
   # ─── Browser & Debugging ────────────────────────────────────────────────────────────
   browser-automation:
-    plugin:chrome-devtools-mcp@claude-plugins-official:
+    cli:playwright:
       state: canonical
-      use_when: "Seiten debuggen: DOM, Konsole, Netzwerk, Performance, Screenshots."
-      avoid_when: "E2E-Testsuiten — die laufen über die Playwright-CLI in dev-flow-e2e."
+      use_when: "Browser-Automatisierung via Playwright-CLI oder Hub-MCP (fleet-workspace: hub_playwright/hub_browse)."
+      avoid_when: "Ungekuratierte direkte Browser-Plugins auf derselben Ebene."
+      fallback: "npx playwright test --headed --debug"
       roles: [bp-ship]
       tier: caution
+    plugin:chrome-devtools-mcp@claude-plugins-official:
+      state: suppressed
+      reason: "Dupliziert die Gateway-Browser-Backends (hub_playwright/hub_browse via fleet-workspace) auf derselben Ebene."
     mcp:playwright:
       state: suppressed
       reason: "Nicht project-relevant; E2E läuft über die Playwright-CLI in dev-flow-e2e."
@@ -567,13 +571,16 @@ capabilities:
   # konkurriert es nicht mehr mit der Trainings-Instanz — beide dürfen nebeneinander
   # kanonisch sein.
   huggingface-hub-operationen:
-    plugin:huggingface-skills@claude-plugins-official:
+    cli:hf:
       state: canonical
-      use_when: "Hugging-Face-Hub bedienen: hf-CLI, Modelle/Datasets suchen, Spaces, GGUF-Auswahl."
-      avoid_when: "Reines lokales Finetuning — dafür unsloth-boxes/decision-train (./box up decision-train sft)."
-      fallback: "hf CLI direkt (huggingface_hub), sofern installiert."
+      use_when: "Hugging-Face-Hub über hf-CLI oder Hub-MCP (fleet-workspace: hub_huggingface__*)."
+      avoid_when: "Reines lokales Finetuning — dafür unsloth-boxes/decision-train."
+      fallback: "fleet-workspace hub_huggingface__*"
       roles: [orchestrator]
       tier: safe
+    plugin:huggingface-skills@claude-plugins-official:
+      state: suppressed
+      reason: "Dupliziert hub_huggingface via fleet-workspace auf derselben Ebene; Hugging-Face-Skills liegen direkt in ~/.agents/skills/huggingface-*."
 
   # ─── Querschnitt ────────────────────────────────────────────────────────────────────
   skill-bibliothek:

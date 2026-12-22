@@ -62,6 +62,25 @@ export function collectInstances({ baseDir, homeDir }) {
     }
   }
 
+  const llamacppPath = path.join(baseDir, 'scripts', 'llm', 'mcp-servers.json');
+  if (fs.existsSync(llamacppPath)) {
+    try {
+      const llmMcp = JSON.parse(fs.readFileSync(llamacppPath, 'utf8'));
+      if (llmMcp && llmMcp.mcpServers) {
+        for (const serverName of Object.keys(llmMcp.mcpServers)) {
+          instances.push({
+            harness: 'llamacpp',
+            instance: `mcp:${serverName}`,
+            active: true,
+            source: llamacppPath
+          });
+        }
+      }
+    } catch (e) {
+      console.error(`WARN: failed to parse ${llamacppPath}: ${e.message}`);
+    }
+  }
+
   // --- plugin: aus enabledPlugins in .claude/settings.json -----------------------------
   // Der Marketplace-Suffix bleibt Teil der Id: `superpowers@claude-plugins-official` und ein
   // gleichnamiges Plugin aus einem anderen Marketplace sind verschiedene Instanzen.

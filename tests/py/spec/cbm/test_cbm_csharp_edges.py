@@ -72,7 +72,10 @@ def _apply(repo_root, run_cmd, db):
     result = run_cmd(["python3", str(repo_root / "scripts/mcp/cbm-normalize-kinds.py"),
                       "--db", str(db), "--project", "p", "--apply"], timeout=60)
     assert result.returncode == 0, result.stderr
-    return json.loads(result.stdout)["csharp"]
+    report = json.loads(result.stdout)["csharp"]
+    assert "skipped" in report.pop("semantic")  # kein Unity-Projekt
+    assert report.pop("scripts") == {"script_wrong": 0}
+    return report
 
 
 def _edges(conn, kind):

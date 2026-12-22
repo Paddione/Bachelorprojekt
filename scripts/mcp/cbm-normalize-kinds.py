@@ -31,8 +31,24 @@ def parse_args(argv):
     return p.parse_args(argv)
 
 
+def run_step(script, db, project):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), script)
+    try:
+        proc = subprocess.run([sys.executable, path, "--db", db, "--project", project, "--apply"],
+                              capture_output=True, text=True, timeout=120)
+        return json.loads(proc.stdout)
+    except subprocess.TimeoutExpired:
+        return {"error": "timeout"}
+    except ValueError:
+        return {"error": proc.stderr.strip()[-300:] or "exit %d" % proc.returncode}
+
+
 def improve_csharp_edges(db, project):
-    """C#-Kanten nachbessern (cbm-csharp-edges.py); ohne C#-Dateien kein Lauf."""
+    """Kanten in Projekten mit C# nachbessern; ohne C#-Dateien kein Lauf.
+
+    Erst die Compiler-Bindungen, dann die daraus abgeleiteten TESTS-Kanten, zuletzt die
+    Skripte des Projekts.
+    """
     conn = sqlite3.connect(db)
     try:
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -43,13 +59,9 @@ def improve_csharp_edges(db, project):
             return None
     finally:
         conn.close()
-    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cbm-csharp-edges.py")
-    proc = subprocess.run([sys.executable, script, "--db", db, "--project", project, "--apply"],
-                          capture_output=True, text=True, timeout=120)
-    try:
-        return json.loads(proc.stdout)
-    except ValueError:
-        return {"error": proc.stderr.strip()[-300:] or "exit %d" % proc.returncode}
+    semantic = run_step("cbm-csharp-semantic.py", db, project)
+    return {**run_step("cbm-csharp-edges.py", db, project), "semantic": semantic,
+            "scripts": run_step("cbm-script-edges.py", db, project)}
 
 
 def main(argv=None):
@@ -113,8 +125,10 @@ def main(argv=None):
         csharp = improve_csharp_edges(args.db, args.project) if args.apply and args.project else None
         if csharp is not None:
             report["csharp"] = csharp
-            if "error" in csharp:
-                print("cbm-csharp-edges: %s" % csharp["error"], file=sys.stderr)
+            for name, part in (("cbm-csharp-edges", csharp), ("cbm-csharp-semantic", csharp["semantic"]),
+                               ("cbm-script-edges", csharp["scripts"])):
+                if "error" in part:
+                    print("%s: %s" % (name, part["error"]), file=sys.stderr)
         print(json.dumps(report, sort_keys=True))
         return 0
     except sqlite3.Error as exc:

@@ -8,7 +8,7 @@
 ## Goal
 
 Move both brands' live public traffic onto the unified `fleet` cluster (k3s v1.36.1 on
-pk-hetzner-4/6/8), in **one plan, mentolder-first**, then hold for a same-day soak before
+cp-1/2/3), in **one plan, mentolder-first**, then hold for a same-day soak before
 the irreversible korczewski step. Decommissioning the old clusters is **out of scope**
 (deferred to Stage 3).
 
@@ -18,8 +18,8 @@ Confirmed live (`kubectl --context fleet get nodes`) and in `wireguard/wg-mesh-n
 
 | Cluster | Physical hosts | Public IPs | Owns `:80/:443` today |
 |---|---|---|---|
-| korczewski-standalone (k3s v1.32) | pk-hetzner-4/6/8 | 204.168.244.104 / 37.27.251.38 / 62.238.23.79 | **YES** |
-| **fleet** (k3s v1.36.1, wg-fleet 10.20.0.0/24) | **same pk-hetzner-4/6/8** | **same IPs** | NO (deployed, not host-bound) |
+| korczewski-standalone (k3s v1.32) | cp-1/2/3 | <cp-1-ip> / <cp-2-ip> / <cp-3-ip> | **YES** |
+| **fleet** (k3s v1.36.1, wg-fleet 10.20.0.0/24) | **same cp-1/2/3** | **same IPs** | NO (deployed, not host-bound) |
 | mentolder-standalone | gekko (separate Hetzner) | 46.225.125.59 / 178.104.105.59 | YES (own hosts) |
 
 **Consequence — the cutover is asymmetric per brand:**
@@ -52,8 +52,8 @@ Legend: ✅ moves to fleet · 🧊 frozen, never touched by the cutover.
 
 | Record | mentolder.de | korczewski.de |
 |---|---|---|
-| ✅ root `@` A + `*` wildcard | `46.x` → `204/37/62` | cleanup: drop stray `14.249.175.67`, add missing pk-8 `62.238.23.79`, ensure `*` |
-| ✅ `livekit` / `stream` / `turn` A | `46.x` → pk-4 `204.168.244.104` | already pk-6 `37.27.251.38` ✓ |
+| ✅ root `@` A + `*` wildcard | `46.x` → `204/37/62` | cleanup: drop stray `14.249.175.67`, add missing cp-3 `<cp-3-ip>`, ensure `*` |
+| ✅ `livekit` / `stream` / `turn` A | `46.x` → cp-1 `<cp-1-ip>` | already cp-2 `<cp-2-ip>` ✓ |
 | 🧊 MX / SPF / DKIM / DMARC / mta-sts | tutanota — freeze | mailbox.org — freeze |
 | 🧊 `dev`, `brainstorm` (mentolder only) | stay on gekko (not hosted on fleet) | — |
 
@@ -68,7 +68,7 @@ The plan's first task is a **verification gate** that fails loudly if any of the
    tail of Phase 2a: secrets sealed, Longhorn installed, `task fleet:deploy` applied, pods
    Ready in `workspace` and `workspace-korczewski` on the fleet context).
 2. **Operator assets wired:**
-   - pk-hetzner-4 public IP (`204.168.244.104`) set in `environments/fleet-mentolder.yaml`
+   - cp-1 public IP (`<cp-1-ip>`) set in `environments/fleet-mentolder.yaml`
      for `TURN_PUBLIC_IP` and `LIVEKIT_PIN_IP` (both currently stale gekko placeholders).
    - ipv64 API key on fleet confirmed to control **both** `mentolder.de` and `korczewski.de`
      (they may be different ipv64 accounts — must be verified, not assumed).
@@ -87,7 +87,7 @@ The plan's first task is a **verification gate** that fails loudly if any of the
    row counts / file checksums.
 3. `task fleet:dns:cutover ENV=fleet-mentolder` — captures the current A-records to a
    rollback state file, then `update_record`s root `@`, `*`, `livekit`, `stream`, `turn`
-   to the fleet IPs (livekit/stream/turn → pk-4). Mail + `dev`/`brainstorm` untouched.
+   to the fleet IPs (livekit/stream/turn → cp-1). Mail + `dev`/`brainstorm` untouched.
 4. Verify DNS resolution, TLS serving (`*.mentolder.de` cert), and run smoke checks.
 
 ### Phase B — soak gate (same-day, active monitoring)
@@ -106,12 +106,12 @@ fix, retry:
 ### Phase C — korczewski handover (irreversible)
 
 1. Post maintenance banner; final delta sync standalone→fleet (same as Phase A step 2).
-2. **Release `:80/:443` on pk-hetzner-4/6/8**: disable korczewski-standalone ingress
+2. **Release `:80/:443` on cp-1/2/3**: disable korczewski-standalone ingress
    (its servicelb/Traefik), then enable fleet's ingress hostPort bind on the three hosts.
    Brief hard outage during the swap.
 3. DNS cleanup via `task fleet:dns:cutover ENV=fleet-korczewski`: drop stray
-   `14.249.175.67`, add pk-8 `62.238.23.79`, ensure `*` wildcard. livekit/stream/turn
-   already pk-6; mailbox.org records frozen.
+   `14.249.175.67`, add cp-3 `<cp-3-ip>`, ensure `*` wildcard. livekit/stream/turn
+   already cp-2; mailbox.org records frozen.
 4. Verify + smoke. **Rollback** (documented, heavier): re-enable standalone ingress on the
    hosts, revert DNS cleanup. No warm fallback — this is a recovery, not a flip-back.
 
@@ -122,7 +122,7 @@ fix, retry:
 | Create | `scripts/fleet-dns-cutover.sh` | Surgical ipv64 A-record update + rollback-state capture; shared by cutover/rollback; never includes mail records in the update set |
 | Modify | `Taskfile.yml` | `fleet:dns:cutover` + `fleet:dns:rollback` tasks (ENV-routed per brand; source `env-resolve.sh`) |
 | Create | `tests/unit/fleet-dns-cutover.bats` | Asserts: mail records never in update set; rollback restores recorded state; correct per-brand IPs & record names; dry-run prints planned changes |
-| Modify | `environments/fleet-mentolder.yaml` | Replace stale gekko `TURN_PUBLIC_IP` / `LIVEKIT_PIN_IP` with pk-4 `204.168.244.104` |
+| Modify | `environments/fleet-mentolder.yaml` | Replace stale gekko `TURN_PUBLIC_IP` / `LIVEKIT_PIN_IP` with cp-1 `<cp-1-ip>` |
 | Create | `docs/fleet-stage2-cutover-runbook.md` | Operator runbook: prereq checks → freeze/sync → flip → soak gate → korczewski handover → rollback |
 
 ## Error handling & rollback

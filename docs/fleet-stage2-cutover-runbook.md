@@ -2,7 +2,7 @@
 
 > **ARCHIVAL NOTICE:** This runbook documents a completed migration (executed 2026-05-30/31).
 > The mentolder-standalone cluster has been **decommissioned**. Both brands now run on the
-> unified `fleet` cluster (3 CP pk-hetzner-4/6/8, 3 workers gekko-hetzner-2/3/4).
+> unified `fleet` cluster (3 CP cp-1/2/3, 3 workers gekko-hetzner-2/3/4).
 > This document is retained as a historical reference only.
 
 Spec: `docs/superpowers/specs/2026-05-30-fleet-stage2-dns-cutover-design.md`
@@ -10,12 +10,12 @@ Order: **fleet platform deploy** → **mentolder** (data copy + reversible DNS f
 same-day soak → **korczewski** (fresh deploy + DNS cleanup).
 
 > ## Verified topology (2026-05-30) — read before acting
-> - The `fleet` cluster (3-CP k3s on pk-hetzner-4/6/8, wg-fleet 10.20.0.0/24) is reached
->   via the **pk-4 public IP** (not the `127.0.0.1:16443` tunnel). `task fleet:deploy` HAS
+> - The `fleet` cluster (3-CP k3s on cp-1/2/3, wg-fleet 10.20.0.0/24) is reached
+>   via the **cp-1 public IP** (not the `127.0.0.1:16443` tunnel). `task fleet:deploy` HAS
 >   been run (Phase 2a complete) — namespaces `workspace` (mentolder brand) and
 >   `workspace-korczewski` are each at **26/26** pods (PRs #1193, #1205, #1206, #1213).
 > - **korczewski-standalone has already been torn down.** Fleet's k3s now occupies the pk
->   hosts. The old `korczewski` kubeconfig context (server `204.168.244.104:6443`) is DEAD —
+>   hosts. The old `korczewski` kubeconfig context (server `<cp-1-ip>:6443`) is DEAD —
 >   it returns x509 because that IP now presents fleet's k3s CA. **Operate the korczewski
 >   brand via the `fleet` context, namespace `workspace-korczewski`** — do NOT try to "fix"
 >   the `korczewski` context (ticket T000340). The fleet deploy has run; korczewski.de
@@ -31,14 +31,14 @@ The fleet cluster has brand workloads deployed (Phase 2a done). Remaining prereq
 - [x] `environments/.secrets/fleet-mentolder.yaml` and `environments/.secrets/fleet-korczewski.yaml`
       assembled from the standalone secrets (gitignored). **fleet-mentolder** = mentolder's
       app/data secrets (so the restored data decrypts — same `BACKUP_PASSPHRASE`/DB passwords)
-      with the WG node keys swapped to korczewski's `pk-4/6/8` keys (fleet runs on those hosts);
+      with the WG node keys swapped to korczewski's `cp-1/6/8` keys (fleet runs on those hosts);
       `DEV_*` keys kept. **fleet-korczewski** = korczewski's secrets minus `DEV_*` (dev stack is
       Phase 2c). Both pass `env-seal`'s dev-value/duplicate/completeness checks.
 - [x] ipv64 ACME DNS-01 API key — **already carried in both standalone `.secrets`**, so
       `env:seal` emitted a `cert-manager/ipv64-api-key` SealedSecret automatically. `task cert:secret`
       is now only an imperative fallback. Verified the key controls BOTH `mentolder.de` and
       `korczewski.de` (see DNS prereqs below).
-- [x] Confirm capacity on pk-4/6/8 for both brands' workloads — **verified: 26/26 pods each brand, Running**.
+- [x] Confirm capacity on cp-1/6/8 for both brands' workloads — **verified: 26/26 pods each brand, Running**.
 
 **Bring-up order on the `fleet` context** (mirrors CLAUDE.md fresh-cluster order):
 - [x] `task sealed-secrets:install ENV=fleet-mentolder` — controller installed, 1/1 ready
@@ -63,7 +63,7 @@ The fleet cluster has brand workloads deployed (Phase 2a done). Remaining prereq
       all Ready — **26/26 each, verified.**
 
 **DNS + cert prerequisites:**
-- [x] `environments/fleet-mentolder.yaml` TURN/LIVEKIT pin = `204.168.244.104` (pk-4) — DONE.
+- [x] `environments/fleet-mentolder.yaml` TURN/LIVEKIT pin = `<cp-1-ip>` (cp-1) — DONE.
 - [x] `IPV64_API_KEY` on fleet controls BOTH domains — **verified 2026-05-30**: a
       `get_domains` call returned both `mentolder.de` and `korczewski.de` as object keys
       (under `.subdomains`/`.domains`/`.record_info`). **Confirm the JSON path used by
@@ -115,7 +115,7 @@ The fleet cluster has brand workloads deployed (Phase 2a done). Remaining prereq
 1. Confirm `fleet-korczewski` deployed clean (§0) with empty/fresh databases; run any
    first-run seed/setup (Keycloak realm, website content, OIDC clients) as for a new env.
 2. DNS cleanup: `task fleet:dns:cutover ENV=fleet-korczewski ACTION=cutover`
-   (drops stray `14.249.175.67`, ensures pk-4/6/8 on `@`/`*`, stream/turn pinned).
+   (drops stray `14.249.175.67`, ensures cp-1/6/8 on `@`/`*`, stream/turn pinned).
    mailbox.org / mail records frozen by construction. See ticket T000339 (DNS drift).
 3. Verify `web.korczewski.de` serves a real Let's Encrypt cert (not TRAEFIK DEFAULT CERT)
    and returns 200; smoke the brand.
@@ -155,7 +155,7 @@ sealed-secrets, restore Filen cloud backups, final DNS TTL hardening.
 ## Appendix B — post-merge CI runner cutover (LAN, 2026-10-20)
 
 GitHub-hosted runners lost Fleet-API access when the old endpoint
-(`204.168.244.104:6443`, runbook-declared DEAD) was decommissioned; the new
+(`<cp-1-ip>:6443`, runbook-declared DEAD) was decommissioned; the new
 API has no public endpoint. `post-merge → website:migrate` now runs on the
 self-hosted runner `gpu-cluster-3` (freest LAN node, label `lan-worker`).
 

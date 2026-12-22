@@ -1,8 +1,8 @@
 # Whisper transcription service — mentolder.
 # Copied from prod-korczewski/whisper.yaml.
 #
-# Placement: whisper laeuft auf den fleet-Control-Plane-Knoten
-# (pk-hetzner-4/6/8). Gesetzt wird das NICHT hier, sondern vom Wrapper
+# Placement: whisper laeuft auf den Control-Plane-Knoten.
+# Gesetzt wird das NICHT hier, sondern vom Wrapper
 # prod-fleet/mentolder/kustomization.yaml per strategic-merge-Patch.
 # Die frueheren k3s-Home-Worker (k3s-1/2/3), auf die dieser Kommentar bis
 # T002699 verwies, sind seit der Fleet-Konsolidierung stillgelegt.

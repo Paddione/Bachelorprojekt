@@ -14,7 +14,7 @@ vi.mock('pg', () => {
       ('keycloak', 'Keycloak', 'SSO / OIDC identity provider'),
       ('website',  'Website',  'Mein eigener Text');
     INSERT INTO platform.hardware_assets (slug, name, description) VALUES
-      ('pk-hetzner-4', 'PK CP 1', NULL);
+      ('gekko-hetzner-4', 'Gekko Worker 3', NULL);
     UPDATE platform.software_assets SET subdomain = 'auth', health_url = 'http://keycloak.{ns}.svc.cluster.local:8080/health/ready' WHERE slug = 'keycloak';
     UPDATE platform.software_assets SET subdomain = 'web', health_url = 'http://website.{ns}.svc.cluster.local' WHERE slug = 'website';
   `);
@@ -52,7 +52,7 @@ describe('ensurePlatformSchema seeds German descriptions safely', () => {
 
   it('fills NULL hardware descriptions with German', async () => {
     const hw = await listHardwareAssets();
-    expect(hw.find((r) => r.slug === 'pk-hetzner-4')?.description).toMatch(/Fleet/);
+    expect(hw.find((r) => r.slug === 'gekko-hetzner-4')?.description).toMatch(/Fleet/);
   });
 
   it('runs the platform CREATE DDL only on the first call, not on subsequent ones', async () => {

@@ -191,29 +191,3 @@ networks:
     notes: >-
       Auf dem Windows-Entwicklungsrechner ist .10 der nativ zugewiesene
       wg-gpu-Adresse (WireGuard-Mesh-Punkt).
-    overlaps:
-      - with: hetzner-private
-        reason: >-
-          Derselbe Bereich wird von Hetzner als privates Netz derselben Server
-          vergeben — pk-hetzner-4/6/8 tragen dort .5, .6 und .8, während die
-          Registry ihnen .33, .34 und .35 zuweist.
-        mitigation: >-
-          Auf den Hetzner-Knoten darf keine Route für 192.168.100.0/24 als Ganzes
-          gesetzt werden; die Peers stehen mit /32-AllowedIPs in der
-          WireGuard-Konfiguration. Eine Umnummerierung ist der saubere Ausweg und
-          bewusst als eigener Vorgang zurückgestellt.
-
-  - id: hetzner-private
-    cidr: 192.168.100.0/24
-    owner: Hetzner Cloud
-    purpose: Privates Netz der Server pk-hetzner-4 (.5), pk-hetzner-6 (.6), pk-hetzner-8 (.8)
-    status: active
-    source: Hetzner-Cloud-Konsole (nicht im Repo konfiguriert)
-    notes: >-
-      Bis T012645 war dieser Bereich im Repo überhaupt nicht bekannt. Genau das
-      ist der Grund für diese Registry: ein Netz, das niemand deklariert hat,
-      kann mit keinem Prüflauf kollidieren.
-    overlaps:
-      - with: mentolder-mesh
-        reason: Identischer Bereich auf denselben Maschinen.
-        mitigation: Siehe mentolder-mesh — /32-AllowedIPs statt einer /24-Route.

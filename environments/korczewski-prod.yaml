@@ -59,7 +59,7 @@ env_vars:
   # Leer, damit envsubst die Annotation leert statt einen Platzhalter zu lassen.
   WEBSITE_CONFIG_SHA: ""
   # Kein WEBSITE_NODE_AFFINITY: der Ziel-Cluster ist host-agnostisch, es gibt
-  # keine pk-hetzner-Knoten. Fehlt der Wert, rendert der Affinity-Block nicht.
+  # keine festen Knotennamen. Fehlt der Wert, rendert der Affinity-Block nicht.
   REACT_APP_ORIGIN: "https://react.korczewski.de"
   ARENA_WS_URL: ""
   EMAIL_NOTIFICATIONS_ENABLED: "false"
@@ -108,9 +108,11 @@ env_vars:
   SMTP_HOST: smtp.mailbox.org
   SMTP_PORT: "587"
   SMTP_SECURE: "false"
-  TURN_PUBLIC_IP: "204.168.244.104"
-  TURN_NODE: "pk-hetzner-4"
-  TURN_OVERLAY_IP: "10.20.0.1"
+  # Kein TURN-Knoten zugewiesen. 192.0.2.1 ist reserviert (RFC 5737) und nie erreichbar,
+  # der Knotenname existiert nicht: coturn/RustDesk bleiben Pending, bis hier echte Werte stehen.
+  TURN_PUBLIC_IP: "192.0.2.1"
+  TURN_NODE: "unassigned"
+  TURN_OVERLAY_IP: "192.0.2.1"
   TERMINAL_OVERLAY_IP: "10.20.0.10"
   NEXTCLOUD_DB_HOST: nextcloud-db.workspace-korczewski.svc.cluster.local
   NEXTCLOUD_EXTERNAL_URL: "https://files.korczewski.de"

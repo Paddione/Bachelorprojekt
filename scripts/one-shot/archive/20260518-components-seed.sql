@@ -17,11 +17,7 @@ INSERT INTO bachelorprojekt.components (name, kind, area, status, cluster, hostn
   ('k3w-2', 'physical', 'infra', 'active', 'mentolder', NULL, 'Home LAN worker'),
   ('k3w-3', 'physical', 'infra', 'active', 'mentolder', NULL, 'Home LAN worker'),
   -- mentolder GPU host
-  ('GPU-Host (RTX 5070 Ti)', 'physical', 'ai', 'active', 'mentolder', '10.10.0.3', 'wg-mesh, LLM + embed + rerank'),
-  -- korczewski nodes
-  ('pk-hetzner-4', 'physical', 'infra', 'active', 'korczewski', NULL, 'CP1'),
-  ('pk-hetzner-6', 'physical', 'infra', 'active', 'korczewski', NULL, 'Worker'),
-  ('pk-hetzner-8', 'physical', 'infra', 'active', 'korczewski', NULL, 'Worker')
+  ('GPU-Host (RTX 5070 Ti)', 'physical', 'ai', 'active', 'mentolder', '10.10.0.3', 'wg-mesh, LLM + embed + rerank')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO bachelorprojekt.components (name, kind, area, status, cluster, url, notes) VALUES

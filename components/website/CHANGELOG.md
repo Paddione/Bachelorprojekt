@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.456.4](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.3...website-v1.456.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* **website:** ungenutzte eslint-disable-Direktive in CockpitFloor entfernen ([#7433](https://github.com/Paddione/Bachelorprojekt/issues/7433)) ([516ac5f](https://github.com/Paddione/Bachelorprojekt/commit/516ac5f1c90ed05b794ddc58eafef709b63713cf))
+
 ## [1.456.3](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.2...website-v1.456.3) (2026-12-22)
 
 

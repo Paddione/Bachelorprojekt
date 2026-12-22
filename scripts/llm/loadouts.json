@@ -536,6 +536,50 @@
         "qwen35-2b-worker"
       ],
       "notes": "Eingehaengt 2026-10-10 (User): frischer 2B-BP-Quant als Worker-Modell auf GPU0 neben bge-embed (:8085). Text-Only: mmproj (Qwen3.5-2B.BF16-mmproj.gguf) liegt bei, wird aber nicht geladen. Manuell gestartet (setsid), keine systemd-Unit. Deaktiviert 2026-11-06: :8099 wird dauerhaft vom k3d-qwen3-17b-Port-Forward (devmesh-qwen17b-forward, LLM02-Backend worker-3060ti) bedient — der lokale Worker ist dort nicht mehr startbar (Port belegt) und das registrierte Modell weicht vom live gemeldeten ab (G-LLM03-Drift). Reaktivieren nur nach Abzug des Forwards."
+    },
+    {
+      "slug": "glimmer15-uncensored",
+      "label": "Muse-Glimmer-1.5-30B Uncensored IQ3_S + DFlash-2 · RTX 5070 Ti 133k (:1920)",
+      "model": "glimmer-1.5/gguf/Muse-Glimmer-1.5-30B-Uncensored-IQ3_S.gguf",
+      "port": 1920,
+      "fit": {
+        "enabled": false,
+        "targetMarginMib": 0,
+        "minCtx": 133120
+      },
+      "args": {
+        "ctx": 133120,
+        "ngl": 99,
+        "parallel": 1,
+        "cacheTypeK": "q4_0",
+        "cacheTypeV": "q4_0",
+        "loadMode": "mmap",
+        "flashAttention": true,
+        "jinja": true,
+        "metrics": false,
+        "reasoningEffort": "low"
+      },
+      "speculative": {
+        "specType": "draft-dflash2",
+        "draftModelPath": "glimmer-1.5/gguf/dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf",
+        "draftNgl": 99
+      },
+      "mcp": {},
+      "extraArgs": [
+        "--ubatch-size",
+        "256",
+        "--batch-size",
+        "2048",
+        "--spec-draft-n-max",
+        "15",
+        "--cache-type-k-draft",
+        "q4_0",
+        "--cache-type-v-draft",
+        "q4_0"
+      ],
+      "exclusiveGroup": "chat-gpu",
+      "managed": "external",
+      "notes": "Primaerer lokaler 5070-Ti-Worker seit 2026-12-22 (Goal glimmer-15-5070ti-133k): AtomicChat Muse-Glimmer-1.5-30B-Uncensored IQ3_S (11,66 GiB, Mean KL 0,0573, Top-1 92,06 %) + dflash-Q4_0 (1,47 GiB, draft-dflash2 n_max=15) komplett auf der RTX 5070 Ti (0 MiB auf 3060 Ti), 133.120 Kontext. Gemessen bei 128k Prompt: 93,3 t/s Decode (2,86x ggue. ohne Drafter), 218,8 t/s Coding, 1.535 t/s Prefill, Peak 15.451 MiB. Extern verwaltet ueber dotfiles-Unit ~/.config/systemd/user/glimmer15-uncensored.service; exclusiveGroup chat-gpu teilt Verfuegbarkeitsgruppe mit qwen17b-container (:8099) fuer G-LLM01 (group-aware, kein Fehlalarm bei Gameplay/Lease), waehrend G-LLM03 Modell-ID-Drift auf :1920 prueft."
     }
   ],
   "roles": {

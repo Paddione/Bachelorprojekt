@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-KV_Q4_ALLOWED = {"gemma26-factory", "gemma4", "gemma26-throughput", "qwen38-220k"}
+KV_Q4_ALLOWED = {"gemma26-factory", "gemma4", "gemma26-throughput", "qwen38-220k", "glimmer15-uncensored"}
 
 ARGV_JS = """
     import { readFileSync } from 'node:fs';

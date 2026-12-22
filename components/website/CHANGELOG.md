@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.456.6](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.5...website-v1.456.6) (2026-12-22)
+
+
+### Bug Fixes
+
+* **mcp:** Graph-Audit erkennt veraltete Vektoren am Knoten statt am Zeitstempel ([#7439](https://github.com/Paddione/Bachelorprojekt/issues/7439)) ([758df47](https://github.com/Paddione/Bachelorprojekt/commit/758df47c36680d9e9801dea2471c6abc59f792af))
+
 ## [1.456.5](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.4...website-v1.456.5) (2026-12-22)
 
 

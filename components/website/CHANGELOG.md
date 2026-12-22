@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.456.5](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.4...website-v1.456.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* **mcp:** Editor-Version aus ProjectVersion.txt strikt prüfen ([#7437](https://github.com/Paddione/Bachelorprojekt/issues/7437)) ([80ef9e6](https://github.com/Paddione/Bachelorprojekt/commit/80ef9e60b4de13677331467c9c7257d33e2881bf))
+
 ## [1.456.4](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.3...website-v1.456.4) (2026-12-22)
 
 

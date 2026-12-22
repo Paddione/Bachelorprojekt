@@ -29,7 +29,7 @@
     "@astrojs/node": "^11.2.0",
     "@astrojs/react": "^7.1.10",
     "@astrojs/svelte": "^9.1.7",
-    "@mistralai/mistralai": "^3.5.0",
+    "@mistralai/mistralai": "^4.3.0",
     "@stripe/stripe-js": "^10.5.0",
     "@types/d3": "^7.4.3",
     "@types/pg": "^8.23.1",

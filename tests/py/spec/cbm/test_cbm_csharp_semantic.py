@@ -159,3 +159,12 @@ def test_missing_reference_lists_leave_the_graph_alone(semantic, graph, capsys):
     (root / "Library/Bee/artifacts/1E.dag").rename(root / "Library/Bee/artifacts/weg")
     assert "Library/Bee" in _run(semantic, capsys, db)["skipped"]
     assert len(_edges(conn, "USAGE")) == 1
+
+
+def test_editor_version_cannot_redirect_the_compiler(semantic, tmp_path):
+    version = tmp_path / "ProjectSettings/ProjectVersion.txt"
+    version.parent.mkdir()
+    for value in ("../../../evil", "6000.0.85f2/../../evil", ""):
+        version.write_text(f"m_EditorVersion: {value}\n", encoding="utf-8")
+        with pytest.raises(semantic.Unavailable, match="gültige Editor-Version"):
+            semantic.editor_data(tmp_path)

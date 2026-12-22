@@ -52,7 +52,11 @@ def unity_project(root):
 
 def editor_data(project):
     text = (project / "ProjectSettings/ProjectVersion.txt").read_text(encoding="utf-8")
-    version = re.search(r"m_EditorVersion: (\S+)", text).group(1)
+    # Die Datei kommt aus dem indizierten Repo und bestimmt, welches Programm startet: nur echte Versionsnummern.
+    found = re.search(r"^m_EditorVersion: (\d+\.\d+\.\d+[abfp]\d+(?:c\d+)?)\s*$", text, re.M)
+    if not found:
+        raise Unavailable("ProjectVersion.txt ohne gültige Editor-Version")
+    version = found.group(1)
     data = Path(os.environ.get("UNITY_EDITOR_DATA") or Path.home() / f"Unity/Hub/Editor/{version}/Editor/Data")
     if not (data / "DotNetSdkRoslyn/csc.dll").is_file() or not (data / "NetCoreRuntime/dotnet").is_file():
         raise Unavailable(f"Unity {version} ohne Roslyn unter {data}")

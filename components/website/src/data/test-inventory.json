@@ -2610,6 +2610,12 @@
     "kind": "pytest"
   },
   {
+    "id": "cbm/cbm_csharp_semantic",
+    "file": "tests/py/spec/cbm/test_cbm_csharp_semantic.py",
+    "category": "cbm",
+    "kind": "pytest"
+  },
+  {
     "id": "cbm/cbm_normalize_kinds",
     "file": "tests/py/spec/cbm/test_cbm_normalize_kinds.py",
     "category": "cbm",
@@ -2618,6 +2624,12 @@
   {
     "id": "cbm/cbm_normalize_watchdog",
     "file": "tests/py/spec/cbm/test_cbm_normalize_watchdog.py",
+    "category": "cbm",
+    "kind": "pytest"
+  },
+  {
+    "id": "cbm/cbm_script_edges",
+    "file": "tests/py/spec/cbm/test_cbm_script_edges.py",
     "category": "cbm",
     "kind": "pytest"
   },

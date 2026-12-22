@@ -300,7 +300,7 @@ env_vars:
     required: true
     default_dev: "127.0.0.1"
     validate: "^[0-9.]+$"
-    description: "wg-fleet overlay IP of ${TURN_NODE} (fleet pk-hetzner-4 = 10.20.0.1). Endpoints target for the RustDesk web-client bridge (T001381)."
+    description: "wg-fleet overlay IP of ${TURN_NODE}. Endpoints target for the RustDesk web-client bridge (T001381)."
 
   - name: NEXTCLOUD_EXTERNAL_URL
     required: false
@@ -822,9 +822,6 @@ secrets:
   #      ARCH                (k3d/nextcloud.yaml — set via `uname -m`)
   #      BACKUP_DIR, STAMP, PASS, UPLOAD_PATH, FILEN_PATH, DUMP, SIZE
   #                          (k3d/backup-cronjob.yaml — script-local)
-  #      DOMAIN, IP, IP_4, IP_6, IP_8, STATUS, FAILED
-  #                          (prod-korczewski/ddns-updater.yaml — script-local
-  #                           shell vars inside the ipv64 DDNS CronJob)
   #
   # 3. Pod env vars sourced from a ConfigMap/Secret reference (not
   #    envsubst — the `${VAR}` in the script reads the container env):
@@ -1782,27 +1779,6 @@ setup_vars:
     legacy_only: true
     description: "wg-mesh public key for k3s-3"
   # korczewski cluster
-  - name: WG_MESH_PK4_PRIVATE_KEY
-    required: false
-    sealed: true
-    description: "wg-mesh private key for pk-hetzner-4"
-  - name: WG_MESH_PK4_PUBLIC_KEY
-    required: false
-    description: "wg-mesh public key for pk-hetzner-4"
-  - name: WG_MESH_PK6_PRIVATE_KEY
-    required: false
-    sealed: true
-    description: "wg-mesh private key for pk-hetzner-6"
-  - name: WG_MESH_PK6_PUBLIC_KEY
-    required: false
-    description: "wg-mesh public key for pk-hetzner-6"
-  - name: WG_MESH_PK8_PRIVATE_KEY
-    required: false
-    sealed: true
-    description: "wg-mesh private key for pk-hetzner-8"
-  - name: WG_MESH_PK8_PUBLIC_KEY
-    required: false
-    description: "wg-mesh public key for pk-hetzner-8"
   - name: WG_MESH_PK_L1_WORKER_PRIVATE_KEY
     required: false
     sealed: true

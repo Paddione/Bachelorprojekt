@@ -53,8 +53,8 @@ spec:
   # wartet dann auf ein Attach, das erst kommt, wenn er selbst weicht. Am
   # 2026-08-03 stand bge-embed-7cf55557c9-fhvzl deshalb 155min in Init:0/1
   # (PodInitializing, der initContainer startete nicht einmal), waehrend das
-  # VolumeAttachment noch an pk-hetzner-8 hing und der neue Pod auf
-  # pk-hetzner-6 geschedult war. Ein kurzer Ausfall beim Rollout ist der Preis;
+  # VolumeAttachment noch am alten Knoten hing und der neue Pod auf
+  # einem anderen geschedult war. Ein kurzer Ausfall beim Rollout ist der Preis;
   # ein Deployment, das seinen eigenen Rollout nicht abschliessen kann, ist die
   # Alternative (T002604).
   strategy:

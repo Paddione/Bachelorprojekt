@@ -2,7 +2,7 @@
 # vaultwarden data PVCs so pvc-backup can clone them placement-independently.
 # local-path PVCs are node-pinned RWO; the mounter cannot mount PVCs from two
 # nodes at once. Longhorn is distributed — the mounter only needs to co-locate
-# with the remaining single-node local-path source (nextcloud on pk-hetzner-8).
+# with the remaining single-node local-path source (nextcloud).
 # [T000403]
 #
 # NOTE: storageClass is immutable on an existing bound PVC. Apply this patch

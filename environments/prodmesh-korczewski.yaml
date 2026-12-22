@@ -38,7 +38,6 @@ env_vars:
   WEBSITE_DB_NAMESPACE: workspace
   WEBSITE_DB_NAME: website_massage
   WEBSITE_DB_USER: website_massage
-  WEBSITE_NODE_AFFINITY: '["pk-hetzner-4","pk-hetzner-6","pk-hetzner-8"]'
   INFRA_NAMESPACE: korczewski-infra
   TLS_SECRET_NAME: korczewski-tls
   SMTP_FROM: korczewski@mailbox.org
@@ -47,13 +46,11 @@ env_vars:
   SMTP_PORT: "587"
   SMTP_SECURE: "false"
   PRIMARY_FRONTEND: astro
-  # TURN_OVERLAY_IP: pk-hetzner-4 overlay IP (wg-fleet, same fleet mesh as gekko-4)
-  TURN_OVERLAY_IP: "10.20.0.1"
-  # Talk HPB (coturn + Janus SFU) is the SHARED fleet:shared-services stack on
-  # pk-hetzner-4 — NOT co-located with this brand's LiveKit edge (pk-hetzner-6).
-  # LiveKit entfernt per T002184.
-  TURN_PUBLIC_IP: "204.168.244.104"
-  TURN_NODE: "pk-hetzner-4"
+  TURN_OVERLAY_IP: "192.0.2.1"
+  # Kein TURN-Knoten zugewiesen. 192.0.2.1 ist reserviert (RFC 5737) und nie erreichbar,
+  # der Knotenname existiert nicht: coturn/RustDesk bleiben Pending, bis hier echte Werte stehen.
+  TURN_PUBLIC_IP: "192.0.2.1"
+  TURN_NODE: "unassigned"
   NEXTCLOUD_EXTERNAL_URL: "https://files.korczewski.de"
   AUTH_EXTERNAL_URL: "https://auth.korczewski.de"
   VAULT_EXTERNAL_URL: "https://vault.korczewski.de"
@@ -106,12 +103,6 @@ setup_vars:
   KC_USER2_EMAIL: quamain@web.de
   KC_USER2_PASSWORD: SEALED
   # wg-mesh Hetzner CP keys — private keys sealed in .secrets/prodmesh-korczewski.yaml
-  WG_MESH_PK4_PRIVATE_KEY: SEALED
-  WG_MESH_PK4_PUBLIC_KEY: "WkEiNOdF3D66KVnGRMHdtnWZV/Czr6hlwpTE/u3ZxRE="
-  WG_MESH_PK6_PRIVATE_KEY: SEALED
-  WG_MESH_PK6_PUBLIC_KEY: "wXcvWH86uYyxWNM0l9Romml7Mq1Wegb3eWsVjf/R/HE="
-  WG_MESH_PK8_PRIVATE_KEY: SEALED
-  WG_MESH_PK8_PUBLIC_KEY: "kpWJQzw+p8rurkFq/hPQH/z1gl3/f19SFukOMpPBJS0="
   # Proxmox host SSH keys — private keys sealed in .secrets/prodmesh-korczewski.yaml
   PVE_SSH_PRIVATE_KEY: SEALED
   PVE_SSH_PUBLIC_KEY: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCcVmcn2U3Ds/yWSC46oxiZjNMjQfqUDFTzFau8Glv0FSEgy9WipbHuKoms+/NU3ELdTMtvWdhHq02cdoS1nlDvBNHWkCz4XS2/L+D7XmDIbhWgdjTu77BA5itQf1s7rhQhy5aN9Bo/itDJOX3U8YN+4EHiUQS6p40y9ATcSf/FzhaZ8/5UrsNAdpvqEMlHT1E6+8UHmlq76IojhWCIPTqSbmOcKfWtrSreqUwpz6nrC1G2MF4KZ+bLqOh4vv8a4knUCrsE9xrKpl//jEmCNgWDBBpx1+4q/kKbBUCNTH73iJBKXV26HiG4kDS66idbJ5ePfHetl/c6h0k60yGnN7gvt53qLdo1fIKdLO7azmGbKQG+TQcTH6mwvl1irhQb0GbbtgwALGblR3r8M2wLsjFXhKoYPM45DTqQ37D0E/yNWklwStMbzkpwocn2V5Z5w6dtzLJ5wmm/FnnP0ugyvFfrSGdMGKZm/x6NdbVugY4yrRJ+5uU0kAg18O4NaG/calJX6g8yODqhb0kyoFuYBnkiUCx5E1q2KeOrKcXBIC4T2dB3vQXB4sYzD0cYItMJk7g53OXEDtMVmiSmPHkqJNT8ZLxv3EtL2HElqEkOKcnWlclU154GEqIElhVXiIhIVs9YSeGs6pVR8ltbEAQfQIakZ+79hNwy0TakGCzTgl4fMQ== root@pve"

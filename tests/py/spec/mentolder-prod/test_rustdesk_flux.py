@@ -66,8 +66,8 @@ def test_relay_deployment_pinned_and_always_on(rustdesk_docs, name):
     pod = dep["spec"]["template"]["spec"]
     assert pod["hostNetwork"] is True
     # ${TURN_NODE} ist aufgeloest (prodmesh-korczewski), kein Platzhalter.
-    # brand-trennung p8: Relay läuft auf pk-hetzner-4 (per Render-Lauf belegt).
-    assert pod["nodeSelector"]["kubernetes.io/hostname"] == "pk-hetzner-4"
+    # Kein TURN-Knoten zugewiesen: das Relay darf auf keinem Knoten starten.
+    assert pod["nodeSelector"]["kubernetes.io/hostname"] == "unassigned"
     assert not pod.get("imagePullSecrets")
 
 

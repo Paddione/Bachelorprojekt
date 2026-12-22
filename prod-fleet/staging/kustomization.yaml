@@ -36,31 +36,6 @@ patches:
       apiVersion: cert-manager.io/v1
       kind: Certificate
       metadata: { name: workspace-wildcard }
-  # ── Node-affinity repoints for fleet pk nodes ──
-  #     Workloads ohne eigene Affinitaet schedulen frei auf den fleet-Knoten.
-  #     (Bis T002699 stand hier "NotIn on home workers (from prod-mentolder)" —
-  #     dieses Overlay bezieht ../../prod, nicht prod-mentolder, und die
-  #     NotIn-Patches auf die stillgelegten Home-Worker gibt es nicht mehr.)
-  #     whisper needs a fleet node (no GPU, but at least schedules instead of Pending).
-  - target:
-      kind: Deployment
-      name: whisper
-    patch: |-
-      apiVersion: apps/v1
-      kind: Deployment
-      metadata:
-        name: whisper
-      spec:
-        template:
-          spec:
-            affinity:
-              nodeAffinity:
-                requiredDuringSchedulingIgnoredDuringExecution:
-                  nodeSelectorTerms:
-                    - matchExpressions:
-                        - key: kubernetes.io/hostname
-                          operator: In
-                          values: [pk-hetzner-4, pk-hetzner-6, pk-hetzner-8]
   # ── Lower resource requests for staging footprint reduction ──
   - target:
       kind: Deployment

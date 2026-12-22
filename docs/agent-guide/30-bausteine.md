@@ -199,21 +199,3 @@ Lokaler Knoten zuhause.
 🟠 **Nur mit Hilfe**
 
 Lokaler Knoten zuhause.
-
-### 🖥️ PK CP 1
-
-🟠 **Nur mit Hilfe**
-
-Einer der drei Steuer-Knoten des Fleet-Clusters (pk-Reihe), Standort Helsinki; LiveKit ist hier per Node-Affinität verankert.
-
-### 🖥️ PK CP 2
-
-🟠 **Nur mit Hilfe**
-
-Steuer-Knoten des Fleet-Clusters (pk-Reihe), Helsinki.
-
-### 🖥️ PK CP 3
-
-🟠 **Nur mit Hilfe**
-
-Steuer-Knoten des Fleet-Clusters (pk-Reihe), Helsinki.

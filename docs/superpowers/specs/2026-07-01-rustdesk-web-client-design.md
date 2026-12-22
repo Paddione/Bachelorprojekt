@@ -23,7 +23,7 @@ Der Web-Client ist **kein separates Artefakt**: `rustdesk/rustdesk-server:1.1.15
 fehlen nur die geöffneten Ports 21118 (hbbs) und 21119 (hbbr).
 
 hbbs/hbbr laufen als `hostNetwork: true`-Deployments, gepinnt via `nodeSelector` auf
-`${TURN_NODE}` (aktuell `pk-hetzner-4`). Traefik kann kein rohes TCP/UDP routen (kein
+`${TURN_NODE}` (aktuell `cp-1`). Traefik kann kein rohes TCP/UDP routen (kein
 `IngressRouteTCP/UDP` im Repo) — die nativen Relay-Ports (21115/21116/21117) umgehen
 Traefik komplett und sind über eine statische DNS-A-Record (`rustdesk.mentolder.de`)
 direkt mit der öffentlichen Node-IP erreichbar.
@@ -49,7 +49,7 @@ erreichbar; der einzige öffentliche Einstiegspunkt bleibt Traefik auf 80/443.
 
 Zwei Kubernetes-`Service`-Objekte **ohne Selector** mit manuell gepflegten
 `Endpoints` zeigen auf `<${TURN_OVERLAY_IP}>:21118` bzw. `:21119` (neue Env-Var,
-Wert aus `wireguard/wg-mesh-nodes.yaml` für `pk-hetzner-4`). Ein gemeinsamer
+Wert aus `wireguard/wg-mesh-nodes.yaml` für `cp-1`). Ein gemeinsamer
 `oauth2-proxy-rustdesk-web`-Deployment (1:1 nach dem `oauth2-proxy-downloads`-Muster,
 neuer Pocket-ID-Client `rustdesk-web`) sitzt davor und leitet je nach Pfad an die
 passende Bridge weiter. Traefik `IngressRoute` terminiert einen gemeinsamen Hostnamen
@@ -82,7 +82,7 @@ Geändert außerhalb des Stacks:
   `remote.localhost` (dev) → `oauth2-proxy-rustdesk-web:4180`.
 - `k3d/configmap-domains.yaml`: neuer Domain-Key `remote` (dev: `remote.localhost`).
 - `environments/mentolder.yaml`: neue Env-Var `TURN_OVERLAY_IP` (wg-fleet-Adresse von
-  `pk-hetzner-4`, Quelle: `wireguard/wg-mesh-nodes.yaml`).
+  `cp-1`, Quelle: `wireguard/wg-mesh-nodes.yaml`).
 - `environments/schema.yaml`: `TURN_OVERLAY_IP` registrieren.
 - `Taskfile.yml`: betroffene `envsubst`-Variablenlisten um `TURN_OVERLAY_IP`
   erweitern.
@@ -93,7 +93,7 @@ Geändert außerhalb des Stacks:
   `allow`.
 - Manueller Schritt (kein Kustomize-Artefakt, wie beim ursprünglichen Relay-Rollout):
   einmaliges `ufw allow from 10.20.0.0/16 to any port 21118,21119 proto tcp` per SSH
-  auf dem laufenden `pk-hetzner-4`.
+  auf dem laufenden `cp-1`.
 
 ## Spec-Änderung (OpenSpec-Delta)
 
@@ -127,7 +127,7 @@ Manuelle Verifikation (wie beim ursprünglichen Relay):
   Geräten, mit und ohne aktive Pocket-ID-Session.
 - Erzwungener Relay-Fallback-Test (symmetrisches NAT, z. B. Mobile Hotspot) über den
   Web-Client.
-- `kubectl get pods -n rustdesk` — hbbs/hbbr weiterhin `Running` auf `pk-hetzner-4`
+- `kubectl get pods -n rustdesk` — hbbs/hbbr weiterhin `Running` auf `cp-1`
   mit den zusätzlichen Ports.
 - `ufw status` auf dem Node zeigt 21118/21119 nur mit `10.20.0.0/16`-Quell-Filter.
 

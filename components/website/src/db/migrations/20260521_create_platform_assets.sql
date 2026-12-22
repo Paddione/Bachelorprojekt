@@ -64,8 +64,5 @@ VALUES
   ('gekko-hetzner-4', 'Gekko CP 3', 'Control-plane Helsinki', 'control-plane', 'mentolder', 'Helsinki', '46.225.125.61', 'Debian 12', 'gekko-hetzner-4', 30),
   ('k3s-1',           'k3s-1',      'Home Worker 1',          'worker',        'mentolder', 'Home',     '192.168.1.51',  'Ubuntu 22.04', 'k3s-1', 40),
   ('k3s-2',           'k3s-2',      'Home Worker 2',          'worker',        'mentolder', 'Home',     '192.168.1.52',  'Ubuntu 22.04', 'k3s-2', 50),
-  ('k3s-3',           'k3s-3',      'Home Worker 3',          'worker',        'mentolder', 'Home',     '192.168.1.53',  'Ubuntu 22.04', 'k3s-3', 60),
-  ('pk-hetzner-4',    'PK CP 1',    'Control-plane Helsinki', 'control-plane', 'korczewski', 'Helsinki', '46.225.125.44', 'Debian 12', 'pk-hetzner-4', 10),
-  ('pk-hetzner-6',    'PK Worker 1', 'Worker Helsinki',       'worker',        'korczewski', 'Helsinki', '46.225.125.46', 'Debian 12', 'pk-hetzner-6', 20),
-  ('pk-hetzner-8',    'PK Worker 2', 'Worker Helsinki',       'worker',        'korczewski', 'Helsinki', '46.225.125.48', 'Debian 12', 'pk-hetzner-8', 30)
+  ('k3s-3',           'k3s-3',      'Home Worker 3',          'worker',        'mentolder', 'Home',     '192.168.1.53',  'Ubuntu 22.04', 'k3s-3', 60)
 ON CONFLICT (slug) DO NOTHING;

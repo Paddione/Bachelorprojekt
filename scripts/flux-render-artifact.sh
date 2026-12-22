@@ -346,13 +346,11 @@ if want website-staging; then
 )
 fi
 
-# 5d. Coturn/Janus (T016529) — Talk-HPB auf pk-hetzner-4 (hostNetwork,
+# 5d. Coturn/Janus (T016529) — Talk-HPB auf ${TURN_NODE} (hostNetwork,
 #     ohne WG). Env-Mapping brand-trennung p8 (fleet-mentolder -> fleet-korczewski,
 #     Werte aus environments/prodmesh-korczewski.yaml, nichts erfunden):
-#       TURN_NODE  gekko-hetzner-2 -> pk-hetzner-4
-#       TURN_PUBLIC_IP  178.104.169.206 -> 204.168.244.104
-#       TURN_OVERLAY_IP  192.168.200.2 -> siehe environments/prodmesh-korczewski.yaml
-#         (pk-hetzner-4-Overlay-IP; wörtlicher Wert hier ausgespart, damit der
+#       TURN_NODE, TURN_PUBLIC_IP, TURN_OVERLAY_IP  -> siehe environments/prodmesh-korczewski.yaml
+#         (Overlay-IP: wörtlicher Wert hier ausgespart, damit der
 #         fleet-no-wireguard-Guard (kein 10.20.0.x im Prod-Umfang) scharf bleibt)
 #       PROD_DOMAIN  mentolder.de -> korczewski.de
 #       TLS_SECRET_NAME  workspace-wildcard-tls -> korczewski-tls
@@ -393,7 +391,7 @@ if want office; then
 fi
 
 # 5f. RustDesk-Relay (hbbs/hbbr) fuer korczewski (brand-trennung p8:
-#     fleet-mentolder -> fleet-korczewski; TURN_NODE=pk-hetzner-4 aus
+#     fleet-mentolder -> fleet-korczewski; TURN_NODE aus
 #     environments/prodmesh-korczewski.yaml). Substituiert wird nur
 #     ${TURN_NODE} (Knoten-Pin wie coturn); always-on, ohne den
 #     On-demand-Sleeper (T015170).

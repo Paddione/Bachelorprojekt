@@ -1,7 +1,7 @@
 # environments/prodmesh-korczewski.yaml
 # korczewski brand on prodmesh (successor of the fleet cluster; `fleet` stays
 # accepted alias). Derived from korczewski.yaml:
-# PROD_DOMAIN = korczewski.de (real production domain; DNS cutover via prodmesh:dns:cutover).
+# PROD_DOMAIN = korczewski.de (real production domain).
 # Namespaces, legal/contact/SMTP identity, and node-affinity are unchanged.
 environment: prodmesh-korczewski
 context: prodmesh

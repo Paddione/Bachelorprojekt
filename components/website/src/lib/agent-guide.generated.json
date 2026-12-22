@@ -1565,33 +1565,6 @@
       "summary_de": "Heim-Server (zuhause).",
       "sensitivity": "assisted",
       "url": null
-    },
-    "pk-hetzner-4": {
-      "slug": "pk-hetzner-4",
-      "kind": "hardware",
-      "name": "PK CP 1",
-      "emoji": "🖥️",
-      "summary_de": "Fleet-Steuerknoten (Control-Plane) in Helsinki. Beherbergt den LiveKit-Server (per Node-Affinität gebunden); LiveKit-DNS zeigt hierhin.",
-      "sensitivity": "assisted",
-      "url": null
-    },
-    "pk-hetzner-6": {
-      "slug": "pk-hetzner-6",
-      "kind": "hardware",
-      "name": "PK CP 2",
-      "emoji": "🖥️",
-      "summary_de": "Fleet-Steuerknoten (Control-Plane) in Helsinki (Hetzner).",
-      "sensitivity": "assisted",
-      "url": null
-    },
-    "pk-hetzner-8": {
-      "slug": "pk-hetzner-8",
-      "kind": "hardware",
-      "name": "PK CP 3",
-      "emoji": "🖥️",
-      "summary_de": "Fleet-Steuerknoten (Control-Plane) in Helsinki (Hetzner).",
-      "sensitivity": "assisted",
-      "url": null
     }
   },
   "map": {

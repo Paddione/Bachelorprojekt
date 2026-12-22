@@ -11,14 +11,14 @@ werden muss, dient dieser Runbook als Break-Glass.
 
 ## Voraussetzungen
 
-- SSH-Zugang zu einem Fleet-Host (pk-hetzner-4/6/8) mit installiertem Docker
+- SSH-Zugang zu einem Fleet-Host mit installiertem Docker
 - SSH-Key des Dev-Hosts auf dem Zielhost in `~/.ssh/authorized_keys`
 - `kubectl` im Fleet-kubeconfig-Kontext erreichbar
 
 ## Remote-Context einrichten
 
 ```bash
-docker context create remote --docker host=ssh://patrick@pk-hetzner-4
+docker context create remote --docker host=ssh://patrick@<fleet-host>
 docker context use remote
 ```
 

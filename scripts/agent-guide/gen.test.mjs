@@ -11,5 +11,5 @@ test('buildDescriptions maps every component slug to {de, en} by kind', () => {
   assert.ok(out.software.keycloak, 'keycloak present in software');
   assert.equal(typeof out.software.keycloak.de, 'string');
   assert.equal(out.software.keycloak.en, 'SSO / OIDC identity provider');
-  assert.ok(out.hardware['pk-hetzner-4'], 'pk-hetzner-4 present in hardware');
+  assert.ok(out.hardware['gekko-hetzner-4'], 'gekko-hetzner-4 present in hardware');
 });

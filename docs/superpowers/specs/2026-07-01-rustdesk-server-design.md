@@ -40,7 +40,7 @@ Zwei getrennte Deployments statt einem Mehr-Container-Pod — folgt dem bestehen
 - **`hbbr`** (Relay-Server): dieselbe `hostNetwork`/`nodeSelector`-Konfiguration, Port
   `21117/tcp` (Relay-Registrierung).
 
-Beide werden **derselbe Node wie coturn/Janus** (`${TURN_NODE}`, aktuell `pk-hetzner-4`)
+Beide werden **derselbe Node wie coturn/Janus** (`${TURN_NODE}`, aktuell `cp-1`)
 zugewiesen — kein neuer Node-Slot nötig, keine Port-Kollision mit coturns
 `3478/5349/49152-49252` oder Janus' `20000-20200`. `${TURN_NODE}`/`${TURN_PUBLIC_IP}`
 aus `environments/mentolder.yaml` werden direkt wiederverwendet statt eigener
@@ -78,10 +78,10 @@ Firewall-Regeln müssen an **drei** Stellen ergänzt werden:
    zukünftige Node-Beitritte zur Fleet (diese Templates enthalten aktuell die
    coturn/Janus-Regeln nicht und laufen den Haupt-`cloud-init.yaml` bereits nach).
 3. **Manueller Schritt, kein Kustomize-Artefakt:** einmaliges `ufw allow` per SSH auf dem
-   laufenden `pk-hetzner-4`, da `cloud-init.yaml` nur beim erstmaligen Node-Bootstrap
+   laufenden `cp-1`, da `cloud-init.yaml` nur beim erstmaligen Node-Bootstrap
    greift und nicht live auf bestehende Nodes nachgezogen wird.
 
-DNS: `rustdesk.mentolder.de` → `${TURN_PUBLIC_IP}` (`204.168.244.104`), als manueller
+DNS: `rustdesk.mentolder.de` → `${TURN_PUBLIC_IP}` (`<cp-1-ip>`), als manueller
 A-Record (kein DDNS-Updater auf diesem Stack aktiv — alle Fleet-IPs sind statisch). Ein
 einziger kanonischer Hostname unter der mentolder-Domain genügt für beide Brands, da
 Clients sich unabhängig vom Brand mit demselben Host/derselben IP verbinden. Kein
@@ -113,7 +113,7 @@ Kennungen, kein Klarname oder E-Mail-Adresse erforderlich.
 - Manuelle Verbindungstests von Patricks und gekkos Geräten gegen `rustdesk.mentolder.de`
   — sowohl der P2P-Fall als auch ein erzwungener Relay-Fallback (z. B. über ein Netz mit
   symmetrischem NAT, etwa ein Mobile Hotspot).
-- `kubectl get pods -n rustdesk` — beide Deployments `Running` auf `pk-hetzner-4`.
+- `kubectl get pods -n rustdesk` — beide Deployments `Running` auf `cp-1`.
 - `ufw status` auf dem Node zeigt die neuen Regeln (`21115/tcp`, `21116/tcp`,
   `21116/udp`, `21117/tcp`).
 

@@ -87,8 +87,6 @@ Host gekko-4 fleet-server-4
   IdentitiesOnly yes
 ```
 
-*(Hinweis: Die alten Server pk-hetzner-4/6/8 sind dekommissioniert und wurden durch Gekko abgelöst.)*
-
 ## Verbindung pruefen, ohne etwas zu aendern
 
 ```bash
@@ -128,7 +126,7 @@ Workstation-Arbeit, nicht Session-Arbeit.
 
 ```bash
 # So laesst sich das nachstellen — 'kein Durchkommen' ist das erwartete Ergebnis:
-for ip in 37.27.251.38 62.238.23.79 204.168.244.104; do
+for ip in 178.104.169.206 46.225.125.59 178.104.159.79; do
   timeout 6 bash -c "cat < /dev/null > /dev/tcp/$ip/22" \
     && echo "$ip:22 OFFEN" || echo "$ip:22 kein Durchkommen"
 done

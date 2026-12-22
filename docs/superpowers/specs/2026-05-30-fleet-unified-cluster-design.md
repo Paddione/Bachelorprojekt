@@ -11,7 +11,7 @@ supersedes_topology: "two separate clusters (mentolder + korczewski)"
 ## Goal
 
 Consolidate the two currently-separate physical clusters (`mentolder`, `korczewski`)
-into **one HA Kubernetes cluster** named `fleet`. The 3 pk-hetzner nodes become the
+into **one HA Kubernetes cluster** named `fleet`. The 3 cp nodes become the
 control plane; mentolder gekko nodes plus the local k3s-1/2/3 and RPi `k3w-*` nodes
 later join as workers. This re-attempts the cluster merge that was reverted on
 2026-05-09 (PRs #621/#622), this time on the `--flannel-iface=<wg>` overlay fix that
@@ -36,13 +36,13 @@ is documented here but deferred.
 
 ## Grounding facts (verified 2026-05-30)
 
-- `pk-hetzner-4/6/8` already run **live korczewski** as 3-CP HA etcd, k3s `v1.35.4+k3s1`,
+- `cp-1/2/3` already run **live korczewski** as 3-CP HA etcd, k3s `v1.35.4+k3s1`,
   Ubuntu 24.04, INTERNAL-IP = wg IPs `10.13.14.1/2/3`, **EXTERNAL-IP `<none>`**.
 - `hcloud` CLI is **not installed/configured**; two of three public IPs
-  (`204.168.244.104`, `62.238.23.79`) are **not Hetzner Cloud ranges**. These are
+  (`<cp-1-ip>`, `<cp-3-ip>`) are **not Hetzner Cloud ranges**. These are
   SSH-managed boxes, so provisioning is in-place over SSH, not `hcloud server create`.
-- SSH as `patrick` succeeds to all three (`204.168.244.104`, `37.27.251.38`,
-  `62.238.23.79`); node-token read needs sudo.
+- SSH as `patrick` succeeds to all three (`<cp-1-ip>`, `<cp-2-ip>`,
+  `<cp-3-ip>`); node-token read needs sudo.
 - Existing meshes: mentolder `192.168.100.0/24:51821`, korczewski `10.13.14.0/24:51820`.
 - k3s default CIDRs to avoid: pods `10.42.0.0/16`, services `10.43.0.0/16`.
 - Home-LAN ranges in use: `10.0.3.0/24`, `10.0.31.0/24`, `10.10.0.0/24` (GPU `10.10.0.3`).
@@ -63,7 +63,7 @@ kubectl --context fleet get nodes
 
 - Subnet `10.20.0.0/24`, listen port `51820`. No overlap with pod/svc CIDRs, existing
   meshes, or home-LAN ranges.
-- CP wg IPs: `pk-hetzner-4 = 10.20.0.1`, `pk-hetzner-6 = 10.20.0.2`, `pk-hetzner-8 = 10.20.0.3`.
+- CP wg IPs: `cp-1 = 10.20.0.1`, `cp-2 = 10.20.0.2`, `cp-3 = 10.20.0.3`.
   Workers (`.10`+) added in the worker-join phase.
 - New `fleet:` block added to `wireguard/wg-mesh-nodes.yaml` listing the 3 CPs with
   freshly generated keypairs. Public keys committed; private keys sealed in
@@ -88,7 +88,7 @@ workspace_namespace: workspace   # per-brand namespacing decided in Phase 2
 
 ### 3. SSH in-place re-bootstrap (per node, as `patrick` + sudo)
 
-Order: **pk-4 first (cluster-init)** → wait Ready → **pk-6**, **pk-8** (server-join).
+Order: **cp-1 first (cluster-init)** → wait Ready → **cp-2**, **cp-3** (server-join).
 
 Per node:
 1. `k3s-uninstall.sh` (destroys the old korczewski k3s + local data on that node).
@@ -99,10 +99,10 @@ Per node:
 5. UFW: allow `22/tcp`; allow `51820/udp`; on `wg-fleet` allow `6443/tcp`,
    `8472/udp` (flannel vxlan), `10250/tcp` (kubelet).
 6. Install k3s:
-   - **pk-4:** `curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.36.1+k3s1 sh -s - server --cluster-init --flannel-iface=wg-fleet --node-ip=10.20.0.1 --tls-san=10.20.0.1 --token=$K3S_FLEET_TOKEN`
-   - **pk-6/pk-8:** identical but `--server https://10.20.0.1:6443` replaces `--cluster-init`, `--node-ip` = `10.20.0.2`/`10.20.0.3`.
+   - **cp-1:** `curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.36.1+k3s1 sh -s - server --cluster-init --flannel-iface=wg-fleet --node-ip=10.20.0.1 --tls-san=10.20.0.1 --token=$K3S_FLEET_TOKEN`
+   - **cp-2/cp-3:** identical but `--server https://10.20.0.1:6443` replaces `--cluster-init`, `--node-ip` = `10.20.0.2`/`10.20.0.3`.
 
-Then fetch `/etc/rancher/k3s/k3s.yaml` from pk-4, rewrite `server:` to
+Then fetch `/etc/rancher/k3s/k3s.yaml` from cp-1, rewrite `server:` to
 `https://10.20.0.1:6443`, merge into `~/.kube/config` as context `fleet`.
 
 > Reachability note: the local kubeconfig server must be reachable over `wg-fleet`
@@ -112,7 +112,7 @@ Then fetch `/etc/rancher/k3s/k3s.yaml` from pk-4, rewrite `server:` to
 
 ### 4. Backup-verify gate (runs BEFORE any `k3s-uninstall.sh`)
 
-Wiping pk-4 destroys live korczewski. Before touching any node:
+Wiping cp-1 destroys live korczewski. Before touching any node:
 - Confirm a fresh, restorable korczewski backup exists on Filen — DB + the 4 Longhorn
   PVCs (`nextcloud-data`, `vaultwarden-data`, `docuseal-data`, `livekit-recordings`),
   via `backup-restore.sh filen-pull`.

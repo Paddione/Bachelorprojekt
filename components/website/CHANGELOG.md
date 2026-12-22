@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.456.3](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.2...website-v1.456.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **mcp:** c#-kanten im code-graph nach dem index-lauf nachbessern ([#7425](https://github.com/Paddione/Bachelorprojekt/issues/7425)) ([1db12aa](https://github.com/Paddione/Bachelorprojekt/commit/1db12aa82caeada80ddc7842a0fc7a66f3165489))
+
 ## [1.456.2](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.1...website-v1.456.2) (2026-12-15)
 
 

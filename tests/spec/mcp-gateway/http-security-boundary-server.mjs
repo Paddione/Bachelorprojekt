@@ -8,7 +8,9 @@
 //   BND_MODULE    abs. Pfad zu scripts/lib/mcp-http-security.mjs
 //   BND_TOKEN     erwartetes Bearer-Token
 //   BND_ORIGINS   JSON-Array zugelassener Browser-Origins (optional)
-//   BND_PORT      Port (127.0.0.1)
+//   BND_PORT      Port (127.0.0.1; 0 = vom OS vergebenen freien Port binden)
+//   BND_PORT_FILE optionaler Pfad; nach listen() wird der tatsaechlich
+//                 gebundene Port atomar dorthin geschrieben
 //
 // Routen:
 //   GET  /hits  -> Anzahl erreichter Dispatcher-Aufrufe (Darstellung des
@@ -17,6 +19,7 @@
 
 import { pathToFileURL } from 'node:url';
 import { createServer } from 'node:http';
+import { renameSync, writeFileSync } from 'node:fs';
 
 const { guardRequest, corsHeadersFor, writeSecurityError } = await import(
   pathToFileURL(process.env.BND_MODULE).href
@@ -57,4 +60,10 @@ const server = createServer((req, res) => {
   res.end(JSON.stringify({ dispatched: true }));
 });
 
-server.listen(port, '127.0.0.1');
+server.listen(port, '127.0.0.1', () => {
+  if (process.env.BND_PORT_FILE) {
+    const out = process.env.BND_PORT_FILE;
+    writeFileSync(`${out}.tmp`, String(server.address().port), 'utf8');
+    renameSync(`${out}.tmp`, out);
+  }
+});

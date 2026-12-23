@@ -2,27 +2,17 @@
 
 import os
 import shutil
-import socket
 import subprocess
 import time
 
 import pytest
 
 
-def _port_is_free(port: int) -> bool:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.settimeout(0.2)
-        return s.connect_ex(("127.0.0.1", port)) != 0
-
-
 @pytest.fixture
-def boundary(repo_root, run_cmd, procs_cleanup):
-    """Start the boundary fixture listener; yields a start(token, origins=None) callable and a port."""
+def boundary(repo_root, run_cmd, procs_cleanup, tmp_path):
+    """Boundary listener on an OS-assigned port per start(); avoids xdist port collisions."""
     if shutil.which("node") is None:
         pytest.skip("node binary not installed")
-    port = next((p for p in range(19810, 19841) if _port_is_free(p)), None)
-    if port is None:
-        pytest.skip("kein freier Port im Bereich 19810-19840")
 
     module = repo_root / "scripts" / "lib" / "mcp-http-security.mjs"
     script = repo_root / "tests" / "spec" / "mcp-gateway" / "http-security-boundary-server.mjs"
@@ -31,22 +21,49 @@ def boundary(repo_root, run_cmd, procs_cleanup):
         pass
 
     state = B()
-    state.port = port
+    state.port = None
 
     def start(token: str, origins: str = None) -> None:
+        idx = len(procs_cleanup)
+        port_file = tmp_path / f"boundary-port-{idx}.txt"
+        stderr_path = tmp_path / f"boundary-stderr-{idx}.log"
         env = os.environ.copy()
-        env.update({"BND_MODULE": str(module), "BND_TOKEN": token, "BND_PORT": str(port)})
-        env["BND_ORIGINS"] = origins if origins is not None else ""
-        proc = subprocess.Popen(["node", str(script)], env=env,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        env.update({
+            "BND_MODULE": str(module), "BND_TOKEN": token, "BND_PORT": "0",
+            "BND_PORT_FILE": str(port_file),
+            "BND_ORIGINS": origins if origins is not None else "",
+        })
+        with open(stderr_path, "w", encoding="utf-8") as err:
+            proc = subprocess.Popen(["node", str(script)], env=env,
+                                    stdout=subprocess.DEVNULL, stderr=err)
         procs_cleanup.append(proc)
-        for _ in range(50):
-            if run_cmd(["curl", "-s", "-o", "/dev/null", "--max-time", "1",
+
+        def fail_detail(msg):
+            err = stderr_path.read_text(errors="replace") if stderr_path.exists() else ""
+            pytest.fail(f"{msg}: {err}")
+
+        port = None
+        for _ in range(200):
+            if proc.poll() is not None:
+                fail_detail(f"Boundary-Listener vorzeitig beendet (rc={proc.returncode})")
+            raw = port_file.read_text().strip() if port_file.is_file() else ""
+            if raw.isdigit() and int(raw) > 0:
+                port = int(raw)
+                break
+            time.sleep(0.05)
+        if port is None:
+            proc.kill()
+            fail_detail("Boundary-Listener hat keine Port-Datei geschrieben")
+
+        state.port = port
+        for _ in range(100):
+            if proc.poll() is not None:
+                fail_detail(f"Boundary-Listener auf {port} vorzeitig beendet")
+            if run_cmd(["curl", "-s", "-o", "/dev/null", "--max-time", "2",
                         f"http://127.0.0.1:{port}/hits"]).returncode == 0:
                 return
-            time.sleep(0.1)
-        proc.kill()
-        pytest.skip(f"Boundary-Listener auf {port} nicht hoch")
+            time.sleep(0.05)
+        fail_detail(f"Boundary-Listener auf {port} nicht bereit")
 
     state.start = start
     return state
@@ -66,7 +83,7 @@ RPC = '{"jsonrpc":"2.0","id":1,"method":"ping"}'
 
 
 def _post(run_cmd, port: int, *extra: str) -> str:
-    return run_cmd(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-X", "POST",
+    return run_cmd(["curl", "-s", "--max-time", "10", "-o", "/dev/null", "-w", "%{http_code}", "-X", "POST",
                     f"http://127.0.0.1:{port}/mcp", "-H", "content-type: application/json",
                     *extra, "-d", RPC]).stdout
 

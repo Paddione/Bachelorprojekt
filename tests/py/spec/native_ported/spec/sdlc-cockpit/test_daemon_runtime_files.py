@@ -6,9 +6,21 @@
 
 import os
 import signal
+import socket
 import subprocess
 import time
 from pathlib import Path
+
+
+def _free_port():
+    """Freien Port vom Kernel waehlen, unter 49000 (ausserhalb Hyper-V-Ephemeral-Reserve)."""
+    for _ in range(200):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        if port < 49000:
+            return port
+    raise RuntimeError("kein freier Port < 49000 gefunden")
 
 
 def _alive(pid):
@@ -38,12 +50,18 @@ def _start_daemon(repo_root, port, state_dir, log_path):
         )
 
 
-def _wait_health(run_cmd, port):
-    for _ in range(120):
-        if run_cmd(["curl", "-s", "-m", "1", f"http://127.0.0.1:{port}/health"], timeout=10).returncode == 0:
+def _wait_health(run_cmd, port, proc=None):
+    for _ in range(240):
+        if proc is not None and proc.poll() is not None:
+            return False
+        if run_cmd(["curl", "-s", "-m", "2", f"http://127.0.0.1:{port}/health"], timeout=10).returncode == 0:
             return True
         time.sleep(0.25)
     return False
+
+
+def _log_text(log_path):
+    return log_path.read_text(errors="replace") if log_path.exists() else ""
 
 
 def _stop(proc, state_dir):
@@ -65,16 +83,17 @@ def _stop(proc, state_dir):
 
 
 def test_t002721_gescheiterter_start_ueberschreibt_pid_und_token_datei_nicht(repo_root, run_cmd, tmp_path):
-    port = 39181
+    port = _free_port()
     state_dir = tmp_path / "state"
     state_dir.mkdir()
     pidfile = state_dir / "cockpit-daemon.pid"
     tokenfile = state_dir / "cockpit-daemon.token"
 
-    proc = _start_daemon(repo_root, port, state_dir, tmp_path / "A.log")
+    log_path = tmp_path / "A.log"
+    proc = _start_daemon(repo_root, port, state_dir, log_path)
     try:
         # POSITIV-ANKER: Daemon A laeuft und hat beide Dateien angelegt.
-        assert _wait_health(run_cmd, port)
+        assert _wait_health(run_cmd, port, proc), _log_text(log_path)
         assert pidfile.is_file()
         assert tokenfile.is_file()
 
@@ -110,16 +129,17 @@ def test_t002721_gescheiterter_start_ueberschreibt_pid_und_token_datei_nicht(rep
 
 
 def test_t002721_daemon_raeumt_pid_und_token_datei_beim_beenden_auf(repo_root, run_cmd, tmp_path):
-    port = 39182
+    port = _free_port()
     state_dir = tmp_path / "state"
     state_dir.mkdir()
     pidfile = state_dir / "cockpit-daemon.pid"
     tokenfile = state_dir / "cockpit-daemon.token"
 
-    proc = _start_daemon(repo_root, port, state_dir, tmp_path / "C.log")
+    log_path = tmp_path / "C.log"
+    proc = _start_daemon(repo_root, port, state_dir, log_path)
     try:
         # POSITIV-ANKER: die Dateien existieren, bevor ihr Verschwinden geprueft wird.
-        assert _wait_health(run_cmd, port)
+        assert _wait_health(run_cmd, port, proc), _log_text(log_path)
         assert pidfile.is_file()
         assert tokenfile.is_file()
 

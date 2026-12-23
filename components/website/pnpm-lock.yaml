@@ -76,10 +76,10 @@ importers:
         specifier: ^6.0.2
         version: 6.0.2
       nodemailer:
-        specifier: ^10.6.8
-        version: 10.6.11
+        specifier: ^11.1.0
+        version: 11.1.0
       openai:
-        specifier: ^7.79.0
+        specifier: ^7.80.0
         version: 7.80.0(undici@7.30.1)(ws@8.21.0)(zod@4.6.7)
       pdf-lib:
         specifier: ^1.17.1
@@ -106,16 +106,16 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       rrweb:
-        specifier: ^2.4.0
+        specifier: ^2.4.1
         version: 2.4.1
       rrweb-player:
-        specifier: ^2.4.0
+        specifier: ^2.4.1
         version: 2.4.1
       signature_pad:
         specifier: ^5.1.9
         version: 5.1.9
       svelte:
-        specifier: ^5.61.1
+        specifier: ^5.62.0
         version: 5.63.0(@typescript-eslint/types@8.77.0)
       yaml:
         specifier: ^2.9.0
@@ -139,9 +139,6 @@ importers:
       '@testing-library/svelte':
         specifier: ^5.4.2
         version: 5.4.2(svelte@5.63.0(@typescript-eslint/types@8.77.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
-      '@types/nodemailer':
-        specifier: ^8.0.2
-        version: 8.0.2
       '@types/pdfkit':
         specifier: ^0.17.6
         version: 0.17.7
@@ -1875,9 +1872,6 @@ packages:
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
-  '@types/nodemailer@8.0.2':
-    resolution: {integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==}
-
   '@types/pdfkit@0.17.7':
     resolution: {integrity: sha512-VMOZDWw7HtNtLbjIuHIhVArm9PlV0gxpz32jAl1IuXWlIgbr1lKFoTsrtvEzY8a9BIpQJEE5DwNPKD50otTs6g==}
 
@@ -3329,8 +3323,8 @@ packages:
   node-mock-http@1.0.5:
     resolution: {integrity: sha512-KQyt/wLjG3TAc7DOUhpqWzgd4ERxR80JOlTK5VE5R1S12IaPVN5qkj4klBce9HPG1Njuup4Sb5bljaT34lIyjw==}
 
-  nodemailer@10.6.11:
-    resolution: {integrity: sha512-Y5u2wkYQx/PmCG7UdN35eBSbp6SZV4fk59TRmgSWtqDFgoSZyOJI1tbCeCmyTUQGq/tmlS4Wl2an/reKg/g71Q==}
+  nodemailer@11.1.0:
+    resolution: {integrity: sha512-Bg69Z1Pb+k6fYoeoyJsNLmRWflW+sINpDq8+Ad5QDyEOT32qk/NpH6elDIqkrcEe7PHLrlRN+RJZp6z0nDFN0w==}
     engines: {node: '>=20.0.0'}
 
   normalize-path@3.0.0:
@@ -5910,10 +5904,6 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/nodemailer@8.0.2':
-    dependencies:
-      '@types/node': 26.6.12
-
   '@types/pdfkit@0.17.7':
     dependencies:
       '@types/node': 26.6.12
@@ -7516,7 +7506,7 @@ snapshots:
 
   node-mock-http@1.0.5: {}
 
-  nodemailer@10.6.11: {}
+  nodemailer@11.1.0: {}
 
   normalize-path@3.0.0: {}
 

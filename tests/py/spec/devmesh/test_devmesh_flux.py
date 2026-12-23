@@ -115,6 +115,7 @@ def test_flux_devmesh_sources_only(repo_root: Path):
     allowed_git = {
         "https://github.com/Paddione/Bachelorprojekt",
         "https://github.com/Paddione/dotfiles.git",
+        "https://github.com/Paddione/sloplike.git",
     }
     allowed_path = "flux/clusters/devmesh"
 

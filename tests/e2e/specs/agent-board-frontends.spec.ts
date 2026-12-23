@@ -16,17 +16,6 @@ async function hydrated(page: Page) {
 }
 
 // Seite → Überschrift (h1, bei dns/github h2) und Refresh-Button-Name.
-//
-// Token-Hinweis /news (P5b): NewsBoard.svelte lädt /api/coach + NEWS_FEED_PATH
-// + NEWS_QUESTIONS_PATH. Serverseitig antwortet der News-Proxy ohne
-// DNA_NEWS_HUB_TOKEN mit 503 (agent-board/src/pages/api/news/[...path].ts).
-// Das Token ist ein Server-Runtime-Secret des Board-Deployments (Cluster),
-// kein CI-Env: weder tests/e2e/playwright.agent-board.config.ts noch
-// .github/workflows/e2e.yml / e2e-pr.yml setzen DNA_NEWS_HUB_TOKEN oder
-// AGENT_BOARD_URL (nur BOARD_URL/WEBSITE_URL gegen Prod). Der generische
-// Test 10 meldet /api/-Antworten >= 400 als Fehler — ein Live-Run gegen ein
-// Board ohne Token lässt /news dort rot werden. Live-E2E bleibt CI-/Primary-
-// Sache; in diesem Paket kein Live-Run.
 const PAGES: { path: string; heading: RegExp; refresh?: RegExp }[] = [
   { path: '/agents', heading: /Agents/, refresh: /^Aktualisieren$/ },
   { path: '/verbund', heading: /Übersicht/ },
@@ -39,60 +28,15 @@ const PAGES: { path: string; heading: RegExp; refresh?: RegExp }[] = [
   { path: '/dns', heading: /DNS · IPv64/, refresh: /^Aktualisieren$/ },
   { path: '/health', heading: /Health/ },
   { path: '/unsloth', heading: /Unsloth/, refresh: /^Aktualisieren$/ },
-  // NewsBoard.svelte hat einen echten API-Reload-Button (button.refresh
-  // „Aktualisieren" → refresh() fetcht /api/coach, NEWS_FEED_PATH und
-  // NEWS_QUESTIONS_PATH), daher der refresh-Eintrag.
-  { path: '/news', heading: /News/, refresh: /^Aktualisieren$/ },
 ];
 
 test.describe('E2E: Devmesh Agent-Board Frontends', () => {
   test.setTimeout(30_000);
 
-  test('01: /agents links to the news radar and /news renders digest, signals and cards', async ({ page }) => {
-    page.on('console', (msg) => console.log('BROWSER LOG:', msg.text()));
-    page.on('pageerror', (err) => console.log('BROWSER ERROR:', err));
-
+  test('01: /agents renders the agents board', async ({ page }) => {
     await page.goto(`${BOARD_URL}/agents`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('main h1')).toContainText('Agents');
     await hydrated(page);
-
-    // P5a-Dedup: kein Coach-Tab mehr auf /agents. Radar-Einstieg ist der Link
-    // nach /news (Board.svelte: a.radar-link[href="/news"] „Radar öffnen → /news").
-    const radarLink = page.locator('a.radar-link[href="/news"]');
-    await expect(radarLink).toBeVisible();
-    await expect(radarLink).toContainText(/\/news/);
-
-    await page.goto(`${BOARD_URL}/news`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('main h1')).toContainText('News');
-    await hydrated(page);
-
-    // NewsBoard-Sektionen über verifizierte aria-labels (NewsBoard.svelte),
-    // keine erfundenen Klassen.
-    for (const section of ['Digest', 'Signale', 'Karten']) {
-      await expect(page.locator(`section[aria-label="${section}"]`)).toBeVisible();
-    }
-
-    // Echter API-Reload-Button (NewsBoard.svelte: button.refresh „Aktualisieren").
-    await expect(page.getByRole('button', { name: 'Aktualisieren' })).toBeEnabled({ timeout: 15_000 });
-
-    // Je nach Hub-Lage: Inhalte mit Triage-Buttons (Signale: Signal/Fakten/
-    // Hype/Keins; Karten: Mehr/Weniger) oder dokumentierte Leerzustände
-    // (.coach-empty: „Keine Themen im Digest." / „Keine Outbox vorhanden — …" /
-    // „Keine Signale — …" / „Keine Karten im Feed.").
-    // Lade-Race (NewsBoard.svelte: loading=true bis refresh() fertig):
-    // sofortiges count() sieht 0 Elemente. Retrying-Assertion wartet, bis
-    // Triage-Buttons oder .coach-empty-Leerzustände gerendert sind.
-    await expect.poll(async () => await page.locator('.triage button').count() + await page.locator('.coach-empty').count(), { timeout: 15_000 }).toBeGreaterThan(0);
-    const triageCount = await page.locator('.triage button').count();
-    const emptyCount = await page.locator('.coach-empty').count();
-    if (triageCount > 0) {
-      await expect(page.locator('.triage button').first()).toBeVisible();
-    } else {
-      await expect(page.locator('.coach-empty').first()).toContainText(/Keine/);
-    }
-
-    // Rückweg nach /agents (NewsBoard.svelte: a.link „Zurück zu Agents").
-    await expect(page.locator('a.link[href="/agents"]')).toBeVisible();
   });
 
   test('02: /verbund renders Devmesh cluster topology and status grid', async ({ page }) => {
@@ -139,10 +83,6 @@ test.describe('E2E: Devmesh Agent-Board Frontends', () => {
     await page.goto(`${BOARD_URL}/agents`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.bottom-nav')).toBeVisible();
     await expect(page.locator('.bottom-nav-link[href="/agents"]')).toHaveClass(/active/);
-    // news ist Gruppe „betrieb" (cockpit.ts: COCKPIT_NAV) → Primärleiste.
-    await page.goto(`${BOARD_URL}/news`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.bottom-nav')).toBeVisible();
-    await expect(page.locator('.bottom-nav-link[href="/news"]')).toHaveClass(/active/);
   });
 
   test('09: /agents sub-tabs switch content and mark the active tab', async ({ page }) => {

@@ -168,7 +168,7 @@ spec:
                 df="/workspace/Paddione/dotfiles"
                 bp="/workspace/Paddione/Bachelorprojekt"
                 [ -d "$ar" ] || return 0
-                for r in dotfiles Bachelorprojekt news-agent agentic-resources unsloth-boxes; do
+                for r in dotfiles Bachelorprojekt agentic-resources unsloth-boxes; do
                   if [ -d "/workspace/Paddione/$r" ]; then
                     ln -sfn "Paddione/$r" "/workspace/$r"
                     ln -sfn "/workspace/Paddione/$r" "/tmp/$r"
@@ -225,7 +225,7 @@ spec:
             - name: HOME # wie opencode-Container: beschreibbares HOME fuer UID 65534
               value: /tmp
             - name: REPOS
-              value: "Paddione/dotfiles Paddione/Bachelorprojekt Paddione/news-agent Paddione/agentic-resources Paddione/unsloth-boxes"
+              value: "Paddione/dotfiles Paddione/Bachelorprojekt Paddione/agentic-resources Paddione/unsloth-boxes"
             - name: SYNC_INTERVAL_SECONDS
               value: "300"
             - name: GITHUB_TOKEN

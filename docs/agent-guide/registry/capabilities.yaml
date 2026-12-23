@@ -910,11 +910,6 @@ capabilities:
       state: suppressed
       reason: "Vendor-Drop ohne belegten Repo-Konsumenten; bei Trainings-/Eval-Bedarf (unsloth-boxes/decision-train/) einzeln kuratieren."
 
-  huggingface-lora-space-builder:
-    skill:huggingface-lora-space-builder:
-      state: suppressed
-      reason: "Vendor-Drop ohne belegten Repo-Konsumenten; bei Trainings-/Eval-Bedarf (unsloth-boxes/decision-train/) einzeln kuratieren."
-
   huggingface-paper-publisher:
     skill:huggingface-paper-publisher:
       state: suppressed

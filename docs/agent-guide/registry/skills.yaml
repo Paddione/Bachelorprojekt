@@ -751,19 +751,6 @@ skills:
       codex: "OpenCode-only HuggingFace vendor skill pack."
       agy: "OpenCode-only HuggingFace vendor skill pack."
       muse: "OpenCode-only HuggingFace vendor skill pack."
-  - id: huggingface-lora-space-builder
-    provenance: agentic-resources
-    exposure: native
-    source: .opencode/skills/huggingface-lora-space-builder
-    harnesses:
-      opencode:
-        path: .opencode/skills/huggingface-lora-space-builder
-        sync: identical
-    exclusions:
-      claude_code: "Suppressed in capabilities.yaml; Claude Code bezieht Hugging-Face-Faehigkeiten ueber plugin:huggingface-skills (canonical)."
-      codex: "OpenCode-only HuggingFace vendor skill pack."
-      agy: "OpenCode-only HuggingFace vendor skill pack."
-      muse: "OpenCode-only HuggingFace vendor skill pack."
   - id: huggingface-paper-publisher
     provenance: agentic-resources
     exposure: native

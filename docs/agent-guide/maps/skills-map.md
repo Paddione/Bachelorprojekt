@@ -29,7 +29,6 @@ Projektions-Engine: `scripts/agent-skills/project.mjs --check`.
 | `huggingface-datasets` | `.opencode/skills/huggingface-datasets` | ausgenommen | ausgenommen | identisch | ausgenommen | ausgenommen |
 | `huggingface-llm-trainer` | `.opencode/skills/huggingface-llm-trainer` | ausgenommen | ausgenommen | identisch | ausgenommen | ausgenommen |
 | `huggingface-local-models` | `.opencode/skills/huggingface-local-models` | ausgenommen | ausgenommen | identisch | ausgenommen | ausgenommen |
-| `huggingface-lora-space-builder` | `.opencode/skills/huggingface-lora-space-builder` | ausgenommen | ausgenommen | identisch | ausgenommen | ausgenommen |
 | `huggingface-paper-publisher` | `.opencode/skills/huggingface-paper-publisher` | ausgenommen | ausgenommen | identisch | ausgenommen | ausgenommen |
 | `huggingface-papers` | `.opencode/skills/huggingface-papers` | ausgenommen | ausgenommen | identisch | ausgenommen | ausgenommen |
 | `huggingface-tool-builder` | `.opencode/skills/huggingface-tool-builder` | ausgenommen | ausgenommen | identisch | ausgenommen | ausgenommen |

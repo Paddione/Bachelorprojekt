@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Materialisiert .opencode/skills/* als relative Symlinks ins agentic-resources-Repo.
+"""Materialisiert .opencode/skills/* als relative Symlinks nach agentic-resources/ (Ordner im dotfiles-Repo).
 
 SSOT: docs/agent-guide/registry/skills.yaml (welche Skill-IDs opencode sieht)
       + <repo>/registry.json (wo jede ID im Repo liegt).
@@ -73,8 +73,8 @@ def main():
 
     reg_path = os.path.join(repo, "registry.json")
     if not os.path.isfile(reg_path):
-        print(f"FEHLT: agentic-resources-Repo unter {repo} (registry.json fehlt)", file=sys.stderr)
-        print("Hinweis: Repo klonen nach ~/agentic-resources oder --repo/AGENTIC_RESOURCES_DIR setzen.", file=sys.stderr)
+        print(f"FEHLT: agentic-resources unter {repo} (registry.json fehlt)", file=sys.stderr)
+        print("Hinweis: dotfiles auschecken (Ordner agentic-resources/) oder --repo/AGENTIC_RESOURCES_DIR setzen.", file=sys.stderr)
         return 2
     registry = json.load(open(reg_path, encoding="utf-8"))["skills"]
 

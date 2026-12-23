@@ -99,16 +99,9 @@ jobs:
             ln -s "$GITHUB_WORKSPACE/ci-dotfiles/$asset" "$GITHUB_WORKSPACE/../$asset"
           done
 
-      - name: Checkout agentic-resources (public skill monorepo)
-        uses: actions/checkout@v7
-        with:
-          repository: Paddione/agentic-resources
-          ref: main
-          path: ci-agentic-resources
-
-      - name: Materialize skill links from agentic-resources
+      - name: Materialize skill links (dotfiles/agentic-resources)
         run: |
-          AGENTIC_RESOURCES_DIR="$GITHUB_WORKSPACE/ci-agentic-resources" \
+          AGENTIC_RESOURCES_DIR="$GITHUB_WORKSPACE/ci-dotfiles/agentic-resources" \
             python3 scripts/agent-skills/link-from-repo.py --root "$GITHUB_WORKSPACE"
 
       - name: Install central MCP server deps (T901492)
@@ -283,16 +276,18 @@ jobs:
           fetch-depth: 1
           fetch-tags: false
 
-      - name: Checkout agentic-resources (public skill monorepo)
+      - name: Checkout dotfiles (Skill-Quelle agentic-resources/)
         uses: actions/checkout@v7
         with:
-          repository: Paddione/agentic-resources
-          ref: main
-          path: ci-agentic-resources
+          repository: Paddione/dotfiles
+          ref: master
+          ssh-key: ${{ secrets.DOTFILES_DEPLOY_KEY }}
+          path: ci-dotfiles
+          sparse-checkout: agentic-resources
 
-      - name: Materialize skill links from agentic-resources
+      - name: Materialize skill links (dotfiles/agentic-resources)
         run: |
-          AGENTIC_RESOURCES_DIR="$GITHUB_WORKSPACE/ci-agentic-resources" \
+          AGENTIC_RESOURCES_DIR="$GITHUB_WORKSPACE/ci-dotfiles/agentic-resources" \
             python3 scripts/agent-skills/link-from-repo.py --root "$GITHUB_WORKSPACE"
 
       - uses: arduino/setup-task@bfe25a35f5c1f609e1d6153197b3b42a04ae054c  # v5.0.0
@@ -494,16 +489,9 @@ jobs:
             ln -s "$GITHUB_WORKSPACE/ci-dotfiles/$asset" "$GITHUB_WORKSPACE/../$asset"
           done
 
-      - name: Checkout agentic-resources (public skill monorepo)
-        uses: actions/checkout@v7
-        with:
-          repository: Paddione/agentic-resources
-          ref: main
-          path: ci-agentic-resources
-
-      - name: Materialize skill links from agentic-resources
+      - name: Materialize skill links (dotfiles/agentic-resources)
         run: |
-          AGENTIC_RESOURCES_DIR="$GITHUB_WORKSPACE/ci-agentic-resources" \
+          AGENTIC_RESOURCES_DIR="$GITHUB_WORKSPACE/ci-dotfiles/agentic-resources" \
             python3 scripts/agent-skills/link-from-repo.py --root "$GITHUB_WORKSPACE"
 
       - name: Fetch origin/main for diffing (shallow)
@@ -586,16 +574,9 @@ jobs:
             ln -s "$GITHUB_WORKSPACE/ci-dotfiles/$asset" "$GITHUB_WORKSPACE/../$asset"
           done
 
-      - name: Checkout agentic-resources (public skill monorepo)
-        uses: actions/checkout@v7
-        with:
-          repository: Paddione/agentic-resources
-          ref: main
-          path: ci-agentic-resources
-
-      - name: Materialize skill links from agentic-resources
+      - name: Materialize skill links (dotfiles/agentic-resources)
         run: |
-          AGENTIC_RESOURCES_DIR="$GITHUB_WORKSPACE/ci-agentic-resources" \
+          AGENTIC_RESOURCES_DIR="$GITHUB_WORKSPACE/ci-dotfiles/agentic-resources" \
             python3 scripts/agent-skills/link-from-repo.py --root "$GITHUB_WORKSPACE"
 
       - name: Install central MCP server deps (T901492)

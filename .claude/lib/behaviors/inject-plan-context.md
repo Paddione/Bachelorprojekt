@@ -9,7 +9,7 @@ if [[ -n "$context" ]]; then
 fi
 ```
 
-`<role>` durch die Domäne des Agenten ersetzen: `infra`, `website`, `db`, `ops`, `test`, `security`.
+`<role>` ist der volle Rollenname: `bp-build`, `bp-run`, `bp-ship` oder `orchestrator`.
 
 
 Der `<active-plans>`-Block ist für das aktuelle Feature autoritativ — er überschreibt Annahmen

@@ -1,23 +1,18 @@
-# Behavior: Tool-Use-Sicherheit — Reversibility vor Aktion
+# Behavior: Tool-Use-Sicherheit
 
-Vor jeder destruktiven oder schwer umkehrbaren Operation prüfen:
+Umkehrbares im eigenen Worktree läuft ohne Rückfrage, auch Löschen und Zurücksetzen eigener,
+selbst erzeugter Änderungen.
 
-1. **Blast Radius**: Wie viele Dinge können brechen?
-2. **Reversibilität**: Kann das in unter 5 Minuten rückgängig gemacht werden?
-3. **Shared State**: Betrifft das Systeme außerhalb der lokalen Umgebung?
+**Vorher bestätigen lassen:**
+- Secrets rotieren oder löschen, Datenbankzeilen oder PVCs löschen
+- `kubectl delete`/`kubectl apply` und Deploys gegen Prod
+- Änderungen anderer Sessions oder des Eigners verwerfen (uncommittete Dateien, fremde Branches)
+- Force-Push
 
-**Immer bestätigen lassen vor:**
-- Dateien, Branches, Secrets, Datenbankzeilen löschen
-- `kubectl delete`, `kubectl apply` auf Prod-Clustern (`ENV=mentolder` oder `ENV=korczewski`)
-- `git reset --hard`, `git restore`, `git checkout --`
-- `rm -rf`, Überschreiben uncommitteter Änderungen
-- Force-Push auf irgendeinen Branch
+**Nie überspringen:** `--no-verify`, `--no-gpg-sign`. Ursache beheben statt Hook umgehen.
 
-**Nie überspringen:** `--no-verify`, `--no-gpg-sign` — Root Cause fixen statt Hook umgehen.
+**Cluster-Targeting:** `task workspace:*` nur mit ausdrücklichem `ENV=`; ohne `ENV=` geht der
+Deploy stillschweigend nach dev.
 
-**Cluster-Targeting:** Vor jedem `task workspace:*`-Kommando sicherstellen dass `ENV=` explizit
-gesetzt ist. Fehlendes `ENV=` deployt stillschweigend in dev.
-
-**Nach einem `git commit` kein `git restore`/`git reset`:** Der security-guidance-Plugin
-feuert einen async Review nach jedem Commit. Die korrekte Reaktion auf einen Rewake ist,
-Findings zu acknowledgen oder ein Follow-up-Ticket zu öffnen — nie den Commit rückgängig machen.
+**Findings des security-guidance-Plugins** nach einem Commit: beheben oder als Issue erfassen,
+nicht den Commit zurückdrehen.

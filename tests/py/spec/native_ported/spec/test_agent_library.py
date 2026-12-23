@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 BEHAVIOR_FRAGMENTS = [
-    ".claude/lib/behaviors/never-push-main.md",
+    ".claude/lib/behaviors/landing.md",
     ".claude/lib/behaviors/inject-plan-context.md",
     ".claude/lib/behaviors/tool-use-safety.md",
     ".claude/lib/behaviors/commit-conventions.md",
@@ -17,7 +17,7 @@ PROMPT_SNIPPETS = [
     ".claude/lib/prompts/review-coordinator.md",
 ]
 README_ENTRIES = [
-    "behaviors/never-push-main.md",
+    "behaviors/landing.md",
     "behaviors/inject-plan-context.md",
     "behaviors/tool-use-safety.md",
     "behaviors/commit-conventions.md",

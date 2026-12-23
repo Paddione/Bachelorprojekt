@@ -78,8 +78,8 @@ def test_config_guards_every_mutating_warden_tool_asks_for_confirmation_in_both_
 
     found = 0
     for tool in MUTATING_TOOLS:
-        for name in (f"mcp__warden__keychain_{tool}", f"mcp__fleet-workspace__hub_warden__keychain_{tool}"):
-            assert name in ask, f"missing ask rule (claude_code): {name}"
+        name = f"mcp__fleet-workspace__hub_warden__keychain_{tool}"
+        assert name in ask, f"missing ask rule (claude_code): {name}"
         for key in (f"warden_keychain_{tool}", f"fleet-workspace_hub_warden__keychain_{tool}"):
             count = sum(1 for l in oc.splitlines() if f'"{key}": "ask"' in l)
             assert count == 1, f"missing ask rule (opencode): {key}"

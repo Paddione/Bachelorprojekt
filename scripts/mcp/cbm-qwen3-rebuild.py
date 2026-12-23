@@ -37,7 +37,6 @@ PROJECTS = [
     'home-patrick-mcp-servers-task-runner',
     'home-patrick-dotfiles',
     'home-patrick-unsloth-boxes',
-    'home-patrick-agentic-resources',
     'home-patrick',
     'home-patrick-Bachelorprojekt',
     'home-patrick-opt-llama.cpp-src',

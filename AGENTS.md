@@ -191,7 +191,7 @@ Normativ für Modale und progressives Disclosure ist
 ## Shared skill doctrine (agentic-resources)
 
 Die geteilten Skills (`dev-flow-*`, `git-workflow`, alle `domains/`-Packs)
-leben im [agentic-resources-Repo](../agentic-resources) und sind hierher
+leben in [agentic-resources](../agentic-resources) (Ordner im privaten dotfiles-Repo) und sind hierher
 verlinkt (`scripts/agent-skills/link-from-repo.py`; Registry-SSOT
 `docs/agent-guide/registry/skills.yaml` + dortige `registry.json`). Geteilte
 Doktrin (Layer-Modell, Skill-Konventionen, Consumer-Vertrag, Workflow-Lifecycle):

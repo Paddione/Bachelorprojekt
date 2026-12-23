@@ -28,7 +28,6 @@ from pathlib import Path
 DEFAULT_PROJECTS = [
     "home-patrick",
     "home-patrick-Bachelorprojekt",
-    "home-patrick-agentic-resources",
     "home-patrick-unsloth-boxes",
     "home-patrick-unity-sandbox",
     "home-patrick-study-buddy",

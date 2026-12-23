@@ -5,10 +5,7 @@
 # ist der Hook ein No-op. Richtet ein, was der frische Container nicht mitbringt:
 #   1. gh-axi (npm, Anzeige-Wrapper — vom gh-axi-SessionStart-Hook erwartet)
 #   2. gh     (GitHub-Release-Tarball — Mutationen/--json laufen ueber gh direkt)
-#   3. ~/brain -> <Workspace>/brain (brain-mcp-node liest BRAIN_WIKI_DIR=~/brain/wiki;
-#      der Clone selbst kommt aus den Session-Sources, sofern Paddione/brain
-#      dort eingetragen ist)
-#   4. components/website/node_modules (npm ci, im Hintergrund — dauert Minuten)
+#   3. components/website/node_modules (npm ci, im Hintergrund — dauert Minuten)
 #
 # Jeder Schritt ist idempotent und fail-soft: ein Fehler wird gemeldet, bricht
 # den Sessionstart aber nie ab.
@@ -52,17 +49,7 @@ if ! command -v gh >/dev/null 2>&1; then
   fi
 fi
 
-# 3. Brain-Wiki
-if [ ! -e "$HOME/brain" ]; then
-  brain_src="$(dirname "$REPO")/brain"
-  if [ -d "$brain_src/wiki" ]; then
-    ln -s "$brain_src" "$HOME/brain" && say "$HOME/brain -> $brain_src verlinkt"
-  else
-    say "Brain-Wiki fehlt: Paddione/brain als Repository in der Cloud-Umgebung eintragen"
-  fi
-fi
-
-# 4. Website-Dependencies (Hintergrund, blockiert den Sessionstart nicht)
+# 3. Website-Dependencies (Hintergrund, blockiert den Sessionstart nicht)
 if [ -f "$REPO/components/website/package.json" ] && [ ! -d "$REPO/components/website/node_modules" ]; then
   # Gleicher Installer wie CI (.github/workflows/ci.yml: pnpm 10, --frozen-lockfile)
   if command -v pnpm >/dev/null 2>&1; then

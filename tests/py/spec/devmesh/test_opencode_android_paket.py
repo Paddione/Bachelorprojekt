@@ -149,7 +149,7 @@ def test_repo_sync_sidecar(repo_root: Path):
     assert digest.startswith("sha256:") and len(digest) > 20, f"Digest-Pin erwartet: {image}"
     env = {e["name"]: e for e in sync.get("env", []) if isinstance(e, dict)}
     assert "REPOS" in env, f"REPOS-Env fehlt: {sorted(env)}"
-    for repo in ("Paddione/dotfiles", "Paddione/Bachelorprojekt", "Paddione/news-agent",
+    for repo in ("Paddione/dotfiles", "Paddione/Bachelorprojekt",
                  "Paddione/agentic-resources", "Paddione/unsloth-boxes"):
         assert repo in env["REPOS"].get("value", ""), f"{repo} fehlt in REPOS"
     tok = env.get("GITHUB_TOKEN", {})

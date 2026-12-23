@@ -36,7 +36,6 @@ LABELS = ('Function', 'Method', 'Class', 'Interface', 'Section', 'Route')
 PROJECTS = [
     'home-patrick-mcp-servers-task-runner',
     'home-patrick-dotfiles',
-    'home-patrick-news-agent',
     'home-patrick-unsloth-boxes',
     'home-patrick-agentic-resources',
     'home-patrick',

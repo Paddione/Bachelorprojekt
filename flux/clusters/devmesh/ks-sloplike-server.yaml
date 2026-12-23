@@ -1,6 +1,6 @@
 ---
-# Sloplike dedicated server (früher Cinderreach; dotfiles goal dotfiles-sloplike-rename).
-# Manifests live in dotfiles apps/sloplike-server/k8s; players reach the pod via Unity Relay.
+# Sloplike dedicated server and backend.
+# Manifests live in sloplike sloplike-server/k8s (includes ../../sloplike-backend/k8s).
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -8,12 +8,12 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m0s
-  path: ./apps/sloplike-server/k8s
+  path: ./sloplike-server/k8s
   prune: true
   serviceAccountName: devmesh-tenant-deploy
   sourceRef:
     kind: GitRepository
-    name: dotfiles
+    name: sloplike
   dependsOn:
     - name: devmesh-workspace
   timeout: 5m0s

@@ -733,11 +733,6 @@ für einen Agent-Prompt liefert `bash scripts/toolset-context.sh <rolle>`.
 - **`skill:huggingface-local-models`** — Status `suppressed`
   - _Grund:_ Vendor-Drop ohne belegten Repo-Konsumenten; bei Trainings-/Eval-Bedarf (unsloth-boxes/decision-train/) einzeln kuratieren.
 
-## Fähigkeit: `huggingface-lora-space-builder`
-
-- **`skill:huggingface-lora-space-builder`** — Status `suppressed`
-  - _Grund:_ Vendor-Drop ohne belegten Repo-Konsumenten; bei Trainings-/Eval-Bedarf (unsloth-boxes/decision-train/) einzeln kuratieren.
-
 ## Fähigkeit: `huggingface-paper-publisher`
 
 - **`skill:huggingface-paper-publisher`** — Status `suppressed`

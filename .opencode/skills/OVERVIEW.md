@@ -190,7 +190,6 @@ alle Skills als projekteigen — das Gate wird dann strenger, nicht schwächer.
 | `huggingface-datasets` | HuggingFace skill pack (auto-installed 2026-08-23, T015174) | Dataset-Viewer-API-Workflows. |
 | `huggingface-llm-trainer` | HuggingFace skill pack (auto-installed 2026-08-23, T015174) | LLM-Training mit TRL/Unsloth auf Hugging Face Jobs. |
 | `huggingface-local-models` | HuggingFace skill pack (auto-installed 2026-08-23, T015174) | Lokale Modelle mit llama.cpp/GGUF. |
-| `huggingface-lora-space-builder` | HuggingFace skill pack (auto-installed 2026-08-23, T015174) | Gradio-Demo auf HF Spaces fuer LoRA bauen. |
 | `huggingface-paper-publisher` | HuggingFace skill pack (auto-installed 2026-08-23, T015174) | Research-Papers auf dem Hub publizieren. |
 | `huggingface-papers` | HuggingFace skill pack (auto-installed 2026-08-23, T015174) | Paper-Seiten und -Metadaten nachschlagen. |
 | `huggingface-tool-builder` | HuggingFace skill pack (auto-installed 2026-08-23, T015174) | Reusable Scripts auf der HF-API bauen. |

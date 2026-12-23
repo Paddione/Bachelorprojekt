@@ -12,7 +12,7 @@ model: opus
 ## Library
 
 At the start of every session, read these library fragments before doing anything else:
-- `.claude/lib/behaviors/never-push-main.md`
+- `.claude/lib/behaviors/landing.md`
 - `.claude/lib/behaviors/tool-use-safety.md`
 
 ---

@@ -1,78 +1,20 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+@AGENTS.md
 
-> **Leading SSOT:** [`AGENTS.md`](AGENTS.md) is the primary architecture SSOT, operational reference, and cross-harness guide for this repository. Detailed topology, environment configurations, and core workflow contracts live in `AGENTS.md`. This file provides Claude-Code-specific harness integration and delegates shared doctrine directly to `AGENTS.md`.
+`AGENTS.md` ist die SSOT für Architektur, Workflow, Interaction Contract und Footguns. Hier steht nur, was allein für Claude Code gilt oder dort fehlt.
 
-## Interaction Contract
+## Claude Code
 
-Wie Agenten kommunizieren — Autonomiegrenze, die vier Stop-Trigger, Entscheidungsfragen und Status-Footer — steht vollständig in [`AGENTS.md` → „Interaction Contract"](AGENTS.md). Harness-übergreifender SSOT, hier nicht gespiegelt.
-
-## Agent Routing
-
-Before responding to any request, check these signals and delegate to the named agent. Full signal table + MCP mappings: [`AGENTS.md` → „Agent Routing"](AGENTS.md); agent frontmatter SSOT: `.agents/agents/<name>.md` (symlink to `.claude/agents/`).
-
-| Signals (short) | Agent |
-|---------|-------|
-| manifest, kustomize, overlay, Taskfile, deploy, environments, SealedSecret, OIDC, DSGVO | `bp-build` |
-| pod, logs, kubectl, crash, health, GPU, model, database, PostgreSQL, psql, query | `bp-run` |
-| website, Astro, Svelte, UI, frontend, mentolder brand, test, pytest, Playwright, runner.sh | `bp-ship` |
-
-> **Subagent layout:** `.claude/agents/bp-*.md` is canonical (`.agents/agents` is a symlink). Claude Code dispatches via the native `task` tool. MCP servers: `mcp-kubernetes` (localhost:18080, Claude-Code-only), `ticket-mcp` + `mcp-postgres` (:13001, devmesh) — reachability SSOT `docs/agent-guide/registry/mcp.yaml`, usage [`.claude/skills/references/mcp-tool-guide.md`](.claude/skills/references/mcp-tool-guide.md).
-> **gh-axi (T004612):** Anzeige via Wrapper; `--json`/`-q`/Polling/Mutationen immer `gh` direkt.
-
-**Before dispatching any agent, inject active plan context & curated toolset** — snippet + fail-closed rules: [`AGENTS.md` → „Agent Routing"](AGENTS.md).
-
-### Session model & delegation (T002153)
-
-Main loop runs on the user's default model. Tiering: `bp-run`/`bp-ship` → `sonnet`; `bp-build` → `opus`. Provisioning: [`.claude/skills/references/subagent-provisioning.md`](.claude/skills/references/subagent-provisioning.md). Compaction rules: [`AGENTS.md` → „Session Model & Delegation"](AGENTS.md).
-
-## Default Workflow
-
-For any work request, invoke **`dev-flow-plan`**, **`dev-flow-chore`**, or **`dev-flow-execute`** — definitions in [`AGENTS.md` → „Workflow Rules"](AGENTS.md). Merge = Abschluss (T001092); Deliverable-Check M10/T002506.
-
-## Project Overview & Architecture
-
-Full topology: [`AGENTS.md` → „Architecture & Cluster Topology"](AGENTS.md). Short version:
-- **Workspace MVP**: self-hosted k8s collaboration platform (SSO via Pocket ID OIDC, Nextcloud+Talk, Collabora, Vaultwarden, Brett, Website, shared PostgreSQL 16).
-- **Brands**: `mentolder` live on the `fleet` cluster (`workspace` ns); `korczewski` workspace (Nextcloud, Brett, Collabora, own shared-db, jobs) **FROZEN per T002479** (`suspend: true`, 0 replicas — do not deploy). The Massagepraxis website (BRAND `massage`, T901440): massage nur lokal auf devmesh (`massage.devmesh.korczewski.de`, `task devmesh:deploy`). No prod go-live: `flux-website-korczewski` and `flux-korczewski-auth` are `suspend: true` as well.
-- **Contexts**: `fleet` (prod), `devmesh` (dev, ADR-008); all others dead.
-- **Deploy**: pull-based FluxCD (`ghcr.io/paddione/fleet-manifests`); `task workspace:deploy` is break-glass only. Base `k3d/`, overlays `prod-fleet/<brand>/`, config `environments/`.
-
-## Running Tasks
-
-Never look up or hardcode task commands. Use the task oracle instead:
-```bash
-bash scripts/vda.sh oracle '<goal in plain English>'
-```
-Flags/details: [`AGENTS.md` → „Core Commands & Task Oracle"](AGENTS.md).
-
-## CI/CD & Testing Conventions
-
-`.github/workflows/ci.yml` runs on PRs. Tests verify **command output** + semantics, not source (T002448-M4); inventory check against `test-inventory.json`; release notes via `bash scripts/vda.sh release-notes generate`.
+- **Domain agents** `bp-build`, `bp-run`, `bp-ship` (`.claude/agents/`, signals in `AGENTS.md` → „Agent Routing") are an offer for parallel or context-heavy work, dispatched via the `Agent` tool. Do small or connected work yourself. Before dispatching, inject plan context and toolset as described there.
+- **MCP**: everything runs through the hub `fleet-workspace`. `mcp-postgres` holds devmesh data for the mentolder brand only. Usage: [`.claude/skills/references/mcp-tool-guide.md`](.claude/skills/references/mcp-tool-guide.md).
+- **Workflow**: features and fixes via `dev-flow-plan` → `dev-flow-execute`, maintenance via `dev-flow-chore`, finish with `agent-workspace.py land`.
+- **Freeze**: korczewski stays suspended per T002479; massage nur lokal auf devmesh (`massage.devmesh.korczewski.de`).
+- **Tests** check command output and semantics, not source text (T002448-M4).
 
 ## Image Exclusions
 
 `:latest` permitted for: Website, Brett, Docs, Videovault, Mediaviewer-Widget, Mentolder-Web, Downloads, Brain, Studio, Talk-Transcriber, SDLC-Console (`website-sdlc`), MCP-Node (`mcp-node`), Repo-Sync (`repo-sync`), Dev-Shell (`dev-shell`).
-
-## Development Rules
-
-1. Deploy only via k3s/Flux + Kustomize (`k3d/` base); pull-based FluxCD in prod.
-2. All changes via PRs — no direct pushes to `main`; squash-merge; CI green before merge.
-3. Validate manifests: `task workspace:validate`; after manifest changes run `./tests/runner.sh local <TEST-ID>`.
-4. Branches: `feature/*`, `fix/*`, `chore/*`.
-
-## Gotchas & Footguns
-
-Full reference: [`AGENTS.md` → „Critical Footguns"](AGENTS.md) and [`docs/superpowers/references/gotchas-footguns.md`](docs/superpowers/references/gotchas-footguns.md).
-
-### PowerShell-Skripte (.ps1) [T002495-M7]
-
-ASCII-Pflicht (kein BOM), Parser-Check vor dem Commit und `-Encoding ASCII` fuer generierte `.conf`-Dateien -> [`scripts/llm/CLAUDE.md`](scripts/llm/CLAUDE.md).
-
-### Bug-Triage-Konvention (CFR-Gate G-DORA03)
-
-Jeder nach-Merge entdeckte Fehler wird als GitHub-Issue mit Label `bug` erfasst (`gh issue create --label bug --title "..." --body "..."`). CFR-Ziel ≤ 15 % über 8 Wochen via `bash scripts/vda.sh cfr`. Siehe [`AGENTS.md`](AGENTS.md).
 
 ### Mess-Konvention [T002717]
 

@@ -22,10 +22,12 @@ def _opencode_text(repo):
 
 
 def test_t900056_superpowers_ist_in_beiden_harnesses_deklariert(repo_root):
+    # Eigner-Entscheidung 2026-12-23: in Claude Code bewusst aus (der Session-Text erzwang
+    # Brainstorming vor jeder Arbeit), eigene Skills goal/dev-flow uebernehmen das.
     missing = []
     enabled = json.loads((repo_root / ".claude/settings.json").read_text(encoding="utf-8")).get("enabledPlugins", {})
-    if not any(k.split("@", 1)[0] == "superpowers" and v is True for k, v in enabled.items()):
-        missing.append("Claude Code: kein aktivierter superpowers-Eintrag in enabledPlugins")
+    if not any(k.split("@", 1)[0] == "superpowers" and v is False for k, v in enabled.items()):
+        missing.append("Claude Code: kein ausdruecklich deaktivierter superpowers-Eintrag in enabledPlugins")
     if "obra/superpowers" not in _opencode_text(repo_root):
         missing.append("opencode: superpowers fehlt im plugin-Array von .opencode/opencode.jsonc")
     assert not missing, "NOT_DECLARED: " + "; ".join(missing)

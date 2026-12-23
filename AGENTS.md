@@ -95,11 +95,11 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on PRs. Tests verify **command 
 ## Agent Coordination & Locks
 
 ```bash
-bash scripts/agent-lock.sh reap                  # Clean stale locks (start of session)
-bash scripts/agent-lock.sh claim branch <b> --worktree <wt> --label <skill>
-bash scripts/agent-lock.sh release branch <b>
+python3 ~/scripts/agent-workspace.py create --repo Bachelorprojekt <branch>   # Worktree + Lock
+python3 ~/scripts/agent-workspace.py lock list                                # wer arbeitet woran
+python3 ~/scripts/agent-workspace.py land                                     # Abschluss, löst den Lock
 ```
-Session messaging: `bash scripts/agent-msg.sh read --unread`. Worktrees (`.worktrees/<slug>`): `bash scripts/worktree-list.sh [--json]`.
+Session messaging: `bash scripts/agent-msg.sh read --unread`. Overview: `bash scripts/worktree-list.sh [--json]`. The guard blocks direct calls of `agent-lock.sh` and `worktree-create.sh` in agent sessions; never release a foreign lock.
 
 ## Escalation (when subagent is stuck)
 
@@ -172,7 +172,7 @@ Fristen und Auto-Run wie im Vollvertrag.
 
 Hook-/Gate-Fehler werden als gesprochene Kurzfrage mit Fix-Buttons vermittelt
 (siehe `.claude/lib/behaviors/commit-conventions.md`,
-`.claude/lib/behaviors/never-push-main.md`,
+`.claude/lib/behaviors/landing.md`,
 `.claude/lib/behaviors/escalation-protocol.md`).
 
 Normativ für Modale und progressives Disclosure ist

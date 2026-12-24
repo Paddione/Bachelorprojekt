@@ -3,16 +3,16 @@ import { evaluateGoal, toFiniteNumber } from './goal-evaluation';
 
 describe('evaluateGoal comparisons', () => {
   it.each([
-    ['le', 0, 0, 'achieved'], ['le', 5, 0, 'on_track'],
-    ['ge', 7, 5, 'achieved'], ['ge', 2, 5, 'on_track'],
-    ['eq', 5, 5, 'achieved'], ['eq', 7, 5, 'on_track'], ['eq', 2, 5, 'on_track'],
+    ['le', 0, 0, 'achieved'], ['le', 5, 0, 'critical'],
+    ['ge', 7, 5, 'achieved'], ['ge', 2, 5, 'critical'],
+    ['eq', 5, 5, 'achieved'], ['eq', 7, 5, 'critical'], ['eq', 2, 5, 'critical'],
   ] as const)('%s current=%d target=%d without baseline → %s', (cmp, current, target, status) => {
     expect(evaluateGoal({ current, target, cmp }).status).toBe(status);
   });
 
   it('treats target 0 as a real target, not as missing', () => {
     expect(evaluateGoal({ current: 1, target: 0, baseline: 10, direction: 'lower' }))
-      .toEqual({ status: 'on_track', percent: 90 });
+      .toEqual({ status: 'critical', percent: 90 });
   });
 
   it('a regression from baseline==target is critical with 0 %', () => {
@@ -31,9 +31,9 @@ describe('evaluateGoal comparisons', () => {
     expect(evaluateGoal({ current: 7, target: 5, direction: 'lower', cmp: 'ge' }).status).toBe('achieved');
   });
 
-  it('missing baseline keeps a met goal achieved and an unmet goal without percentage', () => {
+  it('a missed goal is critical even without a baseline', () => {
     expect(evaluateGoal({ current: 0, target: 0, direction: 'lower' })).toEqual({ status: 'achieved', percent: 100 });
-    expect(evaluateGoal({ current: 3, target: 0, direction: 'lower' })).toEqual({ status: 'on_track', percent: null });
+    expect(evaluateGoal({ current: 3, target: 0, direction: 'lower' })).toEqual({ status: 'critical', percent: null });
   });
 
   it.each([null, undefined, NaN, Infinity, 'n/a', ''])('missing or nonfinite current %s is unknown', current => {

@@ -2310,12 +2310,6 @@
     "kind": "pytest"
   },
   {
-    "id": "agentic-tooling-quality-goals/g-agentic01-unresolved-tools",
-    "file": "tests/py/spec/native_ported/spec/agentic-tooling-quality-goals/test_g_agentic01_unresolved_tools.py",
-    "category": "agentic-tooling-quality-goals",
-    "kind": "pytest"
-  },
-  {
     "id": "agentic-trends-radar",
     "file": "tests/py/spec/native_ported/spec/test_agentic_trends_radar.py",
     "category": "agentic-trends-radar",
@@ -3822,18 +3816,6 @@
     "kind": "pytest"
   },
   {
-    "id": "health-goals/g-git03",
-    "file": "tests/py/spec/native_ported/spec/health-goals/test_g_git03.py",
-    "category": "health-goals",
-    "kind": "pytest"
-  },
-  {
-    "id": "health-goals/goal-integrity",
-    "file": "tests/py/spec/native_ported/spec/health-goals/test_goal_integrity.py",
-    "category": "health-goals",
-    "kind": "pytest"
-  },
-  {
     "id": "health-goals/goals-data-path-consistency",
     "file": "tests/py/spec/native_ported/spec/health-goals/test_goals_data_path_consistency.py",
     "category": "health-goals",
@@ -3854,12 +3836,6 @@
   {
     "id": "health-goals/id-parity",
     "file": "tests/py/spec/native_ported/spec/health-goals/test_id_parity.py",
-    "category": "health-goals",
-    "kind": "pytest"
-  },
-  {
-    "id": "health-goals/knowledge-goals",
-    "file": "tests/py/spec/native_ported/spec/health-goals/test_knowledge_goals.py",
     "category": "health-goals",
     "kind": "pytest"
   },
@@ -3920,12 +3896,6 @@
   {
     "id": "health-goals/worktree-hygiene-goals",
     "file": "tests/py/spec/native_ported/spec/health-goals/test_worktree_hygiene_goals.py",
-    "category": "health-goals",
-    "kind": "pytest"
-  },
-  {
-    "id": "health-goals/zielfamilien-audit",
-    "file": "tests/py/spec/native_ported/spec/health-goals/test_zielfamilien_audit.py",
     "category": "health-goals",
     "kind": "pytest"
   },
@@ -4826,12 +4796,6 @@
   {
     "id": "native_ported/spec/flux-render-security/envsubst_whitelist",
     "file": "tests/py/spec/native_ported/spec/flux-render-security/test_envsubst_whitelist.py",
-    "category": "native_ported",
-    "kind": "pytest"
-  },
-  {
-    "id": "native_ported/spec/health-goals/probe_pod_selection",
-    "file": "tests/py/spec/native_ported/spec/health-goals/test_probe_pod_selection.py",
     "category": "native_ported",
     "kind": "pytest"
   },

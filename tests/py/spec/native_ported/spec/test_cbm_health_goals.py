@@ -168,26 +168,6 @@ def test_g_k3fresh_broken_helper_output_skip_na_not_a_fake_pass(
     assert not _has_line(values, r"^G-K3FRESH")
 
 
-def test_g_k3proj_row_exists_in_the_health_check(repo_root):
-    check = repo_root / "scripts/health-goals-check.sh"
-    assert "G-K3PROJ" in check.read_text()
-
-
-def test_g_k3proj_indexed_project_with_nodes_edges_green(run_cmd, repo_root, tmp_path):
-    env = _stub_cli_index(tmp_path, 1000, 2000, "ready")
-    values = _run_row(run_cmd, repo_root, tmp_path, "G-K3PROJ", env)
-    assert _has_line(values, r"^G-K3PROJ 1 eq 1$")
-
-
-def test_g_k3proj_probe_failure_not_green_unknown_t016657(run_cmd, repo_root, tmp_path):
-    # T016657: ein nicht erreichbarer Index ist unbekannt (SKIP), keine erfundene 0 —
-    # und weiterhin nie gruen.
-    bindir = tmp_path / "bin-broken"
-    _write_exec(bindir / "codebase-memory-mcp", "#!/bin/sh\nexit 1\n")
-    values = _run_row(run_cmd, repo_root, tmp_path, "G-K3PROJ", _path_env(bindir))
-    assert not _has_line(values, r"^G-K3PROJ")
-
-
 def _stub_cli_envelope(tmp_path: Path, inner: str) -> dict:
     bindir = tmp_path / "bin-envelope"
     body = (
@@ -199,24 +179,6 @@ def _stub_cli_envelope(tmp_path: Path, inner: str) -> dict:
         "exit 1\n")
     _write_exec(bindir / "codebase-memory-mcp", body)
     return _path_env(bindir)
-
-
-@pytest.mark.parametrize(("inner", "expected"), [
-    ('{"project":"p","nodes":10,"edges":20,"status":"ready"}', r"^G-K3PROJ 1 eq 1$"),
-    ('{"project":"p","nodes":0,"edges":20,"status":"ready"}', r"^G-K3PROJ 0 eq 1$"),
-    ('{"project":"p","nodes":10,"edges":20,"status":"indexing"}', r"^G-K3PROJ 0 eq 1$"),
-])
-def test_g_k3proj_reads_the_real_cli_envelope_format_t016657(
-        run_cmd, repo_root, tmp_path, inner, expected):
-    env = _stub_cli_envelope(tmp_path, inner)
-    values = _run_row(run_cmd, repo_root, tmp_path, "G-K3PROJ", env)
-    assert _has_line(values, expected), values.read_text() if values.exists() else "keine Werte"
-
-
-def test_g_k3proj_broken_format_is_unknown_not_zero_t016657(run_cmd, repo_root, tmp_path):
-    env = _stub_cli_envelope(tmp_path, "kein json")
-    values = _run_row(run_cmd, repo_root, tmp_path, "G-K3PROJ", env)
-    assert not _has_line(values, r"^G-K3PROJ")
 
 
 def test_g_k3fresh_probes_the_canonical_main_checkout_not_a_worktree_t016657(

@@ -170,8 +170,8 @@ task: Available tasks for this project:
 * health:goals:emit:                            Regenerate components/website/src/lib/sdlc/goals-data.generated.json from .claude/lib/goals.md (SSOT, E4)
 * health:goals:llm-fill:                        LLM-gestützter Fill für deterministisch nicht abgedeckte Ziele via T002102-Gateway. Default report-only; --apply schreibt nur Prio-C-Aktuell mit (LLM)-Marker. Flags nach --.
 * health:goals:update:                          Schreibt frisch gemessene Werte in die Aktuell-Spalte der Prio-C-Tabelle (Green Gates) und in die Baseline-Ketten der Prio-A/B-Meta-Zeilen von .claude/lib/goals.md (Prio-C-Tabelle + Baseline-Kette, gekappt auf 5 Pfeile). Freitextige Policy-Abschnitte bleiben unangetastet. Flags nach --, z.B. task health:goals:update -- --dry-run
-* health:llm:                                   Ampel-Report NUR der lokal messbaren LLM-Stack-Ziele (G-LLM01..G-LLM05, T002442). Laeuft nicht in CI, siehe freshness:check.
-* health:wt:                                    Ampel-Report NUR der lokal messbaren Ziele (HG_LOCAL_ONLY_GOALS — Worktree-/Session-Hygiene G-WT* + LLM-Stack G-LLM*, T002442/T002443). Laeuft nicht in CI, siehe freshness:check.
+* health:llm:                                   Ampel-Report NUR der lokal messbaren LLM-Stack-Ziele (G-LLM01, T002442). Laeuft nicht in CI, siehe freshness:check.
+* health:wt:                                    Ampel-Report NUR der lokal messbaren Ziele (HG_LOCAL_ONLY_GOALS — Worktree-/Session-Hygiene, LLM-Stack, devmesh-Betrieb, T002442/T002443). Laeuft nicht in CI, siehe freshness:check.
 * hooks:check:                                  Verify git hooks are active and core.hooksPath is configured
 * hooks:install:                                Install git hooks (branch naming, kustomize validation, secret scanning)
 * ingress:status:                               Show Traefik ingress controller status (built into k3s)

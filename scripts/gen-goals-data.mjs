@@ -294,6 +294,14 @@ function main() {
     process.exit(1);
   }
 
+  // Ziele, die nur der Host misst, schreibt kein Nightly fort. Ihr Katalogwert ist beliebig
+  // alt und geht deshalb ohne Messwert raus (Status unknown); /health misst sie live.
+  const localOnly = new Set(
+    readFileSync(join(ROOT, 'Taskfile.yml'), 'utf8')
+      .match(/^ {2}HG_LOCAL_ONLY_GOALS:[ \t]+(\S+)/m)?.[1].split(',') ?? []
+  );
+  for (const g of goals) if (localOnly.has(g.id)) Object.assign(g, { current: null, measured_at: '' });
+
   mkdirSync(dirname(GOALS_JSON_OUT), { recursive: true });
   writeFileSync(GOALS_JSON_OUT, JSON.stringify(goals, null, 2) + '\n');
   console.log(`✓ ${goals.length} goals → ${GOALS_JSON_OUT}`);

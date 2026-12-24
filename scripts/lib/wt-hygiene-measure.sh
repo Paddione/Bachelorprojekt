@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# wt-hygiene-measure.sh — einzige Messquelle für die Zielfamilie G-WT01..G-WT06 [T002443]
+# wt-hygiene-measure.sh — einzige Messquelle für die Zielfamilie G-WT01..G-WT05 [T002443]
 #
 # Worktree- und Session-Hygiene über alle Repositories (repos.txt + dotfiles).
 # Jedes Subkommando gibt GENAU EINEN Wert auf stdout aus:
@@ -12,7 +12,6 @@
 #   orphan-locks         G-WT03  Locks mit toter owner_pid ODER heartbeat_at älter als 2×TTL
 #   unsafe-worktrees     G-WT04  Worktrees, die gleichzeitig löschbereit UND dirty sind
 #   main-divergence      G-WT05  Commits in Default-Branch..origin/Default-Branch
-#   phantom-scope-locks  G-WT06  Locks mit leerem Scope oder Scope beginnend mit "-"
 #
 # POSITIV-ANKER (T002356-M1): Jedes Subkommando prüft ZUERST seine Messgrundlage und
 # gibt `n/a` aus, wenn sie fehlt. Eine nicht durchgeführte Messung darf niemals als `0`
@@ -348,34 +347,18 @@ cmd_main_divergence() {
   echo "$total"
 }
 
-# ── G-WT06 — Phantom-Scope-Locks ─────────────────────────────────────────────
-cmd_phantom_scope_locks() {
-  local locks n f scope
-  locks="$(_locks)" || na
-  n=0
-  while IFS= read -r f; do
-    [ -f "$f" ] || continue
-    scope="$(_lock_field "$f" scope)"
-    case "$scope" in
-      "" | -*) n=$((n + 1)) ;;
-    esac
-  done <<< "$locks"
-  echo "$n"
-}
-
 case "${1:-}" in
   main-checkout)        cmd_main_checkout ;;
   stale-worktrees)      cmd_stale_worktrees ;;
   orphan-locks)         cmd_orphan_locks ;;
   unsafe-worktrees)     cmd_unsafe_worktrees ;;
   main-divergence)      cmd_main_divergence ;;
-  phantom-scope-locks)  cmd_phantom_scope_locks ;;
   -h|--help)
     sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   *)
     echo "wt-hygiene-measure.sh: unbekanntes Subkommando '${1:-}'" >&2
-    echo "erwartet: main-checkout|stale-worktrees|orphan-locks|unsafe-worktrees|main-divergence|phantom-scope-locks" >&2
+    echo "erwartet: main-checkout|stale-worktrees|orphan-locks|unsafe-worktrees|main-divergence" >&2
     exit 2
     ;;
 esac

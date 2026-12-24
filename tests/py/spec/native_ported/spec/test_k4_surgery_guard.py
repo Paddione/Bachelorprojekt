@@ -93,10 +93,6 @@ def test_k4f_pipeline_keepers_are_present(repo_root):
         assert (repo_root / f).is_file(), f
 
 
-def test_k4g_g_brain15_and_the_brain_seed_templates_are_present(repo_root):
-    checks = repo_root / "scripts/health-goals-check.sh"
-    goals = repo_root / ".claude/lib/goals.md"
-    assert _grep_count_lines([checks], "G-BRAIN15", repo_root) >= 1
-    assert _grep_count_lines([goals], "G-BRAIN15", repo_root) >= 1
+def test_k4g_the_brain_seed_templates_are_present(repo_root):
     assert (repo_root / "templates/brain").is_dir()
     assert (repo_root / "templates/brain/site.Dockerfile").is_file()

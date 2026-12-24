@@ -20,40 +20,40 @@ def _sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test_messbares_ziel_g_cq06_exit_0_genau_ein_eintrag_measurable_true_actual_zahl(
+def test_messbares_ziel_g_agentic07_exit_0_genau_ein_eintrag_measurable_true_actual_zahl(
     repo_root, run_cmd
 ):
-    result = run_cmd(["bash", WRAPPER, "G-CQ06"], cwd=repo_root)
+    result = run_cmd(["bash", WRAPPER, "G-AGENTIC07"], cwd=repo_root)
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout)
     assert isinstance(data, list), f"Ausgabe ist kein JSON-Array: {type(data)}"
-    entries = [e for e in data if e.get("id") == "G-CQ06"]
-    assert len(entries) == 1, f"erwartet genau 1 Eintrag fuer G-CQ06, gefunden {len(entries)}"
+    entries = [e for e in data if e.get("id") == "G-AGENTIC07"]
+    assert len(entries) == 1, f"erwartet genau 1 Eintrag fuer G-AGENTIC07, gefunden {len(entries)}"
     entry = entries[0]
     assert entry.get("measurable") is True, f"measurable ist nicht True: {entry}"
     assert isinstance(entry.get("actual"), int), f"actual ist keine Zahl: {entry.get('actual')!r}"
 
 
 def test_positiv_anker_anzahl_eintraege_anzahl_angeforderter_ids(repo_root, run_cmd):
-    result = run_cmd(["bash", WRAPPER, "G-CQ06", "G-TEST05", "--fast"], cwd=repo_root)
+    result = run_cmd(["bash", WRAPPER, "G-AGENTIC07", "G-CI03", "--fast"], cwd=repo_root)
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout)
     assert len(data) == 2, f"erwartet 2 Eintraege, gefunden {len(data)}"
 
 
-def test_nicht_messbares_ziel_g_test05_fast_measurable_false_kein_actual_kein_dokumentierter_wert(
+def test_nicht_messbares_ziel_g_ci03_fast_measurable_false_kein_actual_kein_dokumentierter_wert(
     repo_root, run_cmd
 ):
-    result = run_cmd(["bash", WRAPPER, "--fast", "G-TEST05"], cwd=repo_root)
+    result = run_cmd(["bash", WRAPPER, "--fast", "G-CI03"], cwd=repo_root)
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout)
-    entries = [e for e in data if e.get("id") == "G-TEST05"]
-    assert len(entries) == 1, f"erwartet genau 1 Eintrag fuer G-TEST05, gefunden {len(entries)}"
+    entries = [e for e in data if e.get("id") == "G-CI03"]
+    assert len(entries) == 1, f"erwartet genau 1 Eintrag fuer G-CI03, gefunden {len(entries)}"
     entry = entries[0]
     assert entry.get("measurable") is False, f"measurable ist nicht False: {entry}"
     assert "actual" not in entry, f"SKIP-Eintrag traegt ein actual-Feld: {entry}"
     artifact = json.loads((repo_root / ARTIFACT).read_text(encoding="utf-8"))
-    doc = next(g for g in artifact if g["id"] == "G-TEST05")
+    doc = next(g for g in artifact if g["id"] == "G-CI03")
     if doc.get("current") is not None:
         assert doc["current"] != entry.get("actual"), (
             f"dokumentierter Wert {doc['current']} taucht als Messwert auf"
@@ -88,7 +88,7 @@ def test_ssot_bleibt_byte_gleich_goals_md_und_generiertes_artefakt_unveraendert(
     goals_md = repo_root / ".claude" / "lib" / "goals.md"
     artifact = repo_root / ARTIFACT
     before_md, before_json = _sha256(goals_md), _sha256(artifact)
-    result = run_cmd(["bash", WRAPPER, "G-CQ06", "--fast", "G-TEST05"], cwd=repo_root)
+    result = run_cmd(["bash", WRAPPER, "G-AGENTIC07", "--fast", "G-CI03"], cwd=repo_root)
     assert result.returncode == 0, result.stderr
     assert _sha256(goals_md) == before_md
     assert _sha256(artifact) == before_json

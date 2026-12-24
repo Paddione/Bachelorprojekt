@@ -1,9 +1,5 @@
 """Native migration of tests/spec/health-goals.bats."""
 
-# G-SEC05: health-goals-check.sh muss BEIDE github-actions[bot]-Mail-Varianten
-# aus der "unsignierte Commits"-Zaehlung ausschliessen — mit und ohne den
-# numerischen 41898282+-Praefix.
-
 import json
 import re
 import subprocess
@@ -11,119 +7,10 @@ from pathlib import Path
 
 import pytest
 
-BEGIN_PGP = "-----BEGIN " + "PGP SIGNATURE-----"
-END_PGP = "-----END " + "PGP SIGNATURE-----"
-EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
-def _git(repo: Path, *args: str, stdin: str | None = None):
-    return subprocess.run(
-        ["git", "-C", str(repo), *args],
-        capture_output=True,
-        text=True,
-        input=stdin,
-        timeout=300,
-    )
-
-
-def _sec05_fixture(tmp_path: Path, lines: list[str]) -> Path:
-    """Build a repo with known commits; each line is 'email|signed' or 'email|unsigned'."""
-    repo = tmp_path / "sec05-fixture"
-    repo.mkdir()
-    assert _git(repo, "init", "-qb", "main").returncode == 0
-    _git(repo, "config", "user.email", "test@example.com")
-    _git(repo, "config", "user.name", "Test")
-    _git(repo, "config", "commit.gpgsign", "false")
-    for line in lines:
-        email, signed = line.rsplit("|", 1)
-        if signed == "signed":
-            parent = _git(repo, "rev-parse", "--verify", "-q", "HEAD").stdout.strip()
-            body = f"tree {EMPTY_TREE}\n"
-            if parent:
-                body += f"parent {parent}\n"
-            body += (
-                f"author {email} 1700000000 +0000\n"
-                f"committer {email} 1700000000 +0000\n"
-                f"gpgsig {BEGIN_PGP}\n fake\n {END_PGP}\n\n"
-                "signed\n"
-            )
-            sha = _git(repo, "hash-object", "-t", "commit", "--stdin", "-w", stdin=body).stdout.strip()
-            assert _git(repo, "update-ref", "refs/heads/main", sha).returncode == 0
-        else:
-            done = _git(
-                repo, "-c", "commit.gpgsign=false", "commit", "-q",
-                "--allow-empty", "--author", email, "-m", "x",
-            )
-            assert done.returncode == 0, done.stderr
-    return repo
-
-
-def _sec05_count(run_cmd, repo_root: Path, repo: Path):
-    lib = repo_root / "scripts" / "lib" / "health-goals-measure.sh"
-    return run_cmd(
-        ["bash", "-c", 'source "$1" && sec05_unsigned', "_", str(lib)],
-        cwd=repo,
-        env={"REPO_ROOT": str(repo_root)},
-        timeout=300,
-    )
-
-
-def test_g_sec05_filters_the_numeric_prefixed_bot_email_variant(tmp_path, run_cmd, repo_root):
-    repo = _sec05_fixture(
-        tmp_path,
-        [
-            "Human <h@example.com>|unsigned",
-            "bot <41898282+github-actions[bot]@users.noreply.github.com>|unsigned",
-        ],
-    )
-    result = _sec05_count(run_cmd, repo_root, repo)
-    assert result.returncode == 0
-    assert result.output == "1"
-
-
-def test_g_sec05_filters_the_non_prefixed_bot_email_variant(tmp_path, run_cmd, repo_root):
-    repo = _sec05_fixture(
-        tmp_path,
-        [
-            "Human <h@example.com>|unsigned",
-            "bot <github-actions[bot]@users.noreply.github.com>|unsigned",
-        ],
-    )
-    result = _sec05_count(run_cmd, repo_root, repo)
-    assert result.returncode == 0
-    assert result.output == "1"
-
-
-def test_g_sec05_counts_unsigned_humans_excludes_signed_commits(tmp_path, run_cmd, repo_root):
-    repo = _sec05_fixture(
-        tmp_path,
-        [
-            "Signed <s@example.com>|signed",
-            "A <a@example.com>|unsigned",
-            "B <b@example.com>|unsigned",
-        ],
-    )
-    result = _sec05_count(run_cmd, repo_root, repo)
-    assert result.returncode == 0
-    assert result.output == "2"
-
-
-# --- T001953: unbounded network calls (G-SEC06 / G-FE05) must be timeout-wrapped ---
-# Mishap: the health measurement hung indefinitely because G-FE05
-# (Lighthouse via npx, hits live URLs) and
-# G-SEC06 (trivy image scan piped from `kubectl get pods`) checks had no
-# `timeout` guard, unlike every other kubectl call in this script which
-# uses --request-timeout. Regression-guard: both call sites must be wrapped
-# in `timeout <n>` so a slow/unreachable network dependency can never hang
-# the whole report.
-
-
-def test_g_fe05_lighthouse_npx_call_is_wrapped_in_a_timeout(repo_root):
-    # Nur noch korczewski (mentolder liegt im Gekko-Repo); der einzelne Aufruf trägt das timeout.
-    text = (repo_root / ".github" / "workflows" / "health-goals.yml").read_text(encoding="utf-8")
-    assert "for brand in mentolder korczewski; do" not in text
-    pattern = re.compile(r'timeout [0-9]+ npx --yes lighthouse@[0-9.]+ "https://web\.korczewski\.de"')
-    assert sum(1 for line in text.splitlines() if pattern.search(line)) == 1
+# --- T001953: the trivy scan (G-SEC06) must be timeout-wrapped, otherwise a slow
+# registry hangs the whole report.
 
 
 def test_g_sec06_the_trivy_image_scan_and_its_kubectl_pod_list_are_wrapped_in_a_timeout(repo_root):
@@ -247,41 +134,6 @@ def test_gen_goals_data_mjs_keeps_a_markdown_escaped_pipe_inside_a_prio_c_measur
     assert goal["measurement"] == "git log --oneline | wc -l", (
         f"measurement truncated/mangled: {goal['measurement']!r}"
     )
-
-
-# --- T002095: G-DB09 regression — CREATE INDEX DDL pollutes slow-query measurement ---
-# Root cause: pg_stat_statements records DDL execution time (e.g. one-time
-# `CREATE INDEX ... USING hnsw` vector index builds) alongside DML/SELECT.
-# A single legitimate but expensive CREATE INDEX maintenance statement was
-# tripping G-DB09's "slow application query" measurement. Same class of gap
-# as the COPY-backup exclusion fixed in T001926 — extend the G-DB09 db_scalar
-# query with an additional `NOT ILIKE 'CREATE INDEX%'` exclusion.
-
-G_DB09_RE = re.compile(
-    r'db_scalar "SELECT count\(\*\) FROM pg_stat_statements WHERE mean_exec_time > 1000[^"]*"'
-)
-
-
-def _g_db09_query(repo_root: Path) -> str:
-    """First match of the G-DB09 db_scalar query in health-goals-check.sh (grep -oE | head -1)."""
-    script = repo_root / "scripts" / "health-goals-check.sh"
-    for line in script.read_text(encoding="utf-8").splitlines():
-        match = G_DB09_RE.search(line)
-        if match:
-            return match.group(0)
-    return ""
-
-
-def test_g_db09_measurement_query_excludes_copy_backup_statements_t001926_regression_guard(repo_root):
-    query = _g_db09_query(repo_root)
-    assert query, "G-DB09 db_scalar query not found"
-    assert "NOT ILIKE 'COPY %'" in query
-
-
-def test_g_db09_measurement_query_excludes_create_index_ddl_statements_t002095(repo_root):
-    query = _g_db09_query(repo_root)
-    assert query, "G-DB09 db_scalar query not found"
-    assert "NOT ILIKE 'CREATE INDEX%'" in query
 
 
 # ═══════════════════════════════════════════════════════════════════

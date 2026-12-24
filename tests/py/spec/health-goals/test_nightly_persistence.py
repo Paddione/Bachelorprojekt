@@ -32,7 +32,7 @@ def nightly(tmp_path):
     checker = tmp_path / 'scripts/health-goals-check.sh'
     checker.write_text('''#!/bin/bash
 printf '%s\\n' "$*" >> "$SCAN_LOG"
-printf 'G-RH01 5 le 0\\n' > "$HG_VALUES_FILE"
+printf '%s\\n' 'G-E2E01 100 ge 90' 'G-CI02 1 eq 0' 'G-CI03 4 le 8' ${SEC06-'G-SEC06 3 le 2'} 'G-AGENTIC07 0 eq 0' > "$HG_VALUES_FILE"
 printf 'complete\\n' > "$HG_RUN_COMPLETE_FILE"
 exit 1
 ''')
@@ -42,12 +42,10 @@ exit 1
         path = binary / name
         path.write_text('#!/bin/bash\n' + body)
         path.chmod(0o755)
-    executable('kubectl', '''if [[ "$*" == *"port-forward"* ]]; then exec sleep 60
-elif [[ "$*" == *"get pod"* ]]; then echo fixture-db
+    executable('kubectl', '''if [[ "$*" == *"get pod"* ]]; then echo fixture-db
 elif [[ "$*" == *"exec"* ]]; then cat >> "$SQL_LOG"
 else exit 2; fi
 ''')
-    executable('curl', 'exit 0\n')
     executable('task', '''[[ -s "$HG_VALUES_FILE" ]] || exit 9
 printf '%s\\n' "$*" >> "$UPDATE_LOG"
 ''')
@@ -58,9 +56,9 @@ printf '%s\\n' "$*" >> "$UPDATE_LOG"
            'RUNNER_TEMP': str(runner), 'GITHUB_OUTPUT': str(tmp_path / 'output'),
            'SCAN_LOG': str(tmp_path / 'scan.log'), 'SQL_LOG': str(tmp_path / 'sql.log'),
            'UPDATE_LOG': str(tmp_path / 'update.log'), 'TICKET_CTX': 'fleet', 'TICKET_NS': 'workspace'}
-    def run_step(name, dry='0', fleet_reachable='true'):
+    def run_step(name, dry='0', **extra):
         return subprocess.run(['bash', '-euo', 'pipefail', '-c', step(name)],
-            cwd=tmp_path, env={**env, 'DRY_RUN': dry, 'FLEET_REACHABLE': fleet_reachable}, text=True, capture_output=True, timeout=20)
+            cwd=tmp_path, env={**env, 'DRY_RUN': dry, **extra}, text=True, capture_output=True, timeout=20)
     return tmp_path, run_step, executable
 
 
@@ -80,10 +78,18 @@ def test_nightly_measures_once_then_persists_fresh_packet(nightly):
     goals = json.loads((ROOT / 'components/website/src/lib/sdlc/goals-data.generated.json').read_text())
     local_only = len((ROOT / 'Taskfile.yml').read_text().split('HG_LOCAL_ONLY_GOALS:', 1)[1].split('\n', 1)[0].split(','))
     assert measurements.count("\n  ('G-") == len(goals) - local_only
-    assert "('G-RH01', 5, 'on_track'" in measurements
+    assert "('G-SEC06', 3, 'critical'" in measurements
     assert "'historical_seed'" not in sql
     assert "('G-WT01'" not in measurements
     assert (root / 'components/website/src/lib/sdlc/goals-data.snapshot.json').read_text() == 'historical snapshot'
+
+
+def test_unmeasured_goal_aborts_instead_of_keeping_its_old_value(nightly):
+    root, run_step, _ = nightly
+    result = run_step('Measure health goals', SEC06='')
+    assert result.returncode != 0
+    assert 'Nicht gemessen: G-SEC06' in result.stdout
+    assert not (root / 'update.log').exists()
 
 
 def test_nightly_dry_run_cannot_write_database_even_if_persistence_step_is_called(nightly):
@@ -102,46 +108,6 @@ def test_invalid_completion_packet_is_not_recorded(nightly):
     result = run_step('Persist fresh measurements to the website database')
     assert result.returncode != 0
     assert not (root / 'sql.log').exists()
-
-
-def test_optional_audit_failure_removes_partial_results_and_keeps_other_measurements(nightly):
-    root, run_step, executable = nightly
-    executable('node', 'printf invalid > "$2"\nexit 1\n')
-    executable('npx', '''for arg in "$@"; do
-  if [[ "$arg" == --output-path=* ]]; then printf invalid > "${arg#*=}"; fi
-done
-exit 1
-''')
-    result = run_step('Collect machine-readable browser measurements')
-    assert result.returncode == 0, result.stderr
-    assert '::warning::' in result.stdout
-    reports = root / 'runner/health-goals'
-    assert not (reports / 'axe.json').exists()
-    assert not (reports / 'lighthouse.json').exists()
-    assert not list(reports.glob('lh-*.json'))
-
-
-def test_missing_prometheus_does_not_abort_unrelated_goal_measurements(nightly):
-    root, run_step, executable = nightly
-    executable('curl', 'exit 1\n')
-    executable('sleep', 'exit 0\n')
-    result = run_step('Measure health goals')
-    assert result.returncode == 0, result.stderr
-    assert '::warning::Prometheus is unavailable' in result.stdout
-    assert len((root / 'scan.log').read_text().splitlines()) == 1
-
-
-def test_unreachable_fleet_skips_prometheus_port_forward_with_notice(nightly):
-    # Fleet 2026-10-22 abgebaut: kein Port-Forward versuchen, kein doppeltes
-    # Warning — die abhängigen Ziele bleiben per Fail-closed auf unknown.
-    root, run_step, executable = nightly
-    executable('curl', 'exit 1\n')
-    executable('sleep', 'exit 0\n')
-    result = run_step('Measure health goals', fleet_reachable='false')
-    assert result.returncode == 0, result.stderr
-    assert '::warning::Prometheus is unavailable' not in result.stdout
-    assert 'Prometheus-Skip' in result.stdout
-    assert len((root / 'scan.log').read_text().splitlines()) == 1
 
 
 def test_ci_id_selection_requires_a_real_local_only_registry(tmp_path):

@@ -7,12 +7,12 @@ vi.mock('./health-scan', () => ({ runHealthScan: mocks.scan, HealthScanInputErro
 const { POST } = await import('../../pages/sdlc/api/health-goals/rescan');
 const context = () => ({ request: new Request('http://localhost/rescan', {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ ids: ['G-RH01'] }),
+  body: JSON.stringify({ ids: ['G-SEC06'] }),
 }) }) as APIContext;
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.session.mockResolvedValue({ user: 'admin' });
-  mocks.scan.mockResolvedValue([{ id: 'G-RH01', measurable: true, actual: 5, target: 0, cmp: 'le' }]);
+  mocks.scan.mockResolvedValue([{ id: 'G-SEC06', measurable: true, actual: 5, target: 0, cmp: 'le' }]);
   mocks.query.mockResolvedValue({ rows: [], rowCount: 1 });
 });
 describe('rescan durable measurements', () => {
@@ -29,14 +29,14 @@ describe('rescan durable measurements', () => {
   });
   it('binds values as parameters and stores unmeasurable goals as unknown without a number', async () => {
     mocks.scan.mockResolvedValue([
-      { id: 'G-RH01', measurable: true, actual: 5, target: 0, cmp: 'le' },
-      { id: 'G-CQ02', measurable: false },
+      { id: 'G-SEC06', measurable: true, actual: 5, target: 0, cmp: 'le' },
+      { id: 'G-CI03', measurable: false },
     ]);
     const response = await POST(context());
     expect(response.status).toBe(200);
     const [sql, params] = mocks.query.mock.calls[0];
-    expect(String(sql)).not.toContain('G-RH01');
-    expect(params[0]).toEqual(['G-RH01', 'G-CQ02']);
+    expect(String(sql)).not.toContain('G-SEC06');
+    expect(params[0]).toEqual(['G-SEC06', 'G-CI03']);
     expect(params[1]).toEqual([5, null]);
     expect(params[2][1]).toBe('unknown');
     expect(params[2][0]).not.toBe('achieved');

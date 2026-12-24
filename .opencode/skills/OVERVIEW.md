@@ -8,9 +8,9 @@
 
 > **Konsolidierung (2026-06-21):** 7 Infra/Ops-Skills wurden in `infra-ops` zusammengeführt (nur bei explizitem Bedarf aufrufen). `update-dependencies` läuft als biweekly Cloud-Routine (https://claude.ai/code/routines/trig_01GiuyN6KP5iMcVUSvBQMKyQ). Archivierte SKILL.md-Dateien (`archived: true`) tragen eine explizite "invoke explicitly only"-Description statt eines Auto-Triggers.
 
-> **Wartung:** Diese Anzahl stimmt mit den materialisierten `*/SKILL.md` unter `.opencode/skills/` überein (nur **materialisierte** Skills — lokal via market-cli installierte zählen nicht, Präzedenz T001783). Wenn ein Skill hinzukommt oder entfernt wird, hier nachziehen (Gate G-AGENTIC06).
+> **Wartung:** Diese Anzahl stimmt mit den materialisierten `*/SKILL.md` unter `.opencode/skills/` überein (nur **materialisierte** Skills — lokal via market-cli installierte zählen nicht, Präzedenz T001783). Wenn ein Skill hinzukommt oder entfernt wird, hier nachziehen.
 
-> **Projekteigen vs. Vendor (T002303):** Die Sektion [Vendor-Skills](#vendor-skills-upstream-gepflegt) unten ist die **maschinenlesbare Quelle** für diesen Schnitt. Ein materialisierter Skill gilt als projekteigen, wenn sein Verzeichnisname dort **nicht** vorkommt. `G-AGENTIC09` (Zeilenbudget — die Schwelle steht in `scripts/health-goals-check.sh`, hier bewusst nicht dupliziert) und `tests/py/spec/native_ported/spec/test_agent_skills.py` leiten ihren Scope daraus ab — der Marker-Block dort ist ein Kontrakt, kein Layout.
+> **Projekteigen vs. Vendor (T002303):** Die Sektion [Vendor-Skills](#vendor-skills-upstream-gepflegt) unten ist die **maschinenlesbare Quelle** für diesen Schnitt. Ein materialisierter Skill gilt als projekteigen, wenn sein Verzeichnisname dort **nicht** vorkommt. `tests/py/spec/native_ported/spec/test_agent_skills.py` (Zeilenbudget) leitet seinen Scope daraus ab — der Marker-Block dort ist ein Kontrakt, kein Layout.
 
 > **Für Agenten:** Schnelle Routing-Karten (Intention → Weg → Tier → Guardrails) unter `docs/agent-guide/maps/` — `goals-map.md`, `tools-map.md`, `danger-map.md`. Generiert aus `docs/agent-guide/registry/`.
 
@@ -159,11 +159,10 @@ Fachspezifische Skills, die als Subagent dispatched werden:
 ## Vendor-Skills (upstream-gepflegt)
 
 Diese Skills stammen von Dritten und werden hier **nicht** gepflegt. Sie unterliegen deshalb
-weder dem Zeilenbudget aus `G-AGENTIC09` noch dem projekteigenen description-Standard: eine Änderung würde
+weder dem Zeilenbudget noch dem projekteigenen description-Standard: eine Änderung würde
 beim nächsten Upstream-Sync kollidieren.
 
-**Dieser Block ist ein Kontrakt.** `G-AGENTIC09` in `scripts/health-goals-check.sh` und
-`tests/py/spec/native_ported/spec/test_agent_skills.py` extrahieren die Namen zwischen den Markern per
+**Dieser Block ist ein Kontrakt.** `tests/py/spec/native_ported/spec/test_agent_skills.py` extrahiert die Namen zwischen den Markern per
 
 ```bash
 sed -n '/<!-- vendor-skills:begin -->/,/<!-- vendor-skills:end -->/p' .opencode/skills/OVERVIEW.md \

@@ -30,9 +30,9 @@ def test_offline_fallback_snapshot_exists(repo_root):
     assert snapshot.is_file(), f"Fallback snapshot missing: {snapshot}"
     data = json.loads(snapshot.read_text(encoding="utf-8"))
     assert isinstance(data, list)
-    assert len(data) >= 100
+    assert len(data) >= 10
     ids = {item["id"] for item in data}
-    assert "G-RH01" in ids
+    assert "G-E2E01" in ids
 
 
 def test_health_goals_daemon_script_exists(repo_root):

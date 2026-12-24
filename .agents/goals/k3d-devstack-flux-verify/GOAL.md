@@ -30,4 +30,4 @@ Verifiziere read-only, dass der gesamte k3d-Devstack — definiert als `k3d/` Ku
 ## plan_refs
 - (leer — wird von `dev-flow-plan` bidirektional verlinkt, Modell B)
 
-health_goals: [G-FLUX01, G-K8S01]
+health_goals: none (überwachendes Health-Goal am 2026-12-24 stillgelegt, siehe dotfiles health-goals-ausduennen)

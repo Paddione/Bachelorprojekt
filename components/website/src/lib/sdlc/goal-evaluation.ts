@@ -7,9 +7,9 @@
 //   Ergebnis unknown/null — weder Null noch erreicht.
 // - Ein gespeicherter Status überstimmt die Zahlen nie.
 // - Ziel 0 ist ein gültiger Wert.
-// - baseline == target und Grenze verletzt → critical / 0 %.
-// - Ohne baseline: erfüllt → achieved, sonst die konservative Zwischenbewertung
-//   on_track ohne Prozentangabe.
+// - Verfehlt ist immer critical, auch ohne baseline. percent zeigt den Weg von der
+//   baseline zum Ziel. on_track und at_risk vergibt diese Bewertung nicht mehr;
+//   in Bestandsdaten bleiben sie gültig.
 
 export type GoalDirection = 'lower' | 'higher';
 export type GoalComparison = 'le' | 'ge' | 'eq';
@@ -65,13 +65,7 @@ export function evaluateGoal(evidence: GoalEvidence): GoalEvaluation {
   if (isMet(current, target, cmp)) return { status: 'achieved', percent: 100 };
 
   const baseline = toFiniteNumber(evidence.baseline);
-  if (baseline === null) return { status: 'on_track', percent: null };
-
-  const progress = progressOf(current, target, baseline, cmp);
-  if (progress === null) return { status: 'critical', percent: 0 };
-
-  const percent = Math.max(0, Math.min(99, Math.round(progress * 100)));
-  if (progress >= 0.8) return { status: 'on_track', percent };
-  if (progress >= 0.3) return { status: 'at_risk', percent };
-  return { status: progress < 0 ? 'critical' : 'at_risk', percent };
+  if (baseline === null) return { status: 'critical', percent: null };
+  const progress = progressOf(current, target, baseline, cmp) ?? 0;
+  return { status: 'critical', percent: Math.max(0, Math.min(99, Math.round(progress * 100))) };
 }

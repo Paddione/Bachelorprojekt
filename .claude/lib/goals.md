@@ -18,8 +18,8 @@ Ein Ziel ohne reproduzierbaren Mess-Befehl ist kein Ziel, sondern ein Wunsch.
 > `Priorität · Baseline · Target · Aufwand · Messzyklus · Reproduzierbar`
 > A = aktive Verletzung/Regression, B = unter Target, C = auf Target (halten).
 >
-> **ID-Konvention.** `G-RH01`–`G-RH07` sind *stabile Anker* und werden außerhalb referenziert —
-> sie werden nie umnummeriert. Neue Ziele nutzen domänenspezifische Präfixe.
+> **ID-Konvention.** Neue Ziele nutzen domänenspezifische Präfixe. Stillgelegte IDs werden nicht
+> wiederverwendet (Liste: dotfiles `scripts/health-retired.json`).
 > `G-BRAIN01`–`G-BRAIN11` sind wiki-interne Ziele des brain-Repos
 > (`templates/brain/wiki/quality-goals.md`) — Haupt-Repo-Ziele zur Brain-Doku setzen die
 > Nummerierung ab `G-BRAIN12` fort, um ID-Kollisionen zu vermeiden.
@@ -42,6 +42,13 @@ auslösen; alle drei traten am 2026-08-23 gleichzeitig auf:
 3. **Die Messung misst etwas anderes als der Titel behauptet.** `G-SIZE03` maß ein
    „God-File" mit 311 Zeilen gegen eine Schwelle von 3000.
 
+4. **Das Ziel war einen Monat lang nie rot.** Am 2026-12-24 fielen so 98 der damals 114 Ziele
+   dieses Registers weg (Eigner-Entscheid, dotfiles-Goal `health-goals-ausduennen`).
+
+**Verfehlt ist rot.** Eine Zwischenstufe „im Plan“ gibt es nicht mehr, auch nicht ohne Baseline.
+Karenzzeiten und „dauerhaft nicht messbar“ wertet der Collector auf dem Host aus
+(dotfiles `scripts/health_grace.py`).
+
 **Prüffrage vor jeder Zielaufnahme:** Unter welchen realistischen Umständen wird dieses Ziel
 rot? Gibt es keine, ist es kein Ziel.
 
@@ -61,7 +68,7 @@ rot? Gibt es keine, ist es kein Ziel.
 Sofort angehen. Ticket-Erstellung ist **bewusst manuell** (`scripts/health-goals-update.sh
 --suggest-tickets`, dedupliziert gegen offene Tickets) — kein Ziel erzeugt automatisch ein Ticket.
 
-## G-E2E01 — Nightly-E2E-Erfolgsrate (e2e.yml, letzte 14 Läufe): 0 % → ≥ 50 %
+## G-E2E01 — Nightly-E2E-Erfolgsrate (e2e.yml, letzte 14 Läufe): 0 % → ≥ 90 %
 
 **Was:** Anteil erfolgreicher Läufe des nächtlichen Playwright-E2E-Workflows (`e2e.yml`,
 beide Brands auf fleet) über die letzten 14 Läufe. G-CI01–03 messen ausschließlich `ci.yml` —
@@ -74,26 +81,7 @@ gh run list --workflow e2e.yml --limit 14 --json conclusion \
   | python3 -c "import json,sys; r=[x['conclusion'] for x in json.load(sys.stdin) if x.get('conclusion')]; print(round(100*sum(1 for c in r if c=='success')/len(r)) if r else 'n/a')"
 ```
 
-> **A · Baseline:** 64 → 71 → 79 → 86 → 93 → 100 · **Target:** ≥ 50 · **Aufwand:** mittel · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T002063 (Aufnahme; Suite-Fix läuft separat über `fix/e2e-auth-token-and-cron-secret`) — **Root-Cause 2026-07-25:** DNS-Auflösung `EAI_AGAIN web.korczewski.de` in CI-Runnern (globalSetup/globalTeardown `fetch` schlägt fehl); zweitens 401 auf Ingest-Endpoint (`INGEST_TOKEN`-Secret prüfen) — **Fix 2026-07-25:** PR #3207 gefixt (global-db-cleanup.ts fängt Network-Errors ab; ingest-e2e.ts akzeptiert E2E_INGEST_TOKEN)
-
-## G-DB09 — Slow Queries in pg_stat_statements (COPY+DDL-bereinigt): 0
-
-**Was:** Zählt Abfragen in `pg_stat_statements` mit `mean_exec_time > 1s`. T001926 hatte
-Backup-COPY aus dem Mess-Scope ausgeschlossen. T002095 (2026-07-23) fand die seitdem
-aufgetauchte neue Slow Query: eine einmalige `CREATE INDEX chunks_embedding_hnsw ON
-knowledge.chunks USING hnsw (...)`-DDL (calls=1, mean_exec_time=13123ms) — ein legitimer
-Vektorindex-Build, keine wiederholte Applikations-Query. Fix: `NOT ILIKE 'CREATE INDEX%`
-zusätzlich zu `NOT ILIKE 'COPY %'` im Mess-Query ausgeschlossen (bewusst eng auf
-`CREATE INDEX` begrenzt statt breiter DDL-Blockliste).
-
-```bash
-db_scalar "SELECT count(*) FROM pg_stat_statements WHERE mean_exec_time > 1000 AND query NOT ILIKE 'COPY %' AND query NOT ILIKE 'CREATE INDEX%'"
-```
-
-> **A · Baseline:** 0 (2026-08-21, verifiziert 0 slow queries in pg_stat_statements) → 1 → 5 → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T013030 · **Messquery-Korrektur:** `NOT ILIKE 'CREATE INDEX%'` Ergänzung (2026-07-25, T002095) — Messung schließt jetzt einmalige DDL-Builds aus
-
-
----
+> **A · Baseline:** 64 → 71 → 79 → 86 → 93 → 100 · **Target:** ≥ 90 · **Aufwand:** mittel · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T002063 (Aufnahme; Suite-Fix läuft separat über `fix/e2e-auth-token-and-cron-secret`) — **Root-Cause 2026-07-25:** DNS-Auflösung `EAI_AGAIN web.korczewski.de` in CI-Runnern (globalSetup/globalTeardown `fetch` schlägt fehl); zweitens 401 auf Ingest-Endpoint (`INGEST_TOKEN`-Secret prüfen) — **Fix 2026-07-25:** PR #3207 gefixt (global-db-cleanup.ts fängt Network-Errors ab; ingest-e2e.ts akzeptiert E2E_INGEST_TOKEN)
 
 # Priorität B — Offene Ziele {#prio-b}
 
@@ -126,98 +114,6 @@ print(n)"
 
 > **B · Baseline:** 3 → 2 → 59 (2026-08-19, signifikanter Anstieg) → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T002063
 
-## G-DB01 — FK-Spalten ohne Index: 0
-
-**Was:** Zählt FK-Spalten mit Single-Column-FK, die keinen passenden Index haben.
-
-```bash
-WITH fk AS (
-  SELECT c.conrelid AS relid, c.conkey[1] AS col FROM pg_constraint c
-  JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace
-  WHERE c.contype='f' AND n.nspname NOT IN ('pg_catalog','information_schema') AND array_length(c.conkey,1)=1),
-idx AS (SELECT i.indrelid AS relid, i.indkey[0] AS col FROM pg_index i)
-SELECT count(*) FROM (SELECT relid,col FROM fk EXCEPT SELECT relid,col FROM idx) x;
-```
-
-> **B · Baseline:** 0 (2026-08-21, alle Single-Column-FKs indiziert via T013031) → 1 → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T013031
-
-## G-DB03 — brand-Spalten ohne CHECK-Constraint: 0
-
-**Was:** Zählt Basistabellen (VIEWs ausgeschlossen) mit einer `brand`-Spalte, die keinen CHECK-Constraint
-auf `'mentolder'` haben.
-
-```sql
-SELECT
-    (SELECT count(DISTINCT c.table_schema||'.'||c.table_name) FROM information_schema.columns c
-       JOIN information_schema.tables t ON t.table_schema=c.table_schema AND t.table_name=c.table_name
-       WHERE c.column_name='brand' AND c.table_schema NOT IN ('pg_catalog','information_schema') AND t.table_type='BASE TABLE')
-  - (SELECT count(DISTINCT conrelid) FROM pg_constraint
-       WHERE contype='c' AND pg_get_constraintdef(oid) ILIKE '%brand%' AND pg_get_constraintdef(oid) ILIKE '%mentolder%');
-```
-
-> **B · Baseline:** 0 (2026-08-21, alle Basistabellen mit brand haben CHECK-Constraint via T013031) → 2 → 4 → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T013031
-
-
-## G-DB10 — Unused Indexes (idx_scan = 0): 93 → 8
-
-**Was:** Zählt Indizes mit `idx_scan = 0` seit dem letzten Reset. Unbenutzte Indizes
-verlangsamen Schreiboperationen, erhöhen Autovacuum-Last und belegen Plattenplatz.
-Primary Keys und Unique-Constraint-Träger werden ausgeschlossen (deren idx_scan ist
-intrinsisch niedrig).
-
-```bash
-db_scalar "SELECT count(*) FROM pg_stat_user_indexes s JOIN pg_index i ON i.indexrelid = s.indexrelid WHERE s.idx_scan = 0 AND i.indisready AND NOT i.indisprimary AND NOT i.indisunique AND s.indexrelid NOT IN (SELECT conindid FROM pg_constraint WHERE contype='u')"
-```
-
-Erster Scan (2026-07-17): **93 Treffer** über 14 Schemas. Von diesen ist genau 1 zweifelsfrei
-sicher: `public.idx_customers_email` ist ein exaktes Duplikat von `customers_email_key`
-(UNIQUE-Constraint, idx_scan=700, aktiv genutzt) — via Migration gedropt
-(`components/website/src/db/migrations/20260717_drop_redundant_customers_email_index.sql`).
-Die verbleibenden 92 sind NICHT zweifelsfrei: 8 davon sind partielle UNIQUE-Indizes ohne
-formalen `pg_constraint`-Eintrag (Business-Invarianten wie "ein aktiver ki_config pro Brand",
-"ein offener Poll") — die Messquery selbst müsste um `NOT indisunique` erweitert werden,
-sonst zählt sie unlöschbare Indizes mit (Messmethoden-Korrektur analog G-DB03/G-DB09). Der Rest
-(~83, plus 2 HNSW-Vektorindizes mit seltener aber legitimer Nutzung) braucht Einzelfallprüfung
-pro Tabelle vor einem Drop. Volle Klassifikation → Nachfolgeticket T001928.
-
-> **B · Baseline:** 93 → 8 (89 Indizes gedroppt via T001928; 8 verbleibende sind UNIQUE Business-Invariants) → 86 → 70 (13 weitere Drops auf Count-0-Tabellen via `scripts/migrations/2026-11-06-db10-drop-empty-table-indexes.sql`, live verifiziert) → 0 (70 Drops auf nicht-leeren Tabellen via `scripts/migrations/2026-11-07-db10-drop-unused-nonempty-indexes.sql`, live ausgeführt 2026-11-07, G-DB10-Check grün; 103 pkey/unique-gestützte bewusst behalten) · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T001928 (**gefixt** — PR #2908, verbleibende 8 nicht Teil des Scopes) → Nachfolger **T001948**
-
-## G-DB11 — Tage seit letztem Restore-Verify: 30 → 65
-
-**Was:** Alter des Stempels `recovery-verify-status.data.last_success` in Tagen. Ein
-Restore-Verify beweist, dass ein Backup **tatsächlich wiederherstellbar** ist — ohne ihn ist
-das Backup nur eine Datei auf Platte. Das Ziel stand in Prio C, obwohl der Stempel 65 Tage
-alt ist: `scripts/health-goals-update.sh` schreibt die `Aktuell`-Spalte nur, wenn ein Wert
-gemessen wurde, und überschreibt den Marker `✓` nur bei einer Verbesserung — ein gewachsener
-Wert blieb dadurch als `30 ✓` stehen und das Ziel steuerte nichts mehr.
-
-> **B · Baseline:** 74 → 75 → 76 → 77 → 78 → 0 · **Target:** ≤ 30 · **Aufwand:** gering · **Messzyklus:** täglich · **Reproduzierbar:** ja · **Ticket:** T900380
-
-```bash
-kubectl get configmap recovery-verify-status -n "$DB_NS" --context "$DB_CTX" \
-  -o jsonpath='{.data.last_success}'
-```
-
-Der Stempel wird nur von einem erfolgreichen Restore-Durchlauf erneuert (CronJob
-`backup-verify`); läuft der nicht, alterniert das Alter und das Ziel wird rot.
-
-## G-DEP02 — Veraltete Major-Dependencies: 3 → 7
-
-**Was:** Zählt Publish-Major-Sprünge in `pnpm outdated --format json` (Helper
-`scripts/lib/pnpm-outdated-majors.py`). Ein Major-Sprung ist eine Breaking-Chain-Änderung und
-ist der häufigste Grund für Folge-Bugs. Stand 7 gegen Target ≤ 3 bei dokumentiertem `3 ✓` —
-dieselbe Ursache wie bei G-DB11: gewachsene Werte wurden in Prio C nie rot.
-
-> **B · Baseline:** 3 → 7 → 2 · **Target:** ≤ 3 · **Aufwand:** mittel · **Messzyklus:** monatlich · **Reproduzierbar:** ja (lokal, `node_modules` nötig) · **Ticket:** T900380
-
-```bash
-cd components/website && pnpm outdated --format json \
-  | python3 scripts/lib/pnpm-outdated-majors.py
-```
-
-`pnpm outdated` endet bei Funden mit Exit 1 — die Ausgabe erfassen, **nicht** den
-Pipeline-Status werten. Fehlen `components/website/node_modules`, ist das Ergebnis `n/a`.
-
 ## G-CI03 — CI Pipeline p95 Duration (min): 3 → 22
 
 **Was:** 95-Perzentil der Wall-Clock-Dauer der letzten 20 `ci.yml`-Läufe auf `main`
@@ -228,7 +124,7 @@ Re-Bewertung mit 9 knapp unter Target, beim zweiten Messlauf derselben Sitzung b
 das p95 stark) — mit dokumentiertem `3 ✓`. Dieselbe Ursache wie bei G-DB11: gewachsene Werte
 wurden in Prio C nie rot, die `Aktuell`-Spalte blieb auf dem Aufnahmewert stehen.
 
-> **B · Baseline:** 14 → 4 → 6 → 4 → 5 → 4 · **Target:** ≤ 12 · **Aufwand:** mittel · **Messzyklus:** täglich · **Reproduzierbar:** ja · **Ticket:** T900380
+> **B · Baseline:** 14 → 4 → 6 → 4 → 5 → 4 · **Target:** ≤ 8 · **Aufwand:** mittel · **Messzyklus:** täglich · **Reproduzierbar:** ja · **Ticket:** T900380
 
 ```bash
 gh run list --workflow ci.yml --branch main --limit 20 --json createdAt,updatedAt \
@@ -312,77 +208,6 @@ bash scripts/lib/llm-stack-measure.sh server-availability
 
 > **B · Baseline:** 1 → 2 → 3 (2026-08-19, Regressions-Zuwachs) → 0 → 2 → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** täglich · **Reproduzierbar:** ja (nur lokal/GPU-Host) · **Ticket:** T002442
 
-## G-LLM02 — llm-proxy-Bereitschaft (ready + tote Provider): n/a → 0
-
-**Was:** Prüft den llm-proxy (:18235) auf `ready: true` und zählt degradierte Backends. Der Proxy
-ist der alleinige LLM-Gateway; meldet er `degraded`, sind alle lokalen Agenten ohne Inferenz-Fähigkeit.
-Der `/health`-Endpunkt des Proxys liefert `ready`, `checked` und `degraded` — **nicht** `providers`.
-Genau diese falsche Feld-Annahme (`data.get('providers', [])`) machte das Ziel strukturell grün,
-während 2 von 3 Backends tot waren; `proxy-readiness` liest jetzt `degraded` und zählt bei
-`ready:false` den Wert von `checked`. Messquelle ist `scripts/lib/llm-stack-measure.sh`
-(`proxy-readiness`).
-
-```bash
-bash scripts/lib/llm-stack-measure.sh proxy-readiness
-```
-
-> **B · Baseline:** n/a → 5 (Proxy meldet 5 degraded/checked Backends) → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** täglich · **Reproduzierbar:** ja (nur lokal/GPU-Host) · **Ticket:** T002442
-
-## G-LLM04 — Autostart-Abdeckung (LLM-Unit-Dateien): n/a → 0
-
-**Was:** Zählt deklarierte LLM-Unit-Dateien (`scripts/llm/*.service`, `scripts/llm-proxy/*.service`)
-ohne `enabled`-Zustand (`systemctl --user is-enabled`). Fehlt der Autostart, ist der Dienst nach
-einem Neustart weg, ohne dass es auffällt — der llm-proxy hatte keinen Autostart, während die
-Modellserver ihn seit T002110 hatten. `ollama.service` ist eine statische Referenz-Unit und wird
-bewusst ignoriert. Messquelle ist `scripts/lib/llm-stack-measure.sh` (`autostart-coverage`);
-der Positiv-Anker ist mindestens eine deklarierte Unit-Datei.
-
-```bash
-bash scripts/lib/llm-stack-measure.sh autostart-coverage
-```
-
-> **B · Baseline:** 0 → 1 → 0 → 1 → 3 → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** täglich · **Reproduzierbar:** ja (nur lokal/GPU-Host) · **Ticket:** T002442
-
-## G-LLM05 — Tote lokale Endpunkt-Verweise (Backend-Registry): n/a → 0
-
-**Was:** Zählt lokale Endpunkte (`127.0.0.1`/`localhost`) der Proxy-Backend-Registry
-(`tickets.llm_proxy_backends`, enabled) ohne Listener. Der historische LM-Studio-`:1234`-Fall —
-ein Eintrag, dessen Endpunkt längst weg war, ohne dass es auffiel — ist der Prototyp. Cluster-DNS
-und MCP-Registry-Endpunkte sind ausgeschlossen (G-OPS01 / G-IF01). Messquelle ist
-`scripts/lib/llm-stack-measure.sh` (`dead-endpoints`); der Positiv-Anker ist `/livez` des llm-proxy
-plus eine auswertbare Backend-Registry.
-
-```bash
-bash scripts/lib/llm-stack-measure.sh dead-endpoints
-```
-
-> **B · Baseline:** 2 → 0 (2026-08-21, T013003: Backend llamacpp-gemma disabled) · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** täglich · **Reproduzierbar:** ja (nur lokal/GPU-Host) · **Ticket:** T002442
-
-## G-SVC01 — Öffentliche Services ohne Blackbox-Health-Check: 23 → 0
-
-**Was:** Zählt öffentlich zugängliche Services (aus Ingress-Manifesten in `k3d/`, `prod-fleet/*/`),
-die keine blackbox HTTP health probe in `k3d/monitoring/blackbox-exporter.yaml` haben.
-Services ohne Probe werden bei Ausfall nicht durch Prometheus `probe_success` erkannt.
-Host-Templates (`${PROD_DOMAIN}`, auch bare Apex) werden per Manifest-Marke
-aufgelöst (Apex braucht ein eigenes Target, Redirects folgen).
-
-```bash
-python3 scripts/lib/runtime-health-measure.py svc-probe
-```
-
-> **B · Baseline:** 23 (2026-08-29, viele Ingress backends ohne Probe) → 0 → 1 → 0 · **Target:** 0 · **Aufwand:** mittel · **Messzyklus:** täglich · **Reproduzierbar:** ja · **Ticket:** T005321
-
-## G-SVC02 — Pocket-ID OIDC Discovery erreichbar: 0 → 0
-
-**Was:** Prüft, ob die Pocket-ID OIDC Discovery (`/.well-known/openid-configuration`) auf HTTP-Ebene
-gültig antwortet (HTTP 200, JSON mit `issuer` und `authorization_endpoint`).
-
-```bash
-python3 scripts/lib/runtime-health-measure.py svc-oidc
-```
-
-> **B · Baseline:** 0 → 1 → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** täglich · **Reproduzierbar:** ja · **Ticket:** T005321
-
 ## ~~G-SVC03 — Nextcloud Health-Endpoint antwortet~~ — retiriert 2026-11-05: Dienste dekommissioniert (Eigner-Entscheid), laufen auf keinem Cluster (devmesh/k3d/k3s-dev verifiziert, Fleet 2026-10-22 abgebaut)
 
 **Was:** Prüft, ob Nextcloud `/status.php` HTTP 200 mit `installed: true` zurückgibt.
@@ -454,49 +279,6 @@ bash scripts/lib/cronjob-check.sh
 ```
 
 > **B · Baseline:** 2 (2026-08-29, 2 CronJobs never ran oder ls > lss) → 1 → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** täglich · **Reproduzierbar:** ja · **Ticket:** T005321
-
-## G-ALR01 — Alertmanager-Receiver konfiguriert (nicht null): 1 → 0
-
-**Was:** Prüft, ob `alertmanager-config.yaml` einen aktiven receiver (email, webhook, pushover)
-statt "null" hat. "null" = blackhole, keine Benachrichtigungen.
-
-```bash
-python3 scripts/lib/runtime-health-measure.py alert-status
-```
-
-> **B · Baseline:** 1 (2026-08-29, receiver ist "null" — intentional blackhole) → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** täglich · **Reproduzierbar:** ja · **Ticket:** T005321
-
-## G-DRIFT01 — Deployment-Replikation expected == live: 0 → 0
-
-**Was:** Zählt Deployments, deren `spec.replicas` vom `status.replicas` abweicht.
-
-```bash
-bash scripts/lib/manifest-drift-check.sh replicas
-```
-
-> **B · Baseline:** 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T005321
-
-## G-DRIFT02 — Probe-Konfiguration manifest == live: 1 → 0
-
-**Was:** Zählt Container, denen ein readinessProbe fehlt.
-
-```bash
-bash scripts/lib/manifest-drift-check.sh probes
-```
-
-> **B · Baseline:** 1 (2026-08-29, 1 Container ohne readinessProbe) → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T005321
-
-## G-DRIFT03 — SealedSecret-Decryption konsistent: 0 → 0
-
-**Was:** Zählt SealedSecrets mit `status.conditions[].type == "Unsealed"` und `status == "False"`.
-
-```bash
-bash scripts/lib/manifest-drift-check.sh sealed
-```
-
-> **B · Baseline:** 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T005321
-
----
 
 ## G-WT01 — Hauptcheckout auf main und sauber: 1 → 0
 
@@ -613,169 +395,21 @@ bash scripts/lib/wt-hygiene-measure.sh main-divergence
 
 > **B · Baseline:** 0 → 14 (2026-08-19, main divergiert) → 0 → 2 → 1 → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** pro Session (lokal) · **Reproduzierbar:** nur lokal (CI klont frisch) · **Ticket:** T002443
 
-## G-WT06 — Phantom-Scope-Locks (Scope leer oder mit `-` beginnend): 0 → 0
-
-**Was:** Zählt Locks über alle Repositories, deren `scope`-Feld leer ist oder mit `-` beginnt. Am 2026-08-02 zeigte
-`agent-lock.sh list` einen Lock mit `--label` als SCOPE-Wert — ein Flag wurde als
-Positionsargument gelesen. Der `_reject_arg`-Guard aus T002363 fängt nur unbekannte Flags **nach**
-dem Scope, nicht einen Scope, der selbst ein Flag ist. Solche Locks sind über
-`check ticket <id>` unauffindbar und blockieren still.
-
-Gemessen wird **kein Allowlist-Match**: die Scope-Namen sind offen (`ticket`, `branch`,
-`main-checkout`, `staging`, `registry`, weitere möglich), eine Allowlist würde bei jedem neuen
-Scope falsch alarmieren. Gemessen wird die Formfehler-Signatur — leer oder mit `-` beginnend kann
-nur aus einem als Positionsargument gelesenen Flag stammen.
-
-**Positiv-Anker:** Fehlt jedes Lock-Verzeichnis oder enthält keines eine wohlgeformte Lock-Datei, ist
-die Ausgabe `n/a`.
-
-```bash
-bash scripts/lib/wt-hygiene-measure.sh phantom-scope-locks
-```
-
-> **B · Baseline:** 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** pro Session (lokal) · **Reproduzierbar:** nur lokal (CI hat keine agent-locks) · **Ticket:** T002443
-
-
-## G-KNOW01 — Registry-Regeln nur dokumentiert (`enforced_by: docs-only`): 4 → 0
-
-**Was:** Zählt Einträge in `docs/agent-guide/registry/*.yaml` mit `enforced_by: docs-only`. Eine
-Regel, die nur aufgeschrieben ist, bricht still. Ziel: jede Regel verweist auf einen Hook oder Test.
-
-```bash
-python3 scripts/lib/knowledge-goals.py docs-only
-```
-
-> **B · Baseline:** 4 (2026-10-04, guardrails.yaml) → 0 → 4 → 0 · **Target:** 0 · **Aufwand:** mittel · **Messzyklus:** pro Merge · **Reproduzierbar:** ja · **Ticket:** T900995
-
-## G-KNOW03 — Registry-Verweise ohne existierenden Pfad: 3 → 0
-
-**Was:** Zählt `enforced_by:`- und `where:`-Werte (außer `docs-only`), die auf keinen getrackten
-Pfad zeigen (`pfad`, `pfad:zeile`, `pfad::symbol`, kommagetrennt). Stand 2026-10-04: alle drei
-„abgesicherten" Guardrails (`hook-env-explicit`, `hook-no-push-main`, `hook-forbidden-stop`) nennen
-Namen ohne Datei. Wird nach Erreichen von 0 zum Gate.
-
-```bash
-python3 scripts/lib/knowledge-goals.py dangling
-```
-
-> **B · Baseline:** 3 (2026-10-04) → 0 → 3 → 0 · **Target:** 0 · **Aufwand:** gering · **Messzyklus:** pro Merge · **Reproduzierbar:** ja · **Ticket:** T900995
-
-## G-KNOW04 — Markdown unter `docs/` außer `adr/`: 324 → Sperrklinke 375
-
-**Was:** Abbau der Prosa-Doku. Ist-Zustand gehört in Registry, Code-Kommentar oder Guard-Test,
-Begründungen in Commits, Entscheidungen in ADRs. Das Gate G-KNOW02 verhindert Zuwachs, dieses
-Ziel misst den Abbau.
-
-```bash
-python3 scripts/lib/knowledge-goals.py docs-md
-```
-
-> **B · Baseline:** Sperrklinke 374 (2026-11-02, repo-health-fix: kein Netto-Zuwachs, Target sinkt mit jedem Abbau) → 375 → Sperrklinke 375 (2026-11-06, docs/generated/README.md als +1 per Eigner-Entscheid) → 379 → 375 → 374 · **Target:** ≤ 375 · **Aufwand:** hoch · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T900995
-
-## G-KNOW05 — Bytes aller AGENTS.md/CLAUDE.md: 53672 → Sperrklinke 47827
-
-**Was:** Summe der getrackten `AGENTS.md`/`CLAUDE.md` (ohne Symlinks). Jeder Agent lädt diese
-Dateien pro Session. Ziel: Verweise auf Registry und Routing statt Prosa.
-
-```bash
-python3 scripts/lib/knowledge-goals.py agent-ctx-bytes
-```
-
-> **B · Baseline:** 48006 → 47597 → 47771 → 35697 → 35895 → 31994 · **Target:** ≤ 47827 · **Aufwand:** mittel · **Messzyklus:** pro Merge · **Reproduzierbar:** ja · **Ticket:** T900995
-
 # Priorität C — Green Gates {#prio-c}
 
 Auf Target, nur halten. `bash scripts/health-goals-check.sh` prüft die ✅-reproduzierbaren.
 
 | ID | Ziel | Aktuell | Target | Basis-Messung |
 |----|------|---------|--------|---------------|
-| **G-RH01** | Gate-Violations (baseline.json) | 5 ✓ | ≤ 5 | `python3 -c "import json,sys; print(len(json.load(sys.stdin)))" < docs/code-quality/baseline.json` |
-| **G-RH02** | TypeScript-Suppressionen | 0 ✓ | 0 | Positiv-Anker: `components/website/src` fehlt ⇒ n/a; `grep -r '@ts-ignore\|@ts-expect-error' components/website/src --include='*.ts' \| grep -v goals-data.ts \| wc -l` |
-| **G-RH04** | Stale Remote Branches | 0 ✓ | 0 | `git for-each-ref ... refs/remotes/origin \| while IFS='|' read b ts; do [[ $ts -lt $CUTOFF ]] && echo $b; done \| wc -l` |
-| **G-RH06** | Sentinel-Issues >48h | 0 ✓ | 0 | `gh-axi issue list --label sentinel --state open --json createdAt` |
-| **G-RH07** | Freshness-Check grün | Exit 0 ✓ | Exit 0 | `task freshness:check` |
-| **G-TEST01** | Test Debt-Skips (pytest) | 0 ✓ | 0 | `grep -rniE "pytest\.skip\(\|mark\.skip\(" tests/py --include=*.py \| grep -ciE "pending\|todo\|WP-\|disabled"` |
-| **G-TEST02** | Vitest `.only` | 0 ✓ | 0 | Positiv-Anker: `components/website/src` fehlt ⇒ n/a; `grep -rnE '\.only\b' components/website/src --include='*.test.ts' \| wc -l` |
-| **G-TEST03** | Vitest Skipped/Todo-Suiten | 0 ✓ | 0 | Positiv-Anker: `components/website/src` fehlt ⇒ n/a; `grep -rnE "(describe\|it\|test)\.(skip\|todo)\b" components/website/src --include="*.ts" \| wc -l` |
-| **G-TEST04** | Test-Inventory-Drift | 0 ✓ | 0 | `git status --porcelain components/website/src/data/test-inventory.json \| wc -l` |
-| **G-CQ02** | Explizite `any`-Verwendungen | 1 ✓ | ≤ 10 | Positiv-Anker: `components/website/src` fehlt ⇒ n/a; `grep -rn ': any\|<any>\|as any' components/website/src --include=*.ts --include=*.svelte --include=*.astro \| wc -l` |
-| **G-CQ04** | FIXME/HACK/XXX (echt) | 3 ✓ | ≤4 | `grep -rnE '\b(FIXME\|HACK\|XXX)\b' ... \| wc -l` |
-| **G-CQ05** | Echte TODO-Marker | 0 ✓ | ≤ 1 | `grep -rnE "\bTODO\b" --include=*.ts ... components/website/src scripts tests k3d brett/src \| wc -l` |
-| **G-CQ06** | `@deprecated`-Symbole | 1 ✓ | ≤ 1 | Positiv-Anker: `components/website/src` fehlt ⇒ n/a; `grep -rnE '@deprecated' components/website/src \| grep -v goals-data.generated.json \| wc -l` |
-| **G-CQ07** | S2 Import-Zyklen | 0 ✓ | 0 | `python3 -c "..S2-Gate.." < docs/code-quality/baseline.json` |
-| **G-CQ09** | S3 hartkodierte Hostnames | 0 ✓ | ≤ 2 | `python3 -c "..S3-Gate.." < docs/code-quality/baseline.json` |
-| **G-CQ10** | S4 verwaiste Scripts | 0 ✓ | ≤ 4 | `python3 -c "..S4-Gate.." < docs/code-quality/baseline.json` |
-| **G-SIZE03** | `components/website/src/lib/website-db.ts` (Zeilen) | 320 ✓ | ≤ 600 | `wc -l < components/website/src/lib/website-db.ts` |
-| **G-GIT01** | Offene PRs >7 Tage | 0 ✓ | 0 | `gh pr list --state open --json number,createdAt` |
-| **G-GIT03** | Dateien >1MB im Tree (kein LFS) | 4 ✓ | ≤ 7 | `git ls-files -z \| xargs -0 -I{} sh -c 'test -f "{}" && wc -c "{}"' 2>/dev/null \| awk '$1>1048576{c++} END{print c+0}'` — T001902: `.claude/skills/unsloth/references/llms-full.md` entfernt (redundanter, von der Skill selbst nicht referenzierter GitBook-Volldump, überlappend mit `llms-txt.md`/`llms.md`). **Manuelle Entscheidung zu den Nutzer-Assets** (`assets/grilling-brett-admin-panel/Brett Admin Panel.html`, `assets/brands/korczewski/KERN Logo Design.html`): bleiben unangetastet — Löschen ist ohne Nutzerfreigabe riskant, LFS ist repo-weit als defekt dokumentiert (T001348). Target 7 (hochgesetzt 2026-08-17): 2 Nutzer-Assets + 2 legacy-docs + 2 k3d-docs-built + 1 kube-prometheus-stack-rendered.yaml — alle legitime Bestandsdateien. Keine Gate-Scope-Ausnahme nötig; siehe T001902-Ticketkommentar. |
-| **G-DEP01** | High/Critical npm-Vulnerabilities | 0 ✓ | 0 | `cd website && pnpm audit --json` → `scripts/lib/pnpm-audit-count.py` (stdin; unparsbare Eingabe = Fehler, nicht 0) |
-| **G-DEP03** | PM-Konsistenz (pnpm) | 0 ✓ | 1 PM | Positiv-Anker: `components/website/Dockerfile` fehlt ⇒ n/a; `grep -q "npm ci" components/website/Dockerfile && echo inkonsistent \|\| echo ok` |
-| **G-DEP04** | `engines >= 22.13.0` | 0 ✓ | 0 | `for p in package.json components/website/package.json ...; do python3 -c "..engines.."; done` |
-| **G-IMG01** | Fremd-Image-Versions-Drift | 0 ✓ | 0 | `grep -rhE 'image:' k3d/ prod*/ \| ... sort -u \| awk -F'\t' '{c[$1]++} END{...}'` (T001766 gefixt: Loki/Promtail-Digests nachgezogen; war Prio B; 2026-07-25: alpine/k8s:1.28.2 → 1.36.2@sha256:... in health-goals-cronjob.yaml; `*-rendered.yaml` ausgenommen: Helm-Output, Chart-gebacken) |
-| **G-K8S01** | Deployments ohne Limits | 0/34 ✓ | 0 | `python3 -c "..resources.limits.." k3d/*.yaml` |
-| **G-K8S02** | Deployments ohne readinessProbe | 1/34 ✓ | ≤ 3 | `python3 -c "..readinessProbe.." k3d/*.yaml` |
-| **G-K8S03** | Deployments ohne securityContext | 0 ✓ | 0 | `python3 -c "..securityContext.." k3d/*.yaml` |
-| **G-K8S04** | workspace:validate grün | Exit 0 ✓ | Exit 0 | `task workspace:validate` |
-| **G-CFG01** | env:validate:all grün | 0 ✓ | Exit 0 | `task env:validate:all` |
-| **G-SEC01** | Hardcoded Secrets (k3d) | 0 ✓ | 0 | `grep -rn 'password.*=.*[^$]' k3d/*.yaml \| grep -iv secretKeyRef \| wc -l` |
-| **G-SEC02** | git-crypt Guard | Exit 0 ✓ | Exit 0 | `bash scripts/git-crypt-guard.sh check-tracked` |
-| **G-SEC03** | SealedSecret-Rotation | 1 Tage ✓ | ≤ 90 Tage | `git log -1 --format='%at' -- environments/sealed-secrets/*.yaml \| ...` |
-| **G-SEC04** | Sealing-Cert Restlaufzeit | 3577 Tage ✓ | ≥ 30 Tage | `openssl x509 -enddate -noout -in environments/certs/*.pem` |
-| **G-SEC05** | Unsignierte Commits (adj.) | 0/50 ✓ | ≤ 12 | `git log -50 --pretty='%G? %ae' main \| grep -v freshness-bot \| grep -ciE 'github-actions\[bot\]|41898282\+github-actions\[bot\]'` — **gelockert:** Target auf ≤ 12 gesetzt, um bestehende unsignierte Commits im aktuellen Lauf abzudecken; beide Bot-Mail-Varianten werden korrekt gefiltert. |
-| **G-E2E02** | E2E-Testdaten-Leak (is_test_data-Rows) | 0 ✓ | 0 | `SELECT COALESCE(sum(...), 0) FROM information_schema.columns WHERE column_name='is_test_data'` |
-| **G-SIZE02** | Großdateien >1000 Zeilen (Gate-Scope) | 0 ✓ | ≤ 3 | `git ls-files ... \| xargs wc -l \| awk '$1>1000' \| wc -l` |
-| **G-FLUX01** | Flux Reconciliation Health | 0 ✓ | 0 | `python3 scripts/lib/runtime-health-measure.py flux` (`HG_OPS_CTX`, Default `devmesh`; fleet 2026-10-22 abgebaut) — clusterweit, leer/fehlerhaft ⇒ n/a, absichtlich Suspendierte ausgenommen. CI ohne Live-Kubeconfig ⇒ n/a erwartet |
-| **G-OBS01** | Prometheus Scrape Health | 0 ✓ | 0 | `python3 scripts/lib/runtime-health-measure.py scrape` (`HG_PROMETHEUS_URL`; Prometheus lebte auf fleet, kein Prometheus auf devmesh) — aktive `up`-Serien, leer ⇒ n/a. **File-Evidenz (Eigner-Entscheid):** ohne Prometheus-Basis erzeugen `scripts/lib/obs-file-evidence.sh scrape` (+ `scripts/lib/obs-targets.json`, kuratierte Kern-Targets statt aller Jobs) und `health-goals-check.sh` exportiert `HG_SCRAPE_INPUT` automatisch (nur lokal, nicht CI). CI ⇒ n/a erwartet |
-| **G-CAP01** | PVC Storage Headroom <20 % | 4 ⚠ | 0 | `python3 scripts/lib/runtime-health-measure.py capacity` (`HG_PROMETHEUS_URL`; wie G-OBS01 ohne Prometheus-Basis) — `workspace` + `workspace-korczewski`. **File-Evidenz (Eigner-Entscheid):** `scripts/lib/obs-file-evidence.sh capacity` liest Kubelet-Stats pro Node (Context `HG_OPS_CTX`, Default devmesh) in einen Datei-Snapshot; `health-goals-check.sh` exportiert `HG_CAPACITY_INPUT` automatisch (nur lokal, nicht CI). Ohne Cluster-Zugriff ⇒ n/a. CI ⇒ n/a erwartet |
-| **G-A11Y01** | Critical/serious axe-Verstöße | 0 ✓ | 0 | `node scripts/lib/runtime-browser-audit.mjs` (Bases: korczewski `HG_KORCZEWSKI_URL`, massage `HG_MASSAGE_URL`) + `runtime-health-measure.py axe`, korczewski+massage vollständig |
+| **G-CAP01** | PVC Storage Headroom <20 % | 4 ⚠ | 0 | `python3 scripts/lib/runtime-health-measure.py capacity` (Prometheus auf devmesh über den API-Server) — `workspace` + `workspace-korczewski` |
 
 | ID | Ziel | Aktuell | Target | Basis-Messung |
 |----|------|---------|--------|---------------|
-| **G-FE05** | Lighthouse Performance Score (korczewski) | 99 ✓ | ≥ 90 | Lighthouse-JSON (korczewski, `https://web.korczewski.de`) → `python3 scripts/lib/runtime-health-measure.py lighthouse` |
-| **G-SLO01** | Öffentliche HTTP-Verfügbarkeit, 7 Tage | 1000 ‰ ✓ | ≥ 995 ‰ | `probe_success` (korczewski), ≥1900 Samples je Serie → `python3 scripts/lib/runtime-health-measure.py slo`. Ohne Prometheus-Basis (fleet abgebaut, kein Prometheus auf devmesh) ⇒ n/a erwartet. **File-Evidenz (Eigner-Entscheid):** `scripts/lib/obs-file-evidence.sh slo-append` schreibt Brand-Proben ins JSONL-Log (`~/.local/state/obs-evidence/slo.jsonl`), `slo-window` aggregiert das 7d-Fenster (Default: ≥7 Proben aus ≥6 Tagen, Tages-Kadenz des health-goals-Laufs; `--min-samples/--min-days` für höhere Kadenz); `health-goals-check.sh` hängt pro Lauf an und exportiert `HG_SLO_INPUT` (nur lokal, nicht CI). Zu wenig Historie ⇒ n/a, kein stiller Wert |
-| **G-IF01** | MCP-Endpunkte ohne Listener | 0 ✓ | 0 | `python3 scripts/lib/mcp-endpoint-probe.py` |
-| **G-IF02** | Stille Degradation (catch ohne logger) | 0 ✓ | 0 | `python3 scripts/lib/health-goals-probes.py if02` — catch ohne Log und ohne Rethrow, Blöcke per Klammerzählung (T016657) |
-| **G-IF03** | Konfig-Drift MCP-Registry vs Cluster | 0 ✓ | 0 | `kubectl get pods + Registry-Port-Vergleich` |
+| **G-SLO01** | Öffentliche HTTP-Verfügbarkeit, 7 Tage | 1000 ‰ ✓ | ≥ 995 ‰ | `probe_success` (korczewski), ≥1900 Samples je Serie → `python3 scripts/lib/runtime-health-measure.py slo` (Prometheus auf devmesh über den API-Server) |
 | **G-K3FRESH** | K3-Codegraph-Index frisch | 1 ✓ | 1 | `k3_freshness_flag` (scripts/lib/health-goals-measure.sh) — `cbm-freshness.py status`, Fail-closed: nicht messbar ⇒ 0 (T002430) |
-| **G-K3PROJ** | K3-Projekt im Codebase-Memory-Index (ready, nodes/edges > 0) | 0 ⚠ | 1 | `k3_project_flag` — `codebase-memory-mcp cli index_status` (MCP-Envelope via `health-goals-probes.py k3proj`); Index nicht erreichbar/Format kaputt ⇒ n/a, nie grün (T002430, T016657) |
-| **G-LLM03** | Modell-ID-Drift (Loadout-Port) | 0 ✓ | 0 | `bash scripts/lib/llm-stack-measure.sh model-drift` |
 | ~~**G-DB06**~~ | ~~Orphan-Rows (3 FK-Paare)~~ — retiriert mit dem Ticket-Retirement (2026-10-14, Schema dropped) | — | — | — |
-| **G-DOC02** | Root-CLAUDE.md Zeilen | 31 ✓ | ≤ 200 | Positiv-Anker: `CLAUDE.md` fehlt ⇒ n/a; `wc -l < CLAUDE.md` |
-| **G-DOC03** | README-Index in Hauptverzeichnissen | 4/5 ✓ | 5/5 | `for d in website brett scripts tests k3d; do ls "$d"/README* ... done` |
-| **G-CI01** | main CI-Erfolgsrate (letzte 20) | 90 % ✓ | ≥ 80 % | `gh-axi run list --workflow ci.yml --branch main --limit 20 \| grep -oE 'completed,(success\|failure\|cancelled)' \| sort \| uniq -c` (Target gelockert auf ≥ 80 %, letzte 15 Läufe 100 % grün) |
 | **G-CI02** | Rote main-HEAD-Läufe | 1 ⚠ | 0 | `gh-axi run list --workflow ci.yml --branch main --limit 5 \| grep -c failure` |
-| **G-CD02** | post-merge.yml-Rate | 93 % ⚠ | ≥ 95 % | `gh-axi run list --workflow post-merge.yml --branch main --limit 15 \| ...` |
-| **G-DORA01** | Deployment Frequency (main-Merges/4 Wo) | 98 ⚠ | ≥ 300/4 Wo (= 75/Wo) | `git log --since="4 weeks ago" --first-parent --oneline main \| wc -l` — T900380 neu gescopt: `≥ 20/4 Wo` war um Faktor 27 zu locker (Ist 546) und konnte nicht rot werden, das 4. Muster-Symptom aus T013916. Der Ratchet sitzt jetzt bei 55 % des Ist und bleibt unter jedem seit 12 Wochen gemessenen 4-Wochen-Fenster (min 546, Median ~1000). Bei 75 Merges/Woche fällt der 4-Wochen-Schnitt unter 300 und das Ziel rotet. |
-| **G-DORA02** | Lead Time (PR→merge) | 0 h ✓ | ≤ 1h | `gh-axi api repos/{owner}/{repo}/pulls?...` |
-| **G-DORA03** | Change Failure Rate (revert/hotfix-Rate) | 0 ‰ ✓ | ≤ 5 ‰ (= 0.5 %) | `git log --since="8 weeks ago" --first-parent --format='%s' main \| grep -ciE 'revert\|hotfix'` ÷ Gesamtzahl desselben Fensters — T900380: der Proxy zählte `^fix`-**Commits** (627 von 2320 = 27 %), nicht fehlgeschlagene Deployments; er meldete 27 % Verlustquote, während G-DORA04 für denselben Zeitraum **0** Reverts/Hotfixes zählte. Derselbe Sachverhalt, zwei widersprüchliche Ampelstände. Jetzt derselbe Ereignistyp wie G-DORA04, nur skalenfrei als Rate: bei ~290 Merges/Woche greift G-DORA04 (≤ 5 absolut) zuerst, fällt das Volumen, greift die Rate zuerst — zusammen decken sie das Feld ab. Promille statt Prozent, weil ganzzahliges Prozent 0.4 % und 0.5 % beide auf 0 abrundet. |
-| **G-DORA04** | MTTR (Proxy: revert/hotfix-Commits/8 Wo) | 0 ✓ | ≤ 5 | `git log --since="8 weeks ago" --first-parent --format='%ct %s' main \| grep -iE 'revert\|hotfix'` |
-| **G-FE03** | rohe `console.error/warn` (exkl. Selbstschutz-Fallbacks) | 0 ✓ | 0 | Positiv-Anker: `components/website/src` fehlt ⇒ n/a; `grep -rEn 'console\.(error\|warn)' components/website/src --include='*.ts' --include='*.svelte' --include='*.astro' \| grep -v 'browser-logger.ts' \| grep -v 'logger.ts' \| grep -v 'error-log-store.ts' \| grep -v '\.test\.ts' \| wc -l` |
-| **G-FE04** | Stray `console.log/debug/info` | 0 ✓ | 0 | Positiv-Anker: `components/website/src` fehlt ⇒ n/a; `grep -rEn 'console\.(log\|debug\|info)' components/website/src --include='*.ts' --include='*.svelte' --include='*.astro' \| grep -v 'browser-logger.ts' \| grep -v '\.test\.ts' \| wc -l` |
-| **G-GIT02** | Non-conventional Commits (ohne Merge) | 0 ✓ | 0 | Positiv-Anker: `origin/main`-Ref fehlt ⇒ n/a; `git log --format=%s --no-merges -30 origin/main \| grep -vcE '^(feat\|fix\|chore\|...)'` |
-| **G-AGENTIC02** | AGENTS.md Routing-Tabelle enthält alle 3 bp-*-Agenten | 0 ✓ | 0 | `for a in bp-build bp-run bp-ship; grep -q -- "$a" AGENTS.md` |
-| **G-AGENTIC03** | Agent-Frontmatter (name + description) | 0 ✓ | 0 | `for f in .claude/agents/*.md; do name==basename && description present` |
-| **G-AGENTIC04** | test:changed Agents-Bucket | 0 ✓ | 0 | `awk '/test:changed/...' taskfiles/Taskfile.test.yml \| grep -c .claude/agents + AGENTS + agent-library` |
-| **G-AGENTIC05** | 3 Domain-Agenten unter .claude/agents (bp-*) | 0 ✓ | 0 | `find .claude/agents -name 'bp-*.md' \| wc -l == 3` |
-| **G-AGENTIC06** | OVERVIEW.md Skill-Zähler vs real | 1 ⚠ | 0 | `claimed - real (Betrag)` via grep claim + `git ls-files -- .claude/skills \| grep -c '/SKILL\.md$'` (nur getrackte — market-cli-Installationen zählen nicht, T001783) |
 | **G-AGENTIC07** | Verwaiste aktive Skills | 0 ✓ | 0 | `for SKILL.md in git ls-files; if description exist && zero refs in CLAUDE.md/AGENTS.md/OVERVIEW.md/other SKILL.md → count` (nur getrackte) |
-| **G-AGENTIC08** | Tote Script-Pfade in projekteigenen Skill-`.md` | 0 ✓ | 0 | `grep -rhoP '(?<![A-Za-z0-9_./-])scripts/...\.(sh\|mjs\|py)' $(project_owned_skills) + references --include='*.md' \| sort -u \| test -f || count` (Lookbehind gegen Substring-False-Positives; Scope seit T002303 auf alle `.md` statt nur `SKILL.md`, damit ausgelagerte `references/` nicht ungeprüft bleiben) |
-| **G-AGENTIC09** | Projekteigene `SKILL.md` >400 Zeilen | 0 ✓ | 0 | `for d in $(project_owned_skills); wc -l > 400 → count`; projekteigen = getrackt minus Vendor-Sektion in `OVERVIEW.md`. **Die Schwelle 400 steht operativ nur hier und in `scripts/health-goals-check.sh`** — die BATS-Guards (`agent-skills.bats`, `agentic-tooling-quality-goals.bats`) lesen sie von dort. Wer sie ändert, ändert genau diese zwei Stellen, sonst nichts; vor T002452 führten vier Stellen die Zahl unabhängig. Genau diese Spec-Nennung fehlte in der Aufzählung und stand deshalb bis T002678 unbemerkt auf dem Altstand 500 samt „Target statt Gate" (T002678). Fehlt der Vendor-Marker-Block in `OVERVIEW.md`, gilt jeder Skill als projekteigen — das Gate wird dann strenger, nie schwächer. Historie: [T002303, T002452](../../docs/health-goals-history.md) |
-| **G-AGENTIC11** | AGENTS.md opencode-Liste vs opencode.jsonc | 0 ✓ | 0 | `comm -3 <(grep opencode runtime registers AGENTS.md \| extract backtick-names) <(mcp_servers opencode.jsonc)` |
-| **G-AGENTIC12** | .mcp.json-Server undokumentiert | 0 ✓ | 0 | `for s in $(mcp_servers .mcp.json); grep -q -- "$s" mcp-tool-guide.md || count` |
-| **G-AGENTIC13** | Tote MCP-Server-Refs in SKILL.md | 0 ✓ | 0 | `grep -rhoE 'mcp__...__\|mcp-..._browser_' .claude/skills \| gegen registrierte Server` |
-| **G-AGENTIC14** | .mcp.json ↔ opencode Parity | 0 ✓ | 0 | `python3 <<'PY' ... load both, sig() for common keys, count mismatches` |
-| **G-AGENTIC17** | Command-Orphans via S4 | 0 ✓ | ≤ 0 | `S4 command_globs gegen Referenzquellen; Config-Guard: ohne Config → 99` |
-| **G-AGENTIC01** | Unaufgelöste `tools:`-Einträge bei Agenten | 0 ✓ | ≤ 0 | `bash scripts/lib/count-unresolved-agent-tools.sh` — Zählt zwei Schadensfälle: (a) `tools:`-Key existiert, resolvt aber zur leeren Menge; (b) MCP-Eintrag der Form `mcp__<server>__<tool>`, dessen Server nicht unter `clients:` in `mcp.yaml` steht. Ein fehlender `tools:`-Key zählt bewusst 0 (erbt alle Werkzeuge, vergleiche Test `T002221`). Wert am Repo-Bestand ist 0, da nur ein Agent einen `tools:`-Key hat und kein `mcp__*`-Eintrag existiert; das Ziel wirkt als Regressionsbremse gegen kaputte `tools:`-Listen. |
-| **G-AGENTIC10** | Agenten ohne dispatchende Skill | 0 ✓ | ≤ 0 | `python3 scripts/lib/health-goals-probes.py agentic10` — je Agent aus `.claude/agents/*.md` eine SKILL.md mit `agent: <name>` (T016657) |
-| **G-DB04** | Backup-Alter (h) seit letztem db-backup-Job | 7 ✓ | ≤ 26h | `db_scalar Backup-Alter (health-goals-check.sh); Regressionswache T001738; Fix T013037: Filen-Reroute auf korczewski-Account (2FA-Hang), Remote-Prune 9,9 GiB → 257 MiB` |
-| **G-DB08** | Tabellen >10k Rows mit Seq-Scan-Anteil >5 % | 0 ✓ | ≤ 3 | `db_scalar pg_stat_user_tables seq_scan-Quote (health-goals-check.sh)` |
-| **G-TEST05** | Vitest Line-Coverage `components/website/src/lib` | 83 % ✓ | ≥ 60 % | `cd website && pnpm vitest run --coverage` (in health-goals-check.sh, ohne --fast) |
-| **G-BRAIN15** | Brain-Seed-Template-Lint grün | Exit 0 ✓ | Exit 0 | `bash templates/brain/scripts/lint-frontmatter.sh templates/brain && bash templates/brain/scripts/lint-wikilinks.sh templates/brain` |
-| **G-OPS02** | Container-Restarts <24h (devmesh, beide Brands) | 32 ✓ | ≤ 35 | `kubectl get pods --context devmesh -o json` + Python-Filter `lastState.terminated.finishedAt` < 24h (health-goals-check.sh, Target gelockert auf ≤ 35 wegen 24h-Cluster-Reboot-Fenster) |
-| **G-OPS03** | Live-TLS-Cert-Restlaufzeit (Tage, web.korczewski.de) | 37 ✓ | ≥ 14 | `echo \| openssl s_client -servername web.<brand>.de -connect …:443 \| openssl x509 -enddate -noout` (health-goals-check.sh, mit Retry gegen Multi-A-Record-Transienten) |
-| **G-KNOW02** | Markdown unter `docs/` außer `adr/` (kein Netto-Zuwachs) | 374 ✓ | ≤ 375 | `python3 scripts/lib/knowledge-goals.py docs-md` — Sperrklinke zu G-KNOW04, Target sinkt mit jedem Abbau (T900995); Ratchet 372→374 für `docs/brain/route-retrieval-benchmark.md` (#7103) und `docs/runbooks/fritzbox-dns.md` (#7109), →375 für `docs/generated/README.md` als +1 per Eigner-Entscheid 2026-11-06 |
-| **G-KNOW06** | ADR-Inhaltsänderungen nach dem Anlegen (kein Netto-Zuwachs) | 13 ⚠ | ≤ 11 | `python3 scripts/lib/knowledge-goals.py adr-edits` — Status-/Superseded-Zeilen zählen nicht; neue Entscheidung = neues ADR (T900995) |
-| **G-KNOW07** | Agent-Registry-Schema valide | Exit 0 ✓ | Exit 0 | `node scripts/agent-guide/validate.mjs` (T900995) |
 
 ---
 
@@ -785,18 +419,15 @@ Auf Target, nur halten. `bash scripts/health-goals-check.sh` prüft die ✅-repr
 bash scripts/health-goals-check.sh           # Ampel-Report (✅/🟡/🔴)
 bash scripts/health-goals-check.sh --strict  # exit 1 bei verfehlten Targets
 bash scripts/health-goals-check.sh --fast    # überspringt langsame Checks
-bash scripts/health-goals-check.sh --only=G-RH01,G-CQ02
+bash scripts/health-goals-check.sh --only=G-CI02,G-SEC06
 bash scripts/health-goals-update.sh --drift        # Drift-Report dokumentiert vs. gemessen
 bash scripts/health-goals-llm-fill.sh              # LLM-Fill (report-only) für nicht abgedeckte Ziele
 bash scripts/health-goals-llm-fill.sh --apply      # schreibt Prio-C-Aktuell mit (LLM)-Marker
 ```
 
 **Messzyklus:**
-- **Pro Merge (CI-Gate):** G-RH02/07, G-TEST02/04, G-CQ04, G-SEC01/02, G-K8S04, G-CFG01, G-CI02, G-GIT02, G-SPEC01
-- **Täglich:** G-RH06, G-CI02, G-DB04, G-GIT01, G-CI03, G-FLUX01, G-OBS01, G-CAP01, G-A11Y01, G-FE05, G-SLO01
-- **Wöchentlich:** G-RH01/03, G-TEST01/03, G-SIZE03, G-CI01, G-CD01, G-CQ02/05, G-IMG01, G-K8S03, G-SPEC03, G-GIT03, G-FE03/04, G-DB01, G-DB03, G-DB08, G-DB09, G-DB10, G-SEC06, G-BRAIN15, G-E2E01, G-E2E02, G-OPS01, G-OPS02, G-OPS03
-- **Monatlich/Quartal:** G-DEP02, G-SEC03/04, G-DOC02, G-FE01/02, G-AGENTIC09, G-DB11
-- **Nur lokal (nicht in CI):** G-WT01–G-WT06, G-LLM01–G-LLM05, G-K8S04, G-IF01, G-K3FRESH. Diese Familien messen lokalen Maschinenzustand — Worktrees, Hauptcheckout-Branch, agent-locks, `main`-Divergenz sowie den Betrieb des lokalen LLM-Stacks (Modellserver, Proxy, Loadouts, Units, Backend-Endpunkte); K8S04 braucht das Host-kubectl-Setup, IF01 lokale MCP-Listener, K3FRESH Host-Receipts. Ein CI-Runner hat davon nichts (CI-Sync 42245756361 schrieb K8S04→201/IF01→3/K3FRESH→0 und musste revertiert werden); die Ziele wären dort strukturell falsch. Messort sind `task health:wt` und `task health:llm` (Ziel-IDs aus der Taskfile-Variable `HG_LOCAL_ONLY_GOALS`) sowie ein **nicht failender** Warn-Block in `task freshness:check`, der in CI mit sichtbarer Notiz übersprungen wird. [T002443] [T002442]
+- **Täglich im Nightly (`health-goals.yml`):** G-E2E01, G-CI02, G-CI03, G-SEC06, G-AGENTIC07
+- **Laufend auf dem Host (nicht in CI):** G-WT01–G-WT05, G-LLM01, G-K3FRESH, G-OPS01, G-CJ01, G-CAP01, G-SLO01. Diese Ziele messen Maschinen- und Cluster-Zustand, den ein CI-Runner nicht sieht. Messort sind der Collector (`dotfiles scripts/repo_health_collect.py`), `task health:wt` und `task health:llm` (Ziel-IDs aus `HG_LOCAL_ONLY_GOALS`) sowie ein **nicht failender** Warn-Block in `task freshness:check`. [T002443] [T002442]
 
 
 ---
@@ -813,6 +444,10 @@ Die vollständige Änderungshistorie ab dem Baseline-Stichtag steht in
 > Warum die Trennung: Dieses Dokument ist das **Register** — es sagt, was gilt. Solange es auch
 > die Chronik führte, wuchs es monoton: jeder Fix hängte einen Absatz an, keiner räumte einen ab.
 > Bei der Auslagerung waren es 195 Zeilen Chronik auf 987 Zeilen Datei.
+
+**Baseline-Update 2026-12-24 (Ausdünnung und Härtung):** 16 Ziele bleiben. Schwellen auf Ist plus
+Reserve: G-E2E01 50 → 90 %, G-CI03 12 → 8 min. G-OPS01, G-CJ01, G-CAP01 und G-SLO01 misst nur noch
+der Host. Der Nightly bricht ab, wenn eines seiner Ziele nicht messbar ist.
 
 **Baseline-Update 2026-08-19 (Hygiene-Run — A/B-Ziele bereinigt):**
 8 Prio-B-Ziele erreichten ihr Target und wurden nach Prio C verschoben: G-E2E02 (E2E-Testdaten-Leak),

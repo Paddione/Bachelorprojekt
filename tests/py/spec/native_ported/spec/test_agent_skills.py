@@ -102,27 +102,10 @@ def test_every_active_project_owned_skill_has_a_description_in_its_frontmatter(r
             pytest.fail(f"no description: {d}")
 
 
-def test_no_project_owned_skill_md_exceeds_the_g_agentic09_limit(run_cmd, repo_root):
-    lines = _read(repo_root / "scripts/health-goals-check.sh").splitlines()
-    block, in_block = [], False
-    for line in lines:
-        if not in_block and line.startswith("row gate G-AGENTIC09 "):
-            in_block = True
-        if in_block:
-            block.append(line)
-            if line.startswith(')"'):
-                break
-    limit = ""
-    for line in block:
-        m = re.search(r'.*SKILL\.md"\)" -gt ([0-9]+).*', line)
-        if m:
-            limit = m.group(1)
-            break
-    assert re.fullmatch(r"[0-9]+", limit), f"G-AGENTIC09-Schwelle nicht lesbar: '{limit}'"
-    limit_n = int(limit)
+def test_no_project_owned_skill_md_exceeds_400_lines(run_cmd, repo_root):
     for d in _project_owned_skills(run_cmd, repo_root):
         n = _read(repo_root / ".opencode/skills" / d / "SKILL.md").count("\n")
-        assert n <= limit_n, f"{d} has {n} lines (limit {limit})"
+        assert n <= 400, f"{d} has {n} lines (limit 400)"
 
 
 def test_every_skill_frontmatter_parses_as_yaml_and_declares_a_name(repo_root):

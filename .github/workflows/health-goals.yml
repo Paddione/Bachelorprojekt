@@ -78,19 +78,13 @@ jobs:
       - name: Install root npm deps
         run: npm ci
 
-      - name: Install pinned browser and Lighthouse
-        run: |
-          npx playwright install --with-deps chromium || echo "::warning::browser installation failed; browser audits may remain unknown"
-          timeout 60 npx --yes lighthouse@12.8.2 --version || echo "::warning::Lighthouse setup failed; performance audits may remain unknown"
-
       - uses: arduino/setup-task@bfe25a35f5c1f609e1d6153197b3b42a04ae054c  # v3.0.0
         with:
           version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # The DB/cluster goals (G-DB*, G-OPS*) reach the live cluster. Without a
-      # kubeconfig every db_scalar call returns the "-" sentinel and the goal is
-      # skipped — safe, but it would leave those values permanently stale.
+      # Only the database persistence step below needs the cluster. Goals about the
+      # running cluster are measured on the host (HG_LOCAL_ONLY_GOALS).
       - name: Set up kubectl + fleet kubeconfig
         env:
           KUBECONFIG_DATA: ${{ secrets.FLEET_KUBECONFIG }}
@@ -114,8 +108,7 @@ jobs:
       # A configured but unreachable API server makes every kubectl call without
       # --request-timeout hang until the TCP timeout. Since the fleet cluster went
       # away (2026-10-22) that pushed every run past timeout-minutes (cancelled).
-      # Unreachable => drop the kubeconfig so cluster goals fail fast to the "-"
-      # sentinel (n/a, not a violation) and the rest of the scan still lands.
+      # Unreachable => drop the kubeconfig; the scan itself does not need it.
       - name: "Probe: fleet API reachable, else drop kubeconfig"
         id: fleet
         run: |
@@ -123,36 +116,9 @@ jobs:
             echo "fleet API reachable"
             echo "reachable=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::fleet API unreachable; cluster-dependent goals stay unknown this run"
+            echo "::warning::fleet API unreachable; measurements are not persisted to the database"
             rm -f ~/.kube/config
             echo "reachable=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      # env:validate (part of the non-fast measurement path) reads the git-crypt'd
-      # secret files, which stay encrypted on a CI runner. Same treatment as in
-      # freshness-regen.yml. These files are never staged below.
-      - name: Create CI dummy secrets
-        run: bash scripts/ci-dummy-secrets.sh
-
-      - name: Collect machine-readable browser measurements
-        run: |
-          mkdir -p "${RUNNER_TEMP}/health-goals"
-          if ! node scripts/lib/runtime-browser-audit.mjs "${RUNNER_TEMP}/health-goals/axe.json"; then
-            rm -f "${RUNNER_TEMP}/health-goals/axe.json"
-            echo "::warning::browser accessibility audit failed; its goals remain unknown"
-          fi
-          # mentolder liegt im Gekko-Repo (extern) — Lighthouse misst nur noch korczewski.
-          report="${RUNNER_TEMP}/health-goals/lh-korczewski.json"
-          if ! timeout 120 npx --yes lighthouse@12.8.2 "https://web.korczewski.de" --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path="$report"; then
-            rm -f "$report"
-            echo "::warning::Lighthouse audit failed for korczewski; its goals remain unknown"
-          fi
-          if jq -e '.categories.performance.score | numbers' "${RUNNER_TEMP}/health-goals/lh-korczewski.json" >/dev/null 2>&1; then
-            jq -n --slurpfile korczewski "${RUNNER_TEMP}/health-goals/lh-korczewski.json" \
-              '{reports:{korczewski:$korczewski[0]}}' > "${RUNNER_TEMP}/health-goals/lighthouse.json"
-          else
-            rm -f "${RUNNER_TEMP}/health-goals/lighthouse.json"
-            echo "::warning::Lighthouse reports incomplete or invalid; performance goals remain unknown"
           fi
 
       # Install Trivy (G-SEC06) — same pinned action as ci.yml [T002754]. Without it
@@ -164,47 +130,20 @@ jobs:
       - name: Warm Trivy vulnerability DB (G-SEC06)
         run: |
           timeout 300 trivy image --download-db-only --quiet || echo "::warning::trivy DB prewarm failed, G-SEC06 may skip"
-      # --full, never --fast: db_scalar() opens with
-      #   [ "$FAST" = 1 ] && { echo "-"; return; }
-      # so --fast would silently skip every database goal and leave its documented
-      # value untouched. Measurements that genuinely cannot run still return the "-"
-      # sentinel, and row() drops those before they reach HG_VALUES_FILE — a failed
-      # measurement can never write a false "green".
+
+      # --full, never --fast: --fast skips every network measurement. A measurement
+      # that cannot run returns the "-" sentinel and never reaches HG_VALUES_FILE.
       - name: Measure health goals
         id: measure
         env:
           # Via env: rather than inline ${{ }} — keeps the dispatch input out of the
           # shell command string (workflow-injection hardening).
           DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
-          # Fleet-Erreichbarkeit ebenfalls via env: das run-Skript wird von
-          # test_nightly_persistence.py direkt mit bash ausgefuehrt — ein
-          # inline-${{ }} wuerde dort als bad substitution scheitern.
-          FLEET_REACHABLE: ${{ steps.fleet.outputs.reachable }}
           GH_TOKEN: ${{ secrets.GH_PAT }}
-          HG_AXE_INPUT: ${{ runner.temp }}/health-goals/axe.json
-          HG_LIGHTHOUSE_INPUT: ${{ runner.temp }}/health-goals/lighthouse.json
         run: |
-          # Prometheus lebte auf fleet (2026-10-22 abgebaut) — ohne erreichbaren
-          # fleet-API gibt es keinen Port-Forward und damit keine Prometheus-Basis;
-          # die abhängigen Ziele (G-OBS01/G-CAP01/G-SLO01) bleiben per Fail-closed
-          # auf unknown. Nur warnen, wenn fleet erreichbar ist, Prometheus aber
-          # trotzdem nicht antwortet (echtes Signal statt erwartetem Zustand).
-          unset HG_PROMETHEUS_URL
-          if [[ "${FLEET_REACHABLE:-false}" == "true" ]]; then
-            kubectl -n monitoring --context fleet port-forward svc/monitoring-prometheus 19090:9090 >"${RUNNER_TEMP}/prometheus-port-forward.log" 2>&1 &
-            pf_pid=$!
-            trap 'kill "$pf_pid" 2>/dev/null || true' EXIT
-            for _ in {1..20}; do curl -fsS http://127.0.0.1:19090/-/ready >/dev/null 2>&1 && break; sleep 1; done
-            if curl -fsS http://127.0.0.1:19090/-/ready >/dev/null 2>&1; then
-              export HG_PROMETHEUS_URL=http://127.0.0.1:19090
-            else
-              echo "::warning::Prometheus is unavailable; only its dependent goals remain unknown"
-            fi
-          else
-            echo "::notice::Prometheus-Skip: fleet unerreichbar (2026-10-22 abgebaut, kein Prometheus auf devmesh) — abhängige Ziele bleiben unknown"
-          fi
           # One completed scan feeds both the authored artifact and PostgreSQL.
           # Local host/worktree goals have no observable basis on this runner.
+          mkdir -p "${RUNNER_TEMP}/health-goals"
           only_ids="$(python3 scripts/lib/health_goals_record.py ids components/website/src/lib/sdlc/goals-data.generated.json Taskfile.yml | paste -sd, -)"
           export HG_VALUES_FILE="${RUNNER_TEMP}/health-goals/values.txt"
           export HG_RUN_COMPLETE_FILE="${RUNNER_TEMP}/health-goals/complete.txt"
@@ -214,6 +153,13 @@ jobs:
           bash scripts/health-goals-check.sh --quiet "--only=$only_ids" || check_status=$?
           if [[ "$check_status" -gt 1 || "$(cat "$HG_RUN_COMPLETE_FILE")" != complete ]]; then
             echo "ERROR: measurement did not complete (exit $check_status)" >&2
+            exit 1
+          fi
+          # Jedes dieser Ziele ist hier messbar. Fehlt eines, bliebe sein alter Wert mit
+          # neuem Messdatum stehen — deshalb Abbruch statt Teilergebnis.
+          missing="$(comm -23 <(tr ',' '\n' <<<"$only_ids" | sort) <(cut -d' ' -f1 "$HG_VALUES_FILE" | sort) | paste -sd' ' -)"
+          if [[ -n "$missing" ]]; then
+            echo "::error::Nicht gemessen: $missing"
             exit 1
           fi
           if [[ "$DRY_RUN" == "1" ]]; then

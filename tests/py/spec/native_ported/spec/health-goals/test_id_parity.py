@@ -32,11 +32,9 @@ def test_id_extraktion_findet_die_bekannten_anker_in_beiden_quellen_positiv_anke
     goals_md, check_sh = paths
     doc = _documented_ids(goals_md)
     meas = _measured_ids(check_sh)
-    assert len(doc) > 50
-    assert len(meas) > 50
-    assert "G-RH01" in doc
-    assert "G-RH01" in meas
-    for anchor in ("G-K8S01", "G-E2E01"):
+    assert len(doc) >= 10
+    assert len(meas) >= 10
+    for anchor in ("G-SEC06", "G-CI02", "G-E2E01"):
         assert anchor in doc
         assert anchor in meas
 
@@ -85,6 +83,6 @@ def test_kein_ziel_steht_gleichzeitig_als_h2_sektion_und_als_prio_c_tabellenzeil
     h2 = set(re.findall(r"^## (G-[A-Z0-9]+)", text, re.M))
     prio_c = set(re.findall(r"^\| \*\*(G-[A-Z0-9]+)\*\*", text, re.M))
     assert len(h2) >= 5
-    assert len(prio_c) >= 20
+    assert len(prio_c) >= 3
     dup = sorted(h2 & prio_c)
     assert not dup, "Doppelt geführt (H2-Sektion UND Prio-C-Zeile): " + ", ".join(dup)

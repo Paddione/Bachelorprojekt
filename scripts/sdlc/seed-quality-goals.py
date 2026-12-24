@@ -60,7 +60,7 @@ def historical_measurement_sql(g: dict) -> str | None:
     measured_at = hgr.iso_timestamp(g.get("measured_at"))
     if current is None or measured_at is None:
         return None
-    status = hgr.evaluate(current, g.get("target"), g.get("baseline"), direction=g.get("direction"))
+    status = hgr.evaluate(current, g.get("target"), direction=g.get("direction"))
     details = {"source": "seed", "origin": g.get("source")}
     gid, value, ts = hgr.sql_text(hgr.goal_id(g["id"])), hgr.sql_number(current), hgr.sql_text(measured_at)
     return f"""

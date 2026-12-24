@@ -15,8 +15,8 @@
 #        ... --values-file <values> --complete-file <marker>  (vorhandenes Messpaket übernehmen)
 #
 # stdout: JSON-Array, ein Objekt je ANGEFORDERTER ID, Reihenfolge wie übergeben:
-#   [{"id":"G-CQ06","measurable":true,"actual":0,"cmp":"le","target":1},
-#    {"id":"G-IF01","measurable":false}]
+#   [{"id":"G-SEC06","measurable":true,"actual":2,"cmp":"le","target":2},
+#    {"id":"G-CAP01","measurable":false}]
 #
 # Exit-Codes:
 #   0  Messlauf durchgeführt (auch wenn einzelne Ziele nicht messbar waren)

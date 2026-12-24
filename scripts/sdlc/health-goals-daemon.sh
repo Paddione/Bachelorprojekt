@@ -70,8 +70,7 @@ if ! bash "${REPO_ROOT}/scripts/health-goals-scan.sh" "${SCAN_CLI[@]}" > "$TMP_O
   exit 1
 fi
 
-python3 "${REPO_ROOT}/scripts/lib/health_goals_record.py" daemon-sql "$TMP_OUT" "$GIT_SHA" "$GIT_BRANCH" \
-  "${REPO_ROOT}/components/website/src/lib/sdlc/goals-data.generated.json" > "$TMP_SQL"
+python3 "${REPO_ROOT}/scripts/lib/health_goals_record.py" daemon-sql "$TMP_OUT" "$GIT_SHA" "$GIT_BRANCH" > "$TMP_SQL"
 
 if [[ ! -s "$TMP_SQL" ]]; then
   echo "No measurements returned by the scanner — nothing recorded."

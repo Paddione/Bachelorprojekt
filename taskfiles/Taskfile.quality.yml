@@ -352,14 +352,14 @@ tasks:
       - bash scripts/health-goals-check.sh {{.CLI_ARGS}}
 
   health:wt:
-    desc: "Ampel-Report NUR der lokal messbaren Ziele (HG_LOCAL_ONLY_GOALS — Worktree-/Session-Hygiene G-WT* + LLM-Stack G-LLM*, T002442/T002443). Laeuft nicht in CI, siehe freshness:check."
+    desc: "Ampel-Report NUR der lokal messbaren Ziele (HG_LOCAL_ONLY_GOALS — Worktree-/Session-Hygiene, LLM-Stack, devmesh-Betrieb, T002442/T002443). Laeuft nicht in CI, siehe freshness:check."
     cmds:
       - bash scripts/health-goals-check.sh --fast --only={{.HG_LOCAL_ONLY_GOALS}} {{.CLI_ARGS}}
 
   health:llm:
-    desc: "Ampel-Report NUR der lokal messbaren LLM-Stack-Ziele (G-LLM01..G-LLM05, T002442). Laeuft nicht in CI, siehe freshness:check."
+    desc: "Ampel-Report NUR der lokal messbaren LLM-Stack-Ziele (G-LLM01, T002442). Laeuft nicht in CI, siehe freshness:check."
     cmds:
-      - bash scripts/health-goals-check.sh --fast --only=G-LLM01,G-LLM02,G-LLM03,G-LLM04,G-LLM05 {{.CLI_ARGS}}
+      - bash scripts/health-goals-check.sh --fast --only=G-LLM01 {{.CLI_ARGS}}
 
   health:goals:update:
     desc: "Schreibt frisch gemessene Werte in die Aktuell-Spalte der Prio-C-Tabelle (Green Gates) und in die Baseline-Ketten der Prio-A/B-Meta-Zeilen von .claude/lib/goals.md (Prio-C-Tabelle + Baseline-Kette, gekappt auf 5 Pfeile). Freitextige Policy-Abschnitte bleiben unangetastet. Flags nach --, z.B. task health:goals:update -- --dry-run"

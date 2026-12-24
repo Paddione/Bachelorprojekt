@@ -14,7 +14,7 @@
 #   --strict   auch verfehlte TARGETs ⇒ exit 1
 #   --fast     überspringt langsame Checks (task env:validate, kustomize-Parse)
 #   --quiet    nur die Zusammenfassung
-#   --only=…   nur die genannten Ziel-IDs prüfen (kommagetrennt, z.B. --only=G-RH01,G-CQ02)
+#   --only=…   nur die genannten Ziel-IDs prüfen (kommagetrennt, z.B. --only=G-CI02,G-SEC06)
 #
 # HG_RUN_COMPLETE_FILE=<path>  wenn gesetzt, wird nach dem letzten Messlauf "complete" geschrieben
 #                        (nur ein vollständig durchgelaufener Lauf ist ein gültiges Messpaket)
@@ -97,102 +97,13 @@ row() {
   [ "$QUIET" = 0 ] && printf "  %b %-9s %-22s %s\n" "$icon" "$id" "$valstr" "$desc"
 }
 
-# ── Mess-Helfer (alle read-only) ───────────────────────────────────────────────
-n_baseline_gate() { # $1=S1|S2|S3|S4|ALL
-  python3 - "$1" <<'PY' 2>/dev/null || echo "-"
-import json,sys
-g=sys.argv[1]; d=json.load(open('docs/code-quality/baseline.json'))
-print(len(d) if g=='ALL' else sum(1 for v in d.values() if v.get('gate')==g))
-PY
-}
-count() { grep -rEn "$1" $2 --include="*.ts" --include="*.svelte" --include="*.astro" 2>/dev/null | grep -v 'goals-data\.ts' | wc -l | tr -d ' '; }
-# Projekteigene Skill-Verzeichnisse = getrackt minus Vendor-Sektion in OVERVIEW.md (T002303).
-# Upstream-gepflegte Skills sind ausgenommen: eine Änderung dort kollidiert beim nächsten Sync.
-# Fehlt der Marker-Block, ist die Vendor-Liste leer und ALLE Skills gelten als projekteigen —
-# das Gate wird dann strenger, nie schwächer.
-project_owned_skills() { # gibt Verzeichnisnamen relativ zu .opencode/skills aus (SSOT: agentic-resources-Repo, lokal materialisiert)
-  local vendor; vendor=$(sed -n '/<!-- vendor-skills:begin -->/,/<!-- vendor-skills:end -->/p' \
-    .opencode/skills/OVERVIEW.md 2>/dev/null | grep -oE '^\| `[a-z0-9/-]+`' | tr -d '|` ')
-  local f d
-  # On-disk statt git ls-files: Skills sind untracked Symlinks ins Repo.
-  for f in .opencode/skills/*/SKILL.md; do
-    [ -f "$f" ] || continue
-    d="${f#.opencode/skills/}"; d="${d%/SKILL.md}"
-    printf '%s\n' "$vendor" | grep -qx "$d" || echo "$d"
-  done
-}
-mcp_servers() { python3 - "$1" <<'PY' 2>/dev/null || true
-import json,re,sys
-s=open(sys.argv[1]).read(); s=re.sub(r'^\s*//.*$','',s,flags=re.M); s=re.sub(r',(\s*[}\]])',r'\1',s)
-d=json.loads(s); k='mcpServers' if 'mcpServers' in d else 'mcp'
-print('\n'.join(sorted(d.get(k,{}).keys())))
-PY
-}
-
-# ── Positiv-Anker (T002356-M1 / T002442-Muster) ────────────────────────────────
-# Fehlende Mess-Basis ⇒ "-" (SKIP/n/a), NIE 0 — eine nicht durchgeführte Messung darf
-# nie als erreicht zählen. Werden ausschliesslich in $(...)-Substitutionen gerufen;
-# `exit 0` beendet dort nur die Subshell, das Hauptskript läuft weiter.
-# anchor_dir: mindestens EINES der Verzeichnisse muss existieren (Varargs).
-anchor_dir() { local d; for d in "$@"; do [ -d "$d" ] && return 0; done; echo -; exit 0; }
-anchor_file() { [ -f "$1" ] || { echo -; exit 0; }; }
-anchor_ref() { git rev-parse --verify --quiet "$1" >/dev/null 2>&1 || { echo -; exit 0; }; }
-
 [ "$QUIET" = 0 ] && printf "%sRepository-Health — reproduzierbare Ziele (.claude/lib/goals.md)%s\n\n" "$C_B" "$C_X"
 
 # ── GATES (müssen grün sein) ───────────────────────────────────────────────────
 [ "$QUIET" = 0 ] && printf "%sGATES (Policy/Halten)%s\n" "$C_B" "$C_X"
-
-row gate G-RH02 "$(anchor_dir components/website/src; count '@ts-ignore|@ts-expect-error' components/website/src)" eq 0 "TypeScript-Suppressionen"
-row gate G-TEST02 "$(anchor_dir components/website/src; grep -rnE '\.only\b' components/website/src --include='*.test.ts' --include='*.test.tsx' --include='*.test.svelte' 2>/dev/null | wc -l | tr -d ' ')" eq 0 "Vitest .only (Suiten-Killer)"
-# Target ≤4 deckt die bekannten Tooling-/Format-False-Positives ab (z.B. XXX-XXX Session-Code);
-# ein echt neuer FIXME/HACK/XXX schiebt über die Schwelle → rot (kein Netto-Zuwachs).
-row gate G-CQ04 "$(grep -rnE '\b(FIXME|HACK|XXX)\b' --include='*.ts' --include='*.svelte' --include='*.astro' --include='*.sh' --include='*.js' --include='*.mjs' components/website/src scripts tests k3d 2>/dev/null | grep -vE 'node_modules|/dist/|plan-lint.sh|plan-qa-check.sh' | wc -l | tr -d ' ')" le 4 "FIXME/HACK/XXX (kein Netto-Zuwachs)"
-row gate G-DEP04 "$(c=0; for p in components/website/package.json components/brett/package.json components/mediaviewer-widget/package.json components/studio-server/package.json; do [ -f "$p" ] || continue; v=$(python3 -c "import json;print((json.load(open('$p')).get('engines') or {}).get('node','MISSING'))" 2>/dev/null); [ "$v" != ">=22.13.0" ] && c=$((c+1)); done; echo $c)" eq 0 "package.json ohne engines>=22.13"
-row gate G-SEC01 "$(anchor_dir k3d; grep -rn 'password.*=.*[^$]' k3d/*.yaml 2>/dev/null | grep -iv 'secretKeyRef\|configMapKeyRef\|valueFrom\|KEYCLOAK_ADMIN_PASSWORD\|_PASSWORD}\|getenv(' | grep -iv '^\s*#' | wc -l | tr -d ' ')" eq 0 "Hardcoded Secrets in k3d/*.yaml"
-row gate G-GIT02 "$(anchor_ref origin/main; git log --format=%s --no-merges -30 origin/main 2>/dev/null | grep -vcE '^(feat|fix|chore|docs|refactor|test|ci|build|perf|revert|style)(\(|!|:)')" eq 0 "Non-conventional Commits (letzte 30, ohne Merge)"
-if [ "$FAST" = 0 ] && want G-CFG01 && command -v task >/dev/null 2>&1; then
-  timeout 90 task env:validate:all >/dev/null 2>&1; row gate G-CFG01 "$?" eq 0 "env:validate:all (Schema-Drift)"
-else row gate G-CFG01 "-" eq 0 "env:validate:all (--fast übersprungen)"; fi
-
-row gate G-AGENTIC02 "$(
-  c=0
-  for a in bp-build bp-run bp-ship; do
-    grep -q -- "$a" AGENTS.md || c=$((c+1))
-  done
-  echo $c
-)" eq 0 "AGENTS.md Routing-Tabelle enthält alle 3 bp-*-Agenten"
-row gate G-AGENTIC03 "$(
-  c=0; for f in .claude/agents/*.md; do b=$(basename "$f" .md)
-    nm=$(awk 'BEGIN{f=0}/^---$/{f++;next} f==1&&/^name:/{sub(/^name:[ ]*/,"");print;exit}' "$f")
-    hd=$(awk 'BEGIN{f=0}/^---$/{f++;next} f==1&&/^description:/{print 1;exit}' "$f")
-    { [ "$nm" = "$b" ] && [ -n "$hd" ]; } || c=$((c+1)); done; echo $c
-)" eq 0 "Agent-Frontmatter (name=Dateiname + description)"
-row gate G-AGENTIC04 "$(
-  blk="$(awk '/^  test:changed:/{f=1} f&&/^  [a-z][a-z0-9-]*:/&&!/test:changed:/{exit} f' taskfiles/Taskfile.test.yml)"
-  m=0
-  echo "$blk" | grep -qE '\.claude/agents/' || m=$((m+1))
-  echo "$blk" | grep -q  'AGENTS'           || m=$((m+1))
-  echo "$blk" | grep -q  'agent-library'    || m=$((m+1))
-  echo $m
-)" eq 0 "test:changed Agents-Bucket-Erreichbarkeit"
-row gate G-AGENTIC05 "$(
-  count=$(find .claude/agents -name 'bp-*.md' 2>/dev/null | wc -l)
-  echo $(( count == 3 ? 0 : 1 ))
-)" eq 0 "3 Domain-Agenten unter .claude/agents (bp-*)"
-row gate G-AGENTIC06 "$(
-  # SSOT-Pfad (T900070): .claude/skills/* sind Symlinks — git ls-files fände dort
-  # keine SKILL.md und das Gate wäre vakant (0=0). Gezählt wird die SSOT.
-  claimed=$(grep -oE '[0-9]+ materialisierte Skills' .opencode/skills/OVERVIEW.md | head -1 | grep -oE '^[0-9]+')
-  # nur materialisierte SKILL.md zählen (Links ins agentic-resources-Repo) —
-  # lokal via market-cli installierte Skills sind nicht projekt-relevant und
-  # dürfen das Gate nicht kippen (Präzedenz T001783)
-  real=$(find -L .opencode/skills -maxdepth 2 -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')
-  echo $(( claimed>real ? claimed-real : real-claimed ))
-)" eq 0 "OVERVIEW.md Skill-Zähler vs real (Drift, nur materialisierte)"
 row gate G-AGENTIC07 "$(
   c=0
-  # SSOT: agentic-resources-Repo, lokal materialisiert — siehe G-AGENTIC06:
+  # SSOT: agentic-resources-Repo, lokal materialisiert:
   # .claude/skills ist ein Symlink-Spiegel. -R folgt den Skill-Links.
   for f in .opencode/skills/*/SKILL.md; do
     [ -f "$f" ] || continue
@@ -203,168 +114,11 @@ row gate G-AGENTIC07 "$(
     [ "$n" -eq 0 ] && c=$((c+1))
   done; echo $c
 )" eq 0 "Verwaiste aktive Skills (keine Referenzquelle, nur materialisierte)"
-row gate G-AGENTIC08 "$(
-  # Lookbehind verhindert False Positives, wenn "scripts/…" Teil eines längeren,
-  # existierenden Pfads ist (z.B. .opencode/skills/<name>/scripts/foo.py)
-  # Scope: alle .md der projekteigenen Skills (T002303) — vorher nur SKILL.md, wodurch
-  # ausgelagerte references/ ungeprüft blieben. Vendor-Skills bleiben aussen vor, weil ihre
-  # relativen scripts/-Pfade skill-lokal korrekt sind und hier falsch gelesen wuerden.
-  c=0
-  dirs=""; for d in $(project_owned_skills); do dirs="$dirs .opencode/skills/$d"; done
-  dirs="$dirs .opencode/skills/references"
-  for p in $(grep -rhoP '(?<![A-Za-z0-9_./-])scripts/[A-Za-z0-9_./-]+\.(sh|mjs|py)' $dirs --include='*.md' | sort -u); do
-    [ -f "$p" ] || c=$((c+1)); done; echo $c
-)" eq 0 "Tote Script-Pfade in projekteigenen Skill-.md"
-row gate G-AGENTIC09 "$(
-  c=0; for d in $(project_owned_skills); do
-    [ "$(wc -l < ".opencode/skills/$d/SKILL.md")" -gt 400 ] && c=$((c+1)); done; echo $c
-)" eq 0 "Projekteigene SKILL.md >400 Zeilen"
-row gate G-AGENTIC11 "$(
-  claimed=$(grep -h 'opencode runtime registers' AGENTS.md CLAUDE.md | grep -oE '`[a-z][a-z0-9-]*`' | tr -d '`' | sort -u)
-  actual=$(mcp_servers .opencode/opencode.jsonc)
-  comm -3 <(echo "$claimed") <(echo "$actual") | grep -c .
-)" eq 0 "AGENTS.md opencode-Liste vs opencode.jsonc (sym. Diff)"
-row gate G-AGENTIC12 "$(
-  c=0; for s in $(mcp_servers .mcp.json); do
-    grep -q -- "$s" .claude/skills/references/mcp-tool-guide.md || c=$((c+1)); done; echo $c
-)" eq 0 ".mcp.json-Server undokumentiert in mcp-tool-guide"
-row gate G-AGENTIC13 "$(
-  reg=$( { mcp_servers .mcp.json; mcp_servers .opencode/opencode.jsonc; } | sort -u)
-  refs=$(grep -rhoE 'mcp__[a-z0-9-]+__|mcp-[a-z0-9-]+_browser_' .claude/skills --include=SKILL.md \
-         | sed -E 's/^mcp__//; s/__$//; s/_browser_$//' | sort -u)
-  c=0; for s in $refs; do echo "$reg" | grep -qx "$s" || c=$((c+1)); done; echo $c
-)" eq 0 "Tote MCP-Server-Referenzen in SKILL.md"
-row gate G-AGENTIC14 "$(
-  python3 - <<'PY'
-import json,re
-def load(p):
-    s=open(p).read(); s=re.sub(r'^\s*//.*$','',s,flags=re.M); s=re.sub(r',(\s*[}\]])',r'\1',s); d=json.loads(s)
-    return d['mcpServers' if 'mcpServers' in d else 'mcp']
-a=load('.mcp.json'); b=load('.opencode/opencode.jsonc')
-def sig(c):
-    cmd=c.get('command')
-    return c.get('url') or ' '.join((cmd if isinstance(cmd,list) else [cmd or ''])+c.get('args',[]))
-print(sum(1 for k in set(a)&set(b) if sig(a[k])!=sig(b[k])))
-PY
-)" eq 0 ".mcp.json ↔ opencode Parity (gemeinsame Server)"
-want G-AGENTIC17 && row gate G-AGENTIC17 "$(
-  cfg=$(grep -cE '(\.claude/commands|\.opencode/commands)/\*\*/\*\.md' docs/code-quality/gates.yaml)
-  orph=$(node scripts/code-quality/gates/s4-orphans.mjs 2>/dev/null | grep -cE '(^|/)(\.claude/commands|\.opencode/commands)/')
-  if [ "$cfg" -ge 2 ]; then echo "$orph"; else echo 99; fi
-)" le 0 "Command-Orphans via S4 (Config-Guard)"
+want G-CI02 && row gate   G-CI02 "$([ "$FAST" = 1 ] && echo '-' || { o=$(gh_json 60 run list --workflow ci.yml --branch main --limit 5 --json conclusion) && python3 -c "import json,sys; print(sum(1 for x in json.loads(sys.argv[1]) if x.get('conclusion')=='failure')) if sys.argv[1] else print('-')" "$o" 2>/dev/null || echo '-'; })" eq 0 "Rote main-HEAD-Laeufe (letzte 5)"
 
-# ── Brain-Dokumentation — GATES (G-BRAIN15; Ingest retiriert, T900451) ──
-want G-BRAIN15 && row gate G-BRAIN15 "$(
-  bash templates/brain/scripts/lint-frontmatter.sh templates/brain >/dev/null 2>&1 \
-    && bash templates/brain/scripts/lint-wikilinks.sh templates/brain >/dev/null 2>&1; echo $?
-)" eq 0 "Brain-Seed-Template-Lint (frontmatter + wikilinks) grün"
-
-# ── Wissensablage — GATES (G-KNOW, T900995): Registry/Code/ADR statt Prosa-Doku ──
-KG="python3 scripts/lib/knowledge-goals.py"
-row gate G-KNOW02 "$($KG docs-md)" le 375 "Markdown unter docs/ ausser adr/ (kein Netto-Zuwachs; Ratchet 372->374 fuer route-retrieval-benchmark #7103, fritzbox-dns #7109, ->375 fuer docs/generated/README.md als +1 per Eigner-Entscheid 2026-11-06)"
-row gate G-KNOW06 "$($KG adr-edits)" le 11 "ADR-Inhaltsaenderungen nach dem Anlegen (kein Netto-Zuwachs)"
-want G-KNOW07 && row gate G-KNOW07 "$(node scripts/agent-guide/validate.mjs >/dev/null 2>&1; echo $?)" eq 0 "Agent-Registry-Schema valide"
-
-# ── DB-Gesundheit — GATES ──
-# G-DB06 (Orphan-Rows tickets.*) retiriert mit dem Ticket-Retirement (2026-10-14) — Schema dropped.
-want G-DB04 && row gate G-DB04 "$(db_backup_age_h)" le 26 "Backup-Alter (h) seit letztem erfolgr. db-backup-Job — T001738"
-
-# ── Cluster-Runtime — GATES (G-OPS02/03; G-OPS01 ist Prio B → TARGET unten) ──
-want G-OPS02 && row gate G-OPS02 "$(ops_kubectl_count restarts_24h)" le 35 "Container-Restarts <24h (devmesh, beide Brand-Namespaces)"
-want G-OPS03 && row gate G-OPS03 "$(tls_min_days)" ge 14 "Live-TLS-Cert-Restlaufzeit (Tage, min beider Brand-Frontends)"
-
-# ── TARGETS (Reduktionsziele in Arbeit) ────────────────────────────────────────
-[ "$QUIET" = 0 ] && printf "\n%sTARGETS (Reduktion)%s\n" "$C_B" "$C_X"
-
-row target G-CQ05 "$(grep -rnE '\bTODO\b' --include='*.ts' --include='*.svelte' --include='*.astro' --include='*.sh' --include='*.js' --include='*.mjs' components/website/src scripts tests k3d 2>/dev/null | grep -vE 'node_modules|/dist/|plan-lint.sh|plan-qa-check.sh|agent-bench|collect-debug-logs.sh' | wc -l | tr -d ' ')" le 1 "Echte TODO-Marker (kein Netto-Zuwachs)"
-# [T013916] 30 -> 5, Ist 0. Ratchet-Regel: .claude/lib/goals.md §Rueckbau.
-row target G-RH01 "$(n_baseline_gate ALL)" le 5 "Baselined Gate-Violations gesamt"
-row target G-CQ07 "$(n_baseline_gate S2)" le 0  "S2 Import-Zyklen"
-row target G-CQ09 "$(n_baseline_gate S3)" le 2 "S3 hartkodierte Hostnames"   # [T013916] 10 -> 2, Ist 0
-row target G-CQ10 "$(n_baseline_gate S4)" le 4  "S4 verwaiste Scripts/Manifeste"
-row target G-CQ02 "$(anchor_dir components/website/src; grep -rn ': any\|<any>\|as any' components/website/src --include='*.ts' --include='*.svelte' --include='*.astro' 2>/dev/null | wc -l | tr -d ' ')" le 10 "explizite any-Verwendungen"   # [T013916] 280 -> 10, Ist 0
-row target G-FE03 "$(anchor_dir components/website/src; grep -rEn 'console\.(error|warn)' components/website/src --include='*.ts' --include='*.svelte' --include='*.astro' 2>/dev/null | grep -v 'browser-logger\.ts' | grep -v 'logger\.ts' | grep -v 'error-log-store\.ts' | grep -v '\.test\.ts' | wc -l | tr -d ' ')" le 0 "rohe console.error/warn Aufrufe (exkl. browser-logger/logger/error-log-store Selbstschutz-Fallbacks, exkl. Tests) — T001299"
-row target G-FE04 "$(anchor_dir components/website/src; grep -rEn 'console\.(log|debug|info)' components/website/src --include='*.ts' --include='*.svelte' --include='*.astro' 2>/dev/null | grep -v 'browser-logger.ts' | grep -v '\.test\.ts' | wc -l | tr -d ' ')" eq 0 "Stray console.log/debug/info"
-# [T013916] 3000 -> 600: Ist 311, das God-File existiert nicht mehr.
-row target G-SIZE03 "$( [ -f components/website/src/lib/website-db.ts ] && wc -l < components/website/src/lib/website-db.ts | tr -d ' ' || echo - )" le 600 "website-db.ts (Zeilen)"
-row target G-SIZE02 "$(git ls-files VideoVault .opencode | grep -E '\.(ts|tsx|js|mjs|svelte|sh|py)$' | grep -v node_modules | while read -r f; do [ -L "$f" ] || echo "$f"; done | xargs wc -l 2>/dev/null | grep -v ' total$' | awk '$1>1000' | wc -l | tr -d ' ')" le 3 "Großdateien außerhalb Gate-Scope (>1000 Zeilen)"
-# .codebase-memory/graph.db.zst (16.7MB, ehem. PR #2281) ist seit T001717 nicht mehr getrackt
-# (lokal via `task codebase:index` regeneriert, .gitignore) — die frühere Scope-Ausschluss-Policy
-# T001348 ist damit gegenstandslos, da kein >1MB-Binärartefakt mehr im Tree liegt.
-row target G-GIT03 "$(git ls-files -z 2>/dev/null | xargs -0 wc -c 2>/dev/null | grep -v ' total$' | awk '$1>1048576{c++} END{print c+0}')" le 7 "Dateien >1MB (kein LFS)"
-row target G-IMG01 "$(grep -rhE '^[[:space:]]*-?[[:space:]]*image:[[:space:]]+["'"'"']?[A-Za-z0-9$]' --include='*.yaml' --include='*.yml' --exclude='*-rendered.yaml' --exclude='*-rendered.yml' k3d/ prod*/ 2>/dev/null | grep -v '@sha256' | grep -vE '^[[:space:]]*#' | grep -vE 'website|brett|videovault|mediaviewer-widget|WEBSITE_IMAGE|STUDIO_IMAGE|STAGING_IMAGE|paddione' | sed -E 's/.*image:[[:space:]]*//; s/["'"'"']//g; s/[[:space:]]*#.*//' | sort -u | wc -l | tr -d ' ')" le 0 "ungepinnte Fremd-Images (Rendered-Helm-Output ausgenommen: Chart-gebacken)"
-row target G-DOC02 "$(anchor_file CLAUDE.md; wc -l < CLAUDE.md | tr -d ' ')" le 200 "CLAUDE.md Zeilen"
-row target G-AGENTIC01 "$(bash scripts/lib/count-unresolved-agent-tools.sh)" le 0 "tools:-Eintraege, die ins Leere zeigen (leere Aufloesung oder unbekannter MCP-Server)"
-row target G-AGENTIC10 "$(python3 scripts/lib/health-goals-probes.py agentic10 2>/dev/null || echo -)" le 0 "Agenten (.claude/agents) ohne dispatchende Skill (agent:-Frontmatter) — T016657"
-row target G-KNOW01 "$($KG docs-only)" le 0 "Registry-Regeln nur dokumentiert (enforced_by: docs-only)"
-row target G-KNOW03 "$($KG dangling)" le 0 "Registry-Verweise (enforced_by/where) ohne existierenden Pfad"
-row target G-KNOW04 "$($KG docs-md)" le 375 "Markdown unter docs/ ausser adr/ (Sperrklinke: kein Netto-Zuwachs; Target sinkt mit jedem Abbau, T900995; 374->375 fuer docs/generated/README.md als +1 per Eigner-Entscheid 2026-11-06)"
-row target G-KNOW05 "$($KG agent-ctx-bytes)" le 47827 "Bytes aller AGENTS.md/CLAUDE.md (Sperrklinke: kein Netto-Zuwachs; Target sinkt mit jedem Abbau, T900995)"
-row target G-DOC03 "$(c=0; for d in components/website scripts tests k3d; do ls "$d"/README* >/dev/null 2>&1 && c=$((c+1)); done; echo $c)" ge 4 "README-Index Hauptverzeichnisse"
-row target G-SEC05 "$(anchor_ref main; sec05_unsigned)" le 12 "unsignierte Commits (letzte 50; adjusted: ohne freshness-Bot)"
-
-# G-TEST05 — Vitest Line-Coverage (components/website/src/lib ≥ 60 %)
-if [ "$FAST" = 0 ] && want G-TEST05 && command -v pnpm >/dev/null 2>&1; then
-  (cd components/website && pnpm exec vitest run --coverage --testTimeout=10000 2>/dev/null) >/dev/null 2>&1
-  _cov_pct=$(jq -r '.total.lines.pct // empty' components/website/coverage/coverage-summary.json 2>/dev/null || echo "-")
-  _cov_int=$(echo "$_cov_pct" | awk -F'.' '{if ($1~/^[0-9]+$/) print int($1); else print "-"}')
-  row target G-TEST05 "$_cov_int" ge 60 "Vitest Line-Coverage components/website/src/lib"
-else
-  row target G-TEST05 "-" ge 60 "Vitest Line-Coverage components/website/src/lib (--fast übersprungen)"
-fi
-
-# ── DB-Gesundheit — TARGETS ──
-want G-DB01 && row target G-DB01 "$(db_scalar "WITH fk AS (
-    SELECT c.conrelid AS relid, c.conkey[1] AS col FROM pg_constraint c
-    JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace
-    WHERE c.contype='f' AND n.nspname NOT IN ('pg_catalog','information_schema') AND array_length(c.conkey,1)=1),
-  idx AS (SELECT i.indrelid AS relid, i.indkey[0] AS col FROM pg_index i)
-  SELECT count(*) FROM (SELECT relid,col FROM fk EXCEPT SELECT relid,col FROM idx) x;")" le 0 "FK-Spalten ohne Index"
-want G-DB03 && row target G-DB03 "$(db_scalar "SELECT
-    (SELECT count(DISTINCT c.table_schema||'.'||c.table_name) FROM information_schema.columns c
-       JOIN information_schema.tables t ON t.table_schema=c.table_schema AND t.table_name=c.table_name
-       WHERE c.column_name='brand' AND c.table_schema NOT IN ('pg_catalog','information_schema') AND t.table_type='BASE TABLE')
-  - (SELECT count(DISTINCT conrelid) FROM pg_constraint
-       WHERE contype='c' AND pg_get_constraintdef(oid) ILIKE '%brand%' AND pg_get_constraintdef(oid) ILIKE '%mentolder%');")" le 0 "brand-Spalten ohne CHECK-Constraint (messen; VIEWs ausgeschlossen T001906)"
-want G-DB08 && row target G-DB08 "$(db_scalar "SELECT count(*) FROM pg_stat_user_tables
-    WHERE n_live_tup>10000 AND seq_scan>0
-      AND (seq_scan::numeric/NULLIF(seq_scan+idx_scan,0))>0.05;")" le 3 "Tabellen >10k Rows mit Seq-Scan-Anteil >5% (messen)"
-want G-DB09 && row target G-DB09 "$(db_scalar "SELECT count(*) FROM pg_stat_statements WHERE mean_exec_time > 1000 AND query NOT ILIKE 'COPY %' AND query NOT ILIKE 'CREATE INDEX%'")" le 0 "Slow Queries in pg_stat_statements (mean_exec_time > 1s, exkl. Backup-COPY T001926 + einmalige CREATE INDEX-DDL T002095)"
-want G-DB10 && row target G-DB10 "$(db_scalar "SELECT count(*) FROM pg_stat_user_indexes s JOIN pg_index i ON i.indexrelid = s.indexrelid WHERE s.idx_scan = 0 AND i.indisready AND NOT i.indisprimary AND NOT i.indisunique AND s.indexrelid NOT IN (SELECT conindid FROM pg_constraint WHERE contype='u')")" le 0 "Unused Indexes (idx_scan=0, exkl. PK/Unique; JOIN pg_index + NOT indisunique per goals.md-Methodenkorrektur)"
-want G-DB11 && row target G-DB11 "$(restore_verify_age_d)" le 30 "Tage seit letztem erfolgreichem Restore-Verify (recovery-verify-status)"
-
-# ── E2E-/OPS-TARGETS (T002063) ──
-want G-E2E01 && row target G-E2E01 "$(e2e_success_rate)" ge 50 "Nightly-E2E-Erfolgsrate e2e.yml (%, letzte 14 Läufe)"
-want G-E2E02 && row target G-E2E02 "$(db_scalar "SELECT COALESCE(sum((xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM %I.%I WHERE is_test_data', c.table_schema, c.table_name), false, true, '')))[1]::text::int), 0) FROM information_schema.columns c JOIN information_schema.tables t ON t.table_schema=c.table_schema AND t.table_name=c.table_name WHERE c.column_name='is_test_data' AND t.table_type='BASE TABLE'")" eq 0 "E2E-Testdaten-Leak (is_test_data=true Rows, Brand-DB via HG_DB_NS)"
-want G-OPS01 && row target G-OPS01 "$(ops_kubectl_count not_ready)" le 0 "Pods nicht Running/Ready, exkl. Job-Pods (devmesh, beide Brand-Namespaces)"
-want G-FLUX01 && row target G-FLUX01 "$(runtime_measure flux)" le 0 "Flux-Ressourcen nicht Ready, suspendiert oder generation-stale"
-# File-Evidenz ohne Prometheus (Eigner-Entscheid OBS01/CAP01/SLO01): lokal/devmesh ohne
-# HG_PROMETHEUS_URL erzeugen die Produzenten Ablauf-Artefakte; in CI (GITHUB_ACTIONS)
-# bleibt das Verhalten unveraendert (n/a erwartet). FAST=1 tastet nichts an.
-if [ -z "${HG_PROMETHEUS_URL:-}" ] && [ -z "${GITHUB_ACTIONS:-}" ] && [ "${FAST:-0}" != 1 ]; then
-  OBS_EVIDENCE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/obs-evidence"
-  mkdir -p "$OBS_EVIDENCE_DIR" 2>/dev/null || true
-  if [ -z "${HG_SCRAPE_INPUT:-}" ] && bash scripts/lib/obs-file-evidence.sh scrape \
-      --targets scripts/lib/obs-targets.json --out "$OBS_EVIDENCE_DIR/scrape.json" >/dev/null 2>&1; then
-    export HG_SCRAPE_INPUT="$OBS_EVIDENCE_DIR/scrape.json"
-  fi
-  if [ -z "${HG_CAPACITY_INPUT:-}" ] && bash scripts/lib/obs-file-evidence.sh capacity \
-      --out "$OBS_EVIDENCE_DIR/capacity.json" >/dev/null 2>&1; then
-    export HG_CAPACITY_INPUT="$OBS_EVIDENCE_DIR/capacity.json"
-  fi
-  if bash scripts/lib/obs-file-evidence.sh slo-append \
-      --log "$OBS_EVIDENCE_DIR/slo.jsonl" >/dev/null 2>&1; then
-    if [ -z "${HG_SLO_INPUT:-}" ] && bash scripts/lib/obs-file-evidence.sh slo-window \
-        --log "$OBS_EVIDENCE_DIR/slo.jsonl" --out "$OBS_EVIDENCE_DIR/slo.json" >/dev/null 2>&1; then
-      export HG_SLO_INPUT="$OBS_EVIDENCE_DIR/slo.json"
-    fi
-  fi
-fi
-want G-OBS01 && row target G-OBS01 "$(runtime_measure scrape)" le 0 "Aktive Prometheus-Scrape-Targets down"
-want G-CAP01 && row target G-CAP01 "$(runtime_measure capacity)" le 0 "Produktive PVCs mit weniger als 20% freiem Speicher"
-want G-SLO01 && row target G-SLO01 "$(runtime_measure slo)" ge 995 "7-Tage-Verfügbarkeit beider Brand-Health-Endpunkte (Promille)"
-
-# ── CI-TARGETS ──
+# ── TARGETS ────────────────────────────────────────────────────────────────────
+[ "$QUIET" = 0 ] && printf "\n%sTARGETS%s\n" "$C_B" "$C_X"
+want G-E2E01 && row target G-E2E01 "$(e2e_success_rate)" ge 90 "Nightly-E2E-Erfolgsrate e2e.yml (%, letzte 14 Läufe)"
 want G-CI03 && row target G-CI03 "$(
   if [ "$FAST" = 1 ]; then echo "-"; else
     # gh-axi hat kein --json-Pendant fuer `run list` (nur --fields) — hier bewusst `gh` direkt,
@@ -382,164 +136,33 @@ durations.sort(); p95=durations[int((len(durations)-1)*0.95)] if durations else 
 " 2>/dev/null || echo "-"
     fi
   fi
-)" le 12 "CI Pipeline p95 Duration (min, letzte 20 Runs auf main)"
+)" le 8 "CI Pipeline p95 Duration (min, letzte 20 Runs auf main)"
 
-# ── SEC-TARGETS ──
+# G-SEC06 läuft im Nightly; lokal nur mit installiertem Trivy.
 if [ "$FAST" = 0 ] && command -v trivy >/dev/null 2>&1; then
   want G-SEC06 && row target G-SEC06 "$(trivy_image_cves)" le 2 "CRITICAL CVEs gepinnter Images (trivy-scan.sh, ignore-unfixed)"
 else
   row target G-SEC06 "-" le 2 "Container CVEs (erfordert Trivy — nicht messbar)"
 fi
 
-# ── FE-TARGETS ──
-want G-A11Y01 && row target G-A11Y01 "$(runtime_measure axe)" le 0 "Critical/serious axe-Verstöße auf kanonischen Routen (korczewski, massage)"
-want G-FE05 && row target G-FE05 "$(runtime_measure lighthouse)" ge 90 "Lighthouse-JSON Performance Score (korczewski)"
-
-# ── IF-TARGETS (T002441: Schnittstellen- und API-Drift) ──
-# Der Prober meldet einen Strukturbruch (leere Kandidatenmenge) als Verletzung
-# statt als '-'. Kein '|| echo "-"' hier: ein Fehlschlag DIESES Aufrufs waere ein
-# Defekt der Messung, kein "nicht messbar" [T002648].
-row target G-IF01 "$(python3 scripts/lib/mcp-endpoint-probe.py)" le 0 "MCP-Endpunkte ohne Listener (Registry vs TCP)"
-
-# K3-Codegraph-Ziele [T002430]: Frische aus den cbm-freshness Receipts und
-# Projekt-Praesenz im Index. Bewusst `target` (gelb) statt `gate`: eine
-# veraltete Index-Infrastruktur ist ein Betriebszustand, keine Codequalitaets-
-# Regression — aber nie unsichtbar (Fail-closed, 0 = nicht gruen).
-want G-K3FRESH && row target G-K3FRESH "$(k3_freshness_flag)" eq 1 "K3-Index frisch laut cbm-freshness-Receipts"
-want G-K3PROJ && row target G-K3PROJ "$(k3_project_flag)" eq 1 "K3-Projekt im Codebase-Memory-Index (ready, nodes/edges > 0)"
-
-want G-IF02 && row target G-IF02 "$(python3 scripts/lib/health-goals-probes.py if02 2>/dev/null || echo -)" le 0 "Stille Degradation (catch ohne Log und ohne Rethrow in Schnittstellen) — T016657"
-
-want G-IF03 && row target G-IF03 "$(kubectl get pods -n workspace --context "${HG_OPS_CTX:-devmesh}" -o json 2>/dev/null \
-  | python3 -c "
-import json, sys, yaml
-try:
-    pods = json.load(sys.stdin)['items']
-    with open('docs/agent-guide/registry/mcp.yaml') as f:
-        servers = yaml.safe_load(f).get('servers', [])
-    if not pods: print('-'); exit(0)
-    cluster_ports = set()
-    for p in pods:
-        for c in p['spec'].get('containers', []):
-            for port in c.get('ports', []):
-                cluster_ports.add(port.get('containerPort'))
-    registry_ports = set()
-    for s in servers:
-        env = s.get('env', {})
-        port = env.get('PORT') or env.get('MCP_PORT')
-        if port: registry_ports.add(int(port))
-    print(len(registry_ports - cluster_ports))
-except: print('-')
-" 2>/dev/null || echo "-")" le 0 "Konfig-Drift MCP-Registry vs Cluster (Port-Mismatch)"
-
-
+# Live-Betrieb: misst nur der Host (HG_LOCAL_ONLY_GOALS), ein CI-Runner erreicht devmesh nicht.
+want G-OPS01 && row target G-OPS01 "$(ops_kubectl_count not_ready)" le 0 "Pods nicht Running/Ready, exkl. Job-Pods (devmesh, beide Brand-Namespaces)"
+want G-CJ01 && row target G-CJ01 "$(bash scripts/lib/cronjob-check.sh 2>/dev/null || echo -)" le 0 "CronJob-Lauf erfolgreich, nicht nur frisch"
+want G-CAP01 && row target G-CAP01 "$(runtime_measure capacity)" le 0 "Produktive PVCs mit weniger als 20% freiem Speicher"
+want G-SLO01 && row target G-SLO01 "$(runtime_measure slo)" ge 995 "7-Tage-Verfügbarkeit beider Brand-Health-Endpunkte (Promille)"
 want G-LLM01 && row target G-LLM01 "$(llm_measure server-availability)" le 0 "Modellserver-Verfügbarkeit (exclusiveGroup-bewusst, /livez-Anker)"
-want G-LLM02 && row target G-LLM02 "$(llm_measure proxy-readiness)"     le 0 "llm-proxy-Bereitschaft (degraded/checked statt providers)"
-want G-LLM03 && row target G-LLM03 "$(llm_measure model-drift)"         le 0 "Konfig-gegen-Laufzeit-Drift (Modell-ID je Loadout-Port)"
-want G-LLM04 && row target G-LLM04 "$(llm_measure autostart-coverage)"  le 0 "Autostart-Abdeckung (LLM-Unit-Dateien ohne enabled)"
-want G-LLM05 && row target G-LLM05 "$(llm_measure dead-endpoints)"      le 0 "Tote lokale Endpunkt-Verweise (Backend-Registry)"
 
-# ── SERVICE/INFRA HEALTH (T005321) ─────────────────────────────────────────────
-# Service-level health: HTTP/TCP probes, CronJob-Erfolg, Alerting, Config-Drift.
-want G-SVC01 && row target G-SVC01 "$(runtime_measure svc-probe)"         le 0 "Öffentliche Services ohne Blackbox-Health-Check"
-want G-SVC02 && row target G-SVC02 "$(runtime_measure svc-oidc)"          le 0 "Pocket-ID OIDC Discovery erreichbar"
-want G-CJ01  && row target G-CJ01  "$(bash scripts/lib/cronjob-check.sh 2>/dev/null || echo -)" le 0 "CronJob-Lauf erfolgreich, nicht nur frisch"
-want G-ALR01 && row target G-ALR01 "$(runtime_measure alert-status)"      le 0 "Alertmanager-Receiver konfiguriert (nicht null)"
-want G-DRIFT01 && row target G-DRIFT01 "$(bash scripts/lib/manifest-drift-check.sh replicas 2>/dev/null || echo -)" le 0 "Deployment-Replikation expected == live"
-want G-DRIFT02 && row target G-DRIFT02 "$(bash scripts/lib/manifest-drift-check.sh probes 2>/dev/null || echo -)" le 0 "Probe-Konfiguration manifest == live"
-want G-DRIFT03 && row target G-DRIFT03 "$(bash scripts/lib/manifest-drift-check.sh sealed 2>/dev/null || echo -)" le 0 "SealedSecret-Decryption konsistent"
-
+# Fail-closed: 0 heißt nicht frisch, "-" heißt nicht messbar.
+want G-K3FRESH && row target G-K3FRESH "$(k3_freshness_flag)" eq 1 "K3-Index frisch laut cbm-freshness-Receipts"
 
 want G-WT01 && row target G-WT01 "$(wt_measure main-checkout)"       le 0 "Hauptcheckout auf main und sauber (binär: 0=ok)"
 want G-WT02 && row target G-WT02 "$(wt_measure stale-worktrees)"     le 0 "Veraltete Worktrees (HEAD gemergt oder >14d inaktiv)"
 want G-WT03 && row target G-WT03 "$(wt_measure orphan-locks)"        le 0 "Verwaiste Agent-Locks (Heartbeat abgelaufen oder Halter weg)"
 want G-WT04 && row target G-WT04 "$(wt_measure unsafe-worktrees)"    le 0 "Löschbereite Worktrees mit ungesicherter Arbeit"
 want G-WT05 && row target G-WT05 "$(wt_measure main-divergence)"     le 0 "Lokaler main hinter origin/main (Commits)"
-want G-WT06 && row target G-WT06 "$(wt_measure phantom-scope-locks)" le 0 "Phantom-Scope-Locks (Scope leer oder mit '-' beginnend)"
 
-# ── Bis T002598 nur dokumentiert, nie gemessen ────────────────────────────────
-#
-# 31 Ziele standen in .claude/lib/goals.md mit einem grünen Häkchen, das niemand
-# nachrechnete: gen-goals-data.mjs misst nichts, es parst die Datei. Ein Ziel ohne
-# row()-Aufruf zeigt daher für immer den Wert, den zuletzt jemand von Hand eintrug.
-# Präzedenzfall G-CD01 — der Messbefehl zeigte auf einen gelöschten Workflow und
-# lieferte falsches Grün, bis T001349 es korrigierte.
-#
-# Grundregel für jede Messung hier: nicht ermittelbar ⇒ "-" ⇒ SKIP (n/a, weder grün
-# noch rot). Ein Fallback auf 0 wäre falsches Grün und damit genau der Defekt, den
-# dieser Block behebt.
-#
-# Der bidirektionale Guard tests/py/spec/native_ported/spec/health-goals/test_id_parity.py hält goals.md und
-# diese Datei ab jetzt deckungsgleich.
-
-
-# --- Offline + schnell (18) ---------------------------------------------------
-row target G-CQ06  "$(anchor_dir components/website/src; grep -rnE '@deprecated' components/website/src --exclude='*.test.ts' 2>/dev/null | grep -v goals-data.generated.json | wc -l | tr -d ' ')" le 1 "@deprecated-Symbole in components/website/src"
-# Nur den Exit abfangen, nie die Ausgabe ersetzen (grep -c druckt bei null Treffern "0").
-row gate   G-TEST01 "$(grep -rniE "pytest\.skip\(|mark\.skip\(" tests/py --include='*.py' 2>/dev/null | grep -ciE 'pending|todo|WP-|disabled' || true)" eq 0 "Test Debt-Skips (pytest; pending/todo/WP-/disabled)"
-row target G-TEST03 "$(anchor_dir components/website/src; grep -rnE '(describe|it|test)\.(skip|todo)\b' components/website/src --include='*.ts' 2>/dev/null | wc -l | tr -d ' ')" le 1 "Vitest Skipped/Todo-Suiten (Ist 1 bei Aufnahme T002598)"
-row gate   G-TEST04 "$(git status --porcelain components/website/src/data/test-inventory.json 2>/dev/null | wc -l | tr -d ' ')" eq 0 "Test-Inventory-Drift (uncommitted)"
-row gate   G-SEC02 "$(exit_code_of_script scripts/git-crypt-guard.sh check-tracked)" eq 0 "git-crypt Guard (Exit)"
-row target G-SEC03 "$(ts=$(git log -1 --format=%at -- environments/sealed-secrets/*.yaml 2>/dev/null); [ -n "$ts" ] && echo $(( ( $(date +%s) - ts ) / 86400 )) || echo '-')" le 90 "Tage seit letzter SealedSecret-Rotation"
-row target G-SEC04 "$(min=''; for p in environments/certs/*.pem; do [ -f "$p" ] || continue; e=$(openssl x509 -enddate -noout -in "$p" 2>/dev/null | cut -d= -f2); [ -n "$e" ] || continue; d=$(( ( $(date -d "$e" +%s 2>/dev/null || echo 0) - $(date +%s) ) / 86400 )); { [ -z "$min" ] || [ "$d" -lt "$min" ]; } && min=$d; done; echo "${min:--}")" ge 30 "Sealing-Cert Restlaufzeit (Tage, Minimum)"
-row gate   G-DEP03 "$(anchor_file components/website/Dockerfile; grep -q 'npm ci' components/website/Dockerfile 2>/dev/null && echo 1 || echo 0)" eq 0 "PM-Konsistenz: npm ci in components/website/Dockerfile (0=nur pnpm)"
-row target G-RH04 "$(cutoff=$(( $(date +%s) - 30*86400 )); git for-each-ref --format='%(refname:short) %(committerdate:unix)' refs/remotes/origin 2>/dev/null | while read -r b ts; do case "$b" in origin/HEAD|origin/main) continue;; esac; [ -n "$ts" ] && [ "$ts" -lt "$cutoff" ] && echo "$b"; done | wc -l | tr -d ' ')" le 0 "Stale Remote Branches (>30d)"
-want G-RH07 && row gate   G-RH07 "$([ "$FAST" = 1 ] && echo '-' || exit_code_of task freshness:check)" eq 0 "Freshness-Check (Exit)"
-row gate   G-K8S01 "$(k8s_audit limits)"     eq 0 "Deployments ohne resources.limits"
-row target G-K8S02 "$(k8s_audit readiness)"  le 3 "Deployments ohne readinessProbe"
-row gate   G-K8S03 "$(k8s_audit security)"   eq 0 "Deployments ohne securityContext"
-want G-K8S04 && row gate   G-K8S04 "$([ "$FAST" = 1 ] && echo '-' || exit_code_of task workspace:validate)" eq 0 "workspace:validate (Exit)"
-
-# --- Netzabhängig: gh mit Timeout, sonst SKIP (7) -----------------------------
-want G-CI01 && row target G-CI01 "$(wf_success_rate ci.yml 20)" ge 80 "main CI-Erfolgsrate (%, letzte 20)"
-want G-CI02 && row gate   G-CI02 "$([ "$FAST" = 1 ] && echo '-' || { o=$(gh_json 60 run list --workflow ci.yml --branch main --limit 5 --json conclusion) && python3 -c "import json,sys; print(sum(1 for x in json.loads(sys.argv[1]) if x.get('conclusion')=='failure')) if sys.argv[1] else print('-')" "$o" 2>/dev/null || echo '-'; })" eq 0 "Rote main-HEAD-Laeufe (letzte 5)"
-want G-GIT01 && row gate   G-GIT01 "$([ "$FAST" = 1 ] && echo '-' || { o=$(gh_json 60 pr list --state open --json createdAt) && python3 -c "
-import json,sys,datetime
-try:
-    now=datetime.timezone.utc
-    now=datetime.datetime.now(datetime.timezone.utc)
-    n=sum(1 for x in json.loads(sys.argv[1])
-          if (now-datetime.datetime.fromisoformat(x['createdAt'].replace('Z','+00:00'))).days>7)
-    print(n)
-except Exception: print('-')
-" "$o" || echo '-'; })" eq 0 "Offene PRs aelter als 7 Tage"
-
-want G-CD02 && row target G-CD02 "$(wf_success_rate post-merge.yml 15)" ge 95 "post-merge.yml-Erfolgsrate (%, letzte 15)"
-want G-RH06 && row gate   G-RH06 "$([ "$FAST" = 1 ] && echo '-' || { o=$(gh_json 60 issue list --label sentinel --state open --json createdAt) && python3 -c "
-import json,sys,datetime
-try:
-    now=datetime.datetime.now(datetime.timezone.utc)
-    print(sum(1 for x in json.loads(sys.argv[1])
-          if (now-datetime.datetime.fromisoformat(x['createdAt'].replace('Z','+00:00'))).total_seconds()>48*3600))
-except Exception: print('-')
-" "$o" || echo '-'; })" eq 0 "Offene Sentinel-Issues aelter als 48h"
-want G-DORA02 && row target G-DORA02 "$([ "$FAST" = 1 ] && echo '-' || { o=$(gh_json 90 pr list --state merged --limit 30 --json createdAt,mergedAt) && python3 -c "
-import json,sys,datetime,statistics
-def p(s): return datetime.datetime.fromisoformat(s.replace('Z','+00:00'))
-try:
-    h=[(p(x['mergedAt'])-p(x['createdAt'])).total_seconds()/3600
-       for x in json.loads(sys.argv[1]) if x.get('mergedAt') and x.get('createdAt')]
-    print(round(statistics.median(h)) if h else '-')
-except Exception: print('-')
-" "$o" || echo '-'; })" le 1 "DORA Lead Time PR→Merge (Median, Stunden)"
-
-# --- Langsam: nur ohne --fast (3) ---------------------------------------------
-want G-DEP01 && row gate   G-DEP01 "$([ "$FAST" = 1 ] && echo '-' || pnpm_measure scripts/lib/pnpm-audit-count.py audit --json)" eq 0 "High/Critical npm-Vulnerabilities"
-want G-DEP02 && row target G-DEP02 "$([ "$FAST" = 1 ] && echo '-' || pnpm_measure scripts/lib/pnpm-outdated-majors.py outdated --format json)" le 3 "Veraltete Major-Dependencies"
-
-# --- DORA aus lokaler Git-History, Shallow-Clone-geschützt (3) -----------------
-# [T013916] 5 -> 20: Doku nennt 5/Woche, gemessen werden 4 Wochen.
-# [T900380] 20 -> 300: "5/Woche" gegen ein Ist von ~546 war um Faktor 27 zu locker und
-# konnte nicht rot werden. Der Ratchet sitzt jetzt bei 55 % des Ist.
-row target G-DORA01 "$(dora_count '4 weeks ago')" ge 300 "DORA Deployment Frequency (main-Merges/4 Wochen, Ziel 75/Woche)"
-# [T900380] Neu definiert: der Proxy zaehlte `^fix`-Commits (Fehlerbehebungen, keine
-# Fehlschlaege) und stand bei 27 %, waehrend G-DORA04 fuer denselben Zeitraum 0
-# Reverts/Hotfixes zaehlte — derselbe Sachverhalt, zwei widerspruechliche Ampelstaende.
-# Jetzt derselbe Ereignistyp wie G-DORA04, aber skalenfrei als Rate. Promille statt Prozent,
-# damit 0.5 % exakt darstellbar ist (ganzzahliges Prozent wuerde 0.4 % und 0.5 % beide
-# auf 0 abrunden und die Schwelle waere faktisch <= 1 %).
-row target G-DORA03 "$(t=$(dora_count '8 weeks ago'); f=$(dora_count '8 weeks ago' 'revert|hotfix'); { [ "$t" = "-" ] || [ "$f" = "-" ] || [ "$t" -eq 0 ]; } && echo '-' || echo $(( f * 1000 / t )))" le 5 "DORA Change Failure Rate (revert/hotfix-Anteil in Promille)"
-row target G-DORA04 "$(dora_count '8 weeks ago' 'revert|hotfix')" le 5 "DORA MTTR-Proxy (revert/hotfix-Commits in 8 Wochen)"
+# Der Guard tests/py/spec/native_ported/spec/health-goals/test_id_parity.py hält goals.md und
+# diese Datei deckungsgleich. Nicht ermittelbar heißt "-" (SKIP), nie 0.
 
 # ── Zusammenfassung ────────────────────────────────────────────────────────────
 TOTAL=$((PASS+OPEN+GATEFAIL+SKIP))

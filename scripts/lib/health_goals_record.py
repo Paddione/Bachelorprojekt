@@ -7,10 +7,9 @@ components/website/src/lib/sdlc/goal-evaluation.ts:
 
 - nur endliche Zahlen sind Evidenz; fehlt current/target → unknown
 - Vergleich le/ge/eq (Scan) bzw. lower/higher (Zieldefinition)
-- Ziel 0 ist gültig; baseline == target und Grenze verletzt → critical
-- ohne baseline: erfüllt → achieved, sonst on_track (konservativ)
+- Ziel 0 ist gültig; verfehlt ist immer critical, auch ohne baseline
 
-CLI: health_goals_record.py daemon-sql <scan.json> <sha> <branch> [<goals.json>]
+CLI: health_goals_record.py daemon-sql <scan.json> <sha> <branch>
      schreibt das SQL auf stdout; Exit 1 bei kaputtem Scan-JSON.
      health_goals_record.py ids <goals.json> [<Taskfile.yml>]
      listet die Ziel-IDs; mit Taskfile ohne die lokal-only Ziele (HG_LOCAL_ONLY_GOALS).
@@ -48,29 +47,12 @@ def is_met(current, target, cmp):
     return current <= target if cmp == "le" else current >= target
 
 
-def evaluate(current, target, baseline=None, cmp=None, direction=None):
-    current, target, baseline = finite(current), finite(target), finite(baseline)
+def evaluate(current, target, cmp=None, direction=None):
+    current, target = finite(current), finite(target)
     if current is None or target is None:
         return "unknown"
     cmp = cmp if cmp in ("le", "ge", "eq") else comparison_for(direction)
-    if is_met(current, target, cmp):
-        return "achieved"
-    if baseline is None:
-        return "on_track"
-    span = abs(target - baseline)
-    if span == 0:
-        return "critical"
-    if cmp == "eq":
-        progress = (span - abs(current - target)) / span
-    elif cmp == "le":
-        progress = (baseline - current) / span
-    else:
-        progress = (current - baseline) / span
-    if progress >= 0.8:
-        return "on_track"
-    if progress >= 0.3:
-        return "at_risk"
-    return "critical" if progress < 0 else "at_risk"
+    return "achieved" if is_met(current, target, cmp) else "critical"
 
 
 def sql_text(value):
@@ -139,7 +121,7 @@ def measurement_values(gid, current, status, sha, branch, details, measured_at="
                       measured_at])
 
 
-def daemon_sql(items, sha, branch, baselines):
+def daemon_sql(items, sha, branch):
     """SQL für einen Daemon-Lauf; [] wenn nichts zu speichern ist."""
     if not isinstance(items, list):
         raise TypeError("Scan-Ausgabe ist kein JSON-Array")
@@ -152,7 +134,7 @@ def daemon_sql(items, sha, branch, baselines):
         current = finite(item.get("actual")) if measurable else None
         target = finite(item.get("target")) if measurable else None
         cmp = item.get("cmp") if measurable else None
-        status = evaluate(current, target, baselines.get(gid), cmp=cmp)
+        status = evaluate(current, target, cmp=cmp)
         details = {"source": "health-goals-daemon", "measurable": measurable,
                    "cmp": cmp, "target": target}
         observed = observed_at_sql(item.get("measured_at"))
@@ -164,17 +146,6 @@ def daemon_sql(items, sha, branch, baselines):
             "(goal_id, current_value, status, git_sha, git_branch, details, measured_at) VALUES\n  "
             + ",\n  ".join(rows) + ";",
             "COMMIT;"]
-
-
-def load_baselines(path):
-    if not path:
-        return {}
-    try:
-        with open(path, encoding="utf-8") as fh:
-            goals = json.load(fh)
-    except FileNotFoundError:
-        return {}
-    return {g["id"]: g.get("baseline") for g in goals if isinstance(g, dict) and "id" in g}
 
 
 def main(argv):
@@ -192,7 +163,7 @@ def main(argv):
     try:
         with open(scan_path, encoding="utf-8") as fh:
             items = json.load(fh)
-        sql = daemon_sql(items, sha, branch, load_baselines(argv[4] if len(argv) > 4 else None))
+        sql = daemon_sql(items, sha, branch)
     except (OSError, TypeError, ValueError) as exc:
         print(f"ERROR: Scan-Ergebnis unbrauchbar: {exc}", file=sys.stderr)
         return 1

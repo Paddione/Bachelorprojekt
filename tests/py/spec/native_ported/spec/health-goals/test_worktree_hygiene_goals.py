@@ -357,50 +357,6 @@ def test_g_wt05_main_divergence_zaehlt_commits_in_main_origin_main(hy):
     assert result.output == "2"
 
 
-# ── G-WT06 ──────────────────────────────────────────────────────────────────
-
-def test_g_wt06_ohne_lock_datei_meldet_phantom_scope_locks_0_nicht_n_a(hy):
-    hy.mk_repo()
-    hy.mk_lock("ticket__T000002", "ticket", os.getpid(), 10)
-    result = hy.measure("phantom-scope-locks")
-    assert result.returncode == 0
-    assert _num(result.output)
-
-    hy.rm_locks()
-    result = hy.measure("phantom-scope-locks")
-    assert result.returncode == 0
-    assert result.output == "0"
-
-
-def test_g_wt06_ohne_lock_verzeichnis_meldet_phantom_scope_locks_n_a_nicht_0(hy, monkeypatch):
-    hy.mk_repo()
-    monkeypatch.setenv("AGENT_LOCK_DIR", str(hy.FIX / "kein-verzeichnis"))
-    result = hy.measure("phantom-scope-locks")
-    assert result.returncode == 0
-    assert result.output == "n/a"
-    assert result.output != "0"
-
-
-def test_g_wt06_phantom_scope_locks_zaehlt_flag_als_scope_neben_gueltigem_ticket_scope(hy):
-    hy.mk_repo()
-    hy.mk_lock("ticket__T000gut", "ticket", os.getpid(), 10)
-    hy.mk_lock("phantom__flag", "--label", os.getpid(), 10)
-    result = hy.measure("phantom-scope-locks")
-    assert result.returncode == 0
-    assert result.output == "1"
-
-
-def test_g_wt06_leerer_scope_zaehlt_wohlgeformter_scope_nicht(hy):
-    hy.mk_repo()
-    hy.mk_lock("branch__ok", "branch", os.getpid(), 10)
-    assert hy.measure("phantom-scope-locks").output == "0"
-
-    hy.mk_lock("phantom__leer", "", os.getpid(), 10)
-    result = hy.measure("phantom-scope-locks")
-    assert result.returncode == 0
-    assert result.output == "1"
-
-
 # ── Querschnitt ──────────────────────────────────────────────────────────────
 
 def test_wt_hygiene_measure_unbekanntes_subkommando_bricht_ab_statt_n_a_zu_melden(hy):
@@ -507,4 +463,3 @@ def test_multi_repo_orphan_locks_across_repos(hy, monkeypatch):
         "heartbeat_at": str(int(time.time()) - 7200), "created_at": str(int(time.time()) - 7200),
     }) + "\n")
     assert hy.measure("orphan-locks").output == "1"
-

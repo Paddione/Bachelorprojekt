@@ -19,7 +19,6 @@ WILD_TO_CORE = {
     "Process": "Function",
     "Branch": "File",
     "Type": "Class",
-    "Decorator": "Function",
 }
 
 
@@ -123,6 +122,11 @@ def main(argv=None):
         if args.project:
             report["project"] = args.project
         csharp = improve_csharp_edges(args.db, args.project) if args.apply and args.project else None
+        if args.apply and args.project and {"edges", "projects"} <= {
+                r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
+            report["tidy"] = run_step("cbm-graph-tidy.py", args.db, args.project)
+            if "error" in report["tidy"]:
+                print("cbm-graph-tidy: %s" % report["tidy"]["error"], file=sys.stderr)
         if csharp is not None:
             report["csharp"] = csharp
             for name, part in (("cbm-csharp-edges", csharp), ("cbm-csharp-semantic", csharp["semantic"]),

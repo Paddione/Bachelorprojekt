@@ -21,7 +21,6 @@ WILD_TO_CORE = {
     "Process": "Function",
     "Branch": "File",
     "Type": "Class",
-    "Decorator": "Function",
 }
 
 

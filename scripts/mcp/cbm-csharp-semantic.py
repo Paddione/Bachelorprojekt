@@ -10,6 +10,9 @@ Graph auf diesen Stand:
 2. Felder ergänzen, die der Indexer bei `int a, b;` auslässt.
 3. Von Unity aufgerufene Methoden als `is_entry_point` markieren, auch Ziele von -executeMethod.
 4. Prefabs, Szenen und Assets über die Skript-GUID mit ihren Klassen verbinden.
+5. Die Art jeder Deklaration als `csharp_kind` speichern (struct, property, enum_member …)
+   und Felder wie Enum-Werte per `DEFINES` mit ihrem Typ verbinden. Die Label bleiben.
+   Das gilt auch für C#-Dateien, die außerhalb des Unity-Projekts liegen.
 
 Nur Dateien, deren Inhalt dem Index entspricht und die fehlerfrei kompilieren, werden
 angefasst. Ohne Unity-Installation oder Library/Bee bleibt der Graph unverändert.
@@ -22,6 +25,7 @@ import collections
 import hashlib
 import json
 import os
+import posixpath
 import re
 import shutil
 import sqlite3
@@ -37,6 +41,8 @@ STRATEGY = "roslyn"
 ASSET_STRATEGY = "unity_guid"
 EXECUTE_STRATEGY = "unity_execute_method"
 SCRIPT_REF = re.compile(r"m_Script: \{fileID: 11500000, guid: ([0-9a-f]{32})")
+MEMBERS = {"field", "const", "event", "property", "enum_member"}
+MEMBER_STRATEGY = "csharp_member"
 CALLER_SUFFIXES = (".sh", ".yml", ".yaml", ".py")
 
 
@@ -132,7 +138,7 @@ class Graph:
             self.by_qn[qn] = node
             self.nodes[node] = (label, name, path or "", raw)
         self.next_id = (conn.execute("SELECT MAX(id) FROM nodes").fetchone()[0] or 0) + 1
-        self.drop, self.add, self.update, self.new_nodes, self.entries = [], [], [], [], set()
+        self.drop, self.add, self.update, self.new_nodes, self.entries, self.kinds = [], [], [], [], set(), {}
 
     def qn(self, path, member=""):
         stem = path.rsplit(".", 1)[0].replace("/", ".")
@@ -185,6 +191,7 @@ class Graph:
         count["confidence_low"] = len(self.update)
         count["nodes_missing"] = len(self.new_nodes)
         count["entry_points_missing"] = len(self.entries)
+        count["kinds_missing"] = len(self.kinds)
         return {k: v for k, v in sorted(count.items()) if v}
 
     def apply(self):
@@ -197,6 +204,8 @@ class Graph:
         c.executemany("UPDATE edges SET properties=? WHERE id=?", self.update)
         c.executemany("UPDATE nodes SET properties=json_set(properties, '$.is_entry_point', json('true')) WHERE id=?",
                       [(n,) for n in sorted(self.entries)])
+        c.executemany("UPDATE nodes SET properties=json_set(properties, '$.csharp_kind', ?) WHERE id=?",
+                      [(kind, n) for n, kind in sorted(self.kinds.items())])
 
 
 def tracked(root):
@@ -243,7 +252,7 @@ def plan_bindings(graph, rows, prefix, clean):
         if path not in clean:
             continue
         _, name, target_path, _ = graph.nodes[target]
-        if not target_path.endswith(".cs") and graph.nodes[target][0] == "Function" and name and not target_path:
+        if graph.nodes[target][0] in ("Decorator", "Function") and name and not target_path:
             continue  # <decorator:…>
         key = (source, target, kind)
         if key in wanted:
@@ -258,17 +267,30 @@ def plan_bindings(graph, rows, prefix, clean):
 
     # [SetUp] ist das NUnit-Attribut, nicht eine gleichnamige Methode im Projekt.
     decorators = {(s, t) for s, t, k in wanted if k == "USAGE"}
-    existing = {(s, t, k) for _, s, t, k, _ in graph.edges(("DECORATES", "USAGE"))}
     for edge, source, target, kind, raw in graph.edges(("DECORATES",)):
         if graph.nodes[source][2] not in clean or not graph.nodes[target][2].endswith(".cs") or (source, target) in decorators:
             continue
         name = (json.loads(raw or "{}").get("decorator") or graph.nodes[target][1]).partition("(")[0]
         graph.drop.append((edge, kind))
-        node = graph.node("Function", name, f"<decorator:{name}>", "")
+        node = graph.node("Decorator", name, f"<decorator:{name}>", "")
         graph.add.append((source, node, "DECORATES", {"decorator": name}))
-        if (source, node, "USAGE") not in existing:
-            graph.add.append((source, node, "USAGE", {"callee": name}))
     return unresolved
+
+
+def plan_declarations(graph, rows, prefix):
+    """Art jeder Deklaration und die Zugehörigkeit von Feldern und Enum-Werten zu ihrem Typ."""
+    owned = {(s, t) for _, s, t, _, _ in graph.edges(("DEFINES",))}
+    for _, path, member, kind in rows:
+        path = posixpath.normpath(prefix + path)
+        node = graph.by_qn.get(graph.qn(path, member))
+        if node is None:
+            continue
+        if json.loads(graph.nodes[node][3] or "{}").get("csharp_kind") != kind:
+            graph.kinds[node] = kind
+        owner = graph.by_qn.get(graph.qn(path, member.rpartition(".")[0]))
+        if kind in MEMBERS and owner is not None and (owner, node) not in owned:
+            owned.add((owner, node))
+            graph.add.append((owner, node, "DEFINES", {"strategy": MEMBER_STRATEGY}))
 
 
 def mark_entry(graph, qn):
@@ -336,21 +358,27 @@ def plan(conn, project):
     graph = Graph(conn, project)
     unity = unity_project(graph.root)
     prefix = "" if unity == graph.root else unity.relative_to(graph.root).as_posix() + "/"
-    hashes = dict(conn.execute("SELECT rel_path, sha256 FROM file_hashes WHERE project=? AND rel_path LIKE ?",
-                               (project, prefix + "Assets/%.cs")))
-    files, clean = [], []
-    for path, digest in sorted(hashes.items()):
+    hashes = dict(conn.execute("SELECT rel_path, sha256 FROM file_hashes WHERE project=? AND rel_path LIKE '%.cs'", (project,)))
+    present, current = set(), set()
+    for path, digest in hashes.items():
         try:
             raw = (graph.root / path).read_bytes()
         except OSError:
             continue
-        files.append(path[len(prefix):])
+        present.add(path)
         if hashlib.sha256(raw).hexdigest() == digest:
-            clean.append(path[len(prefix):])
+            current.add(path)
+    assets = prefix + "Assets/"
+    files = [p[len(prefix):] for p in sorted(present) if p.startswith(assets)]
+    clean = [p[len(prefix):] for p in sorted(current) if p.startswith(assets)]
+    outside = [posixpath.relpath(p, prefix) for p in sorted(current) if prefix and not p.startswith(prefix)]
     if not files:
         raise Unavailable("keine C#-Dateien im Index")
-    rows = bindings(unity, files)
+    rows = bindings(unity, files + outside)
     unresolved = plan_bindings(graph, rows, prefix, clean)
+    broken = {r[1] for r in rows if r[0] == "F" and r[2] != "0"}
+    readable = (set(clean) - broken) | set(outside)
+    plan_declarations(graph, [r for r in rows if r[0] == "K" and r[1] in readable], prefix)
     plan_markers(graph, rows, prefix, tracked(graph.root))
     info = {"files": len(files), "files_changed": len(files) - len(clean), "targets_without_node": unresolved,
             "files_with_errors": sum(1 for r in rows if r[0] == "F" and r[2] != "0")}

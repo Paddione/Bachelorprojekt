@@ -5,7 +5,7 @@ Pruefmodus: command output verification (T002448-M4) — the test RUNS
 scripts/mcp/cbm-normalize-kinds.py via run_cmd and asserts exit code plus
 the resulting DB state, never script internals. Live belegged wild labels
 (home-patrick-Bachelorprojekt.db, 02.11.2026): EnvVar 1137, Type 485,
-DiagramElement 355, Process 57, Diagram 16, Decorator 11.
+DiagramElement 355, Process 57, Diagram 16.
 
 RED-Phase: the script does not exist yet, so both tests fail. GREEN-Phase:
 --apply rewrites wild labels on a fixture DB, dry-run leaves it untouched.
@@ -20,10 +20,10 @@ WILD_TO_CORE = {
     "Process": "Function",
     "Branch": "File",
     "Type": "Class",
-    "Decorator": "Function",
 }
 
 CORE_ANCHOR = ("Function", "anchor_fn")
+ATTRIBUTE = ("Decorator", "Test")  # eigenes Kern-Label, keine Funktion
 
 
 def _fixture_db(path):
@@ -33,7 +33,7 @@ def _fixture_db(path):
         " name TEXT, qualified_name TEXT, file_path TEXT,"
         " start_line INTEGER, end_line INTEGER, properties TEXT)"
     )
-    rows = [(w, "w_%s" % w) for w in WILD_TO_CORE] + [CORE_ANCHOR]
+    rows = [(w, "w_%s" % w) for w in WILD_TO_CORE] + [CORE_ANCHOR, ATTRIBUTE]
     conn.executemany(
         "INSERT INTO nodes (project, label, name) VALUES ('p', ?, ?)", rows
     )
@@ -66,7 +66,8 @@ def test_apply_maps_wild_labels_to_core(repo_root, run_cmd, tmp_path):
     assert CORE_ANCHOR[0] in labels
     assert labels.count("Variable") == 1
     assert labels.count("Section") == 2
-    assert labels.count("Function") == 3  # Anker + Process + Decorator
+    assert labels.count("Function") == 2  # Anker + Process
+    assert labels.count("Decorator") == 1
     assert labels.count("File") == 1
     assert labels.count("Class") == 1
 

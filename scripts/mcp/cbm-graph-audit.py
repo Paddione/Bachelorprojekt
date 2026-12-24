@@ -2,7 +2,7 @@
 """cbm-graph-audit.py — Befunde im Code-Graph eines Projekts zählen (nur lesend).
 
 Prüft Struktur (hängende Kanten, fehlende Dateien, Alt-Labels), C#-Bindungen gegen
-Roslyn, abgeleitete TESTS-Kanten und die Bindung der Qwen-Vektoren an die Generation.
+Roslyn, abgeleitete TESTS-Kanten, Attribut-Labels, eindeutige Doku-Verweise und die Bindung der Qwen-Vektoren an die Generation.
 Eine Prüfung, die nicht laufen kann, zählt als Befund: unbekannt ist nicht sauber.
 
   --count   nur die Summe ausgeben (für health_probe)
@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CACHE = Path.home() / ".cache/codebase-memory-mcp"
-WILD = ("EnvVar", "Diagram", "DiagramElement", "Process", "Branch", "Type", "Decorator")
+WILD = ("EnvVar", "Diagram", "DiagramElement", "Process", "Branch", "Type")
 
 
 def step(script, *args):
@@ -75,10 +75,11 @@ def audit(project, cache):
         raise FileNotFoundError(db)
     args = ("--db", str(db), "--project", project)
     findings = {}
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(4) as pool:
         semantic = pool.submit(step, "cbm-csharp-semantic.py", *args, "--check")
         derived = pool.submit(step, "cbm-csharp-edges.py", *args)
         scripts = pool.submit(step, "cbm-script-edges.py", *args)
+        tidy = pool.submit(step, "cbm-graph-tidy.py", *args)
         conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
         try:
             findings.update(structure(conn, project))
@@ -86,8 +87,12 @@ def audit(project, cache):
             sharp = conn.execute("SELECT 1 FROM file_hashes WHERE project=? AND rel_path LIKE '%.cs' LIMIT 1", (project,)).fetchone()
         finally:
             conn.close()
-        semantic, derived, scripts = semantic.result(), derived.result(), scripts.result()
+        semantic, derived, scripts, tidy = semantic.result(), derived.result(), scripts.result(), tidy.result()
     notes = {}
+    if "error" in tidy:
+        findings["tidy_unavailable"] = 1
+        notes["tidy"] = tidy["error"]
+    findings.update({f"tidy_{k}": v for k, v in tidy.items() if isinstance(v, int)})
     if sharp:
         for name, result in (("bindings", semantic), ("derived", derived), ("scripts", scripts)):
             reason = result.get("error") or result.get("skipped")
@@ -100,6 +105,7 @@ def audit(project, cache):
         findings["csharp_targets_without_node"] = semantic.get("targets_without_node", 0)
         findings.update({f"derived_{k}": v for k, v in derived.items() if isinstance(v, int)})
         findings["script_edges_wrong"] = scripts.get("script_wrong", 0)
+        findings["script_edges_retargetable"] = scripts.get("script_retargeted", 0)
     return {k: v for k, v in findings.items() if v}, notes
 
 

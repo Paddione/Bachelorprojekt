@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.457.0](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.6...website-v1.457.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** Health-Goals auf 16 ausdünnen, verfehlt ist rot ([#7458](https://github.com/Paddione/Bachelorprojekt/issues/7458)) ([7e25e2a](https://github.com/Paddione/Bachelorprojekt/commit/7e25e2afc78f243ea4ac7a25aea528b338699502))
+
 ## [1.456.6](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.5...website-v1.456.6) (2026-12-22)
 
 

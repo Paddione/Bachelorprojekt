@@ -27,6 +27,15 @@ public class Beam : Ray {
 }
 """,
     "Assets/Scripts/Boot.cs": "public class Boot : UnityEngine.MonoBehaviour { void Awake() { new Beam().Fire(); } void Helper() { } }\n",
+    "Assets/Scripts/Parts.cs": """using System;
+public struct Part {
+  public const int Max = 3;
+  public int Size { get; set; }
+  public event Action Broke;
+  public Part(int size) { Size = size; Broke = null; }
+  public enum Kind { Bolt, Nut }
+}
+""",
     "Assets/Editor/Builder.cs": "public static class Builder { public static void Build() { } public static void Other() { } }\n",
     "Assets/Scripts/Boot.cs.meta": "fileFormatVersion: 2\nguid: 0123456789abcdef0123456789abcdef\n",
     "Assets/Hero.prefab": "  m_Script: {fileID: 11500000, guid: 0123456789abcdef0123456789abcdef, type: 3}\n",
@@ -37,6 +46,9 @@ NODES = [  # (Datei, Mitglied, Label); Feld "range" fehlt wie beim Indexer
     ("Scripts/Beam", "Ray.System", "Field"), ("Scripts/Beam", "Ray.Fire", "Method"), ("Scripts/Beam", "Beam", "Class"),
     ("Scripts/Beam", "Beam.done", "Field"), ("Scripts/Beam", "Beam.Fire", "Method"), ("Scripts/Beam", "Beam.Awake", "Method"),
     ("Scripts/Beam", "Beam.Legacy", "Method"), ("Scripts/Boot", "", "Module"), ("Scripts/Boot", "Boot", "Class"),
+    ("Scripts/Parts", "", "Module"), ("Scripts/Parts", "Part", "Class"), ("Scripts/Parts", "Part.Max", "Field"),
+    ("Scripts/Parts", "Part.Size", "Field"), ("Scripts/Parts", "Part.Broke", "Field"), ("Scripts/Parts", "Part.Part", "Method"),
+    ("Scripts/Parts", "Part.Kind", "Enum"), ("Scripts/Parts", "Part.Kind.Bolt", "Variable"), ("Scripts/Parts", "Part.Kind.Nut", "Variable"),
     ("Scripts/Boot", "Boot.Awake", "Method"), ("Scripts/Boot", "Boot.Helper", "Method"), ("Editor/Builder", "", "Module"),
     ("Editor/Builder", "Builder", "Class"), ("Editor/Builder", "Builder.Build", "Method"), ("Editor/Builder", "Builder.Other", "Method"),
 ]
@@ -123,6 +135,24 @@ def test_edges_follow_the_compiler_and_a_second_run_finds_nothing(semantic, grap
     assert _edges(conn, "CALLS") == {
         (_qn(beam, "Beam.Awake"), _qn(beam, "Beam.Fire")), (_qn(beam, "Beam.Fire"), _qn(beam, "Beam.done")),
         (_qn("Scripts/Boot", "Boot.Awake"), _qn(beam, "Beam.Fire")), (_qn("Scripts/Boot", "Boot.Awake"), _qn(beam, "Beam"))}
+    assert _run(semantic, capsys, db, "--check")["findings"] == {}
+
+
+def test_kind_and_owner_of_every_declaration(semantic, graph, capsys):
+    db, conn, _ = graph
+    _run(semantic, capsys, db)
+    kinds = dict(conn.execute("SELECT qualified_name, json_extract(properties, '$.csharp_kind') FROM nodes WHERE label != 'Module' AND file_path LIKE '%.cs'"))
+    parts = {name: kinds.pop(_qn("Scripts/Parts", name)) for name in
+             ("Part", "Part.Max", "Part.Size", "Part.Broke", "Part.Part", "Part.Kind", "Part.Kind.Bolt", "Part.Kind.Nut")}
+    assert parts == {"Part": "struct", "Part.Max": "const", "Part.Size": "property", "Part.Broke": "event", "Part.Part": "constructor",
+                     "Part.Kind": "enum", "Part.Kind.Bolt": "enum_member", "Part.Kind.Nut": "enum_member"}
+    assert kinds[_qn("Scripts/Beam", "Beam")] == "class" and kinds[_qn("Scripts/Beam", "Ray.range")] == "field"
+    assert kinds[_qn("Scripts/Beam", "Beam.Fire")] == "method"
+    owned = {(s, t) for s, t in _edges(conn, "DEFINES") if not s.endswith("__file__")}
+    beam = "Scripts/Beam"
+    assert owned == {(_qn("Scripts/Parts", o), _qn("Scripts/Parts", f"{o}.{m}")) for o, m in
+                     (("Part", "Max"), ("Part", "Size"), ("Part", "Broke"), ("Part.Kind", "Bolt"), ("Part.Kind", "Nut"))} | {
+        (_qn(beam, "Ray"), _qn(beam, f"Ray.{m}")) for m in ("power", "range", "System")} | {(_qn(beam, "Beam"), _qn(beam, "Beam.done"))}
     assert _run(semantic, capsys, db, "--check")["findings"] == {}
 
 

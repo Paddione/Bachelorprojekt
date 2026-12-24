@@ -74,7 +74,7 @@ def _apply(repo_root, run_cmd, db):
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)["csharp"]
     assert "skipped" in report.pop("semantic")  # kein Unity-Projekt
-    assert report.pop("scripts") == {"script_wrong": 0}
+    assert report.pop("scripts") == {"script_wrong": 0, "script_retargeted": 0}
     return report
 
 
@@ -124,3 +124,15 @@ def test_test_methods_get_tests_edges_to_game_code_once(repo_root, run_cmd, tmp_
     conn.commit()
     assert _apply(repo_root, run_cmd, db)["tests_obsolete"] == 1
     assert _edges(conn, "TESTS") == {(6, 5)}
+
+
+def test_class_with_a_test_method_counts_as_test(repo_root, run_cmd, tmp_path):
+    db, conn, _ = _build(tmp_path)
+    conn.executemany("INSERT INTO nodes VALUES (?, 'p', 'Class', ?, ?, ?, '{}')", [
+        (20, "BeamTests", "p.BeamTests", TESTS), (21, "Rig", "p.Rig", TESTS)])
+    conn.executemany("INSERT INTO edges (project, source_id, target_id, type) VALUES ('p', ?, ?, 'DEFINES_METHOD')", [(20, 6), (21, 7)])
+    conn.commit()
+    assert _apply(repo_root, run_cmd, db)["test_classes_marked"] == 1
+    marked = {r[0] for r in conn.execute("SELECT id FROM nodes WHERE label='Class' AND json_extract(properties, '$.is_test')=1")}
+    assert marked == {20}  # Rig enthält nur Hilfsmethoden
+    assert _apply(repo_root, run_cmd, db)["test_classes_marked"] == 0

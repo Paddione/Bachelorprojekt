@@ -37,6 +37,7 @@ case "$1" in
         exit 0
         ;;
       index_repository)
+        [ -n "$INDEX_LOG" ] && printf '%s\n' "$*" >> "$INDEX_LOG"
         inner='{"ok":true}'
         if [ "$JSON_MODE" = "1" ]; then emit_envelope "$inner"; else printf '%s\n' "$inner"; fi
         exit 0
@@ -120,6 +121,26 @@ def test_refresh_files_receipt_under_requested_project(run_cmd, repo_root, tmp_p
     assert data["canonical_root"] == os.path.realpath(repo)
     leaked = _receipts(home, DEFAULT_PROJECT)
     assert leaked == [], f"receipt leaked under default project: {leaked}"
+
+
+def test_refresh_indexes_under_requested_project_name(run_cmd, repo_root, tmp_path):
+    """The indexer derives the project from the resolved folder. For a symlinked
+    checkout (~/sloplike -> ~/unity-sandbox) that differs from --project, so the
+    name has to be passed explicitly."""
+    repo = tmp_path / "unity-sandbox"
+    _make_repo(run_cmd, repo)
+    env = {**os.environ, **_base_env(tmp_path)}
+    env.update(STUB_ROOT=os.path.realpath(repo), INDEX_LOG=str(tmp_path / "index.log"),
+               CBM_EMBED_SYNC="/bin/true")
+    env.pop("CBM_PROJECT", None)
+
+    run_cmd(
+        ["bash", str(repo_root / "scripts" / "cbm-refresh-cron.sh"),
+         "--repo", os.path.realpath(repo), "--project", PROJECT, "--timeout", "30"],
+        env=env, timeout=60,
+    )
+    args = json.loads((tmp_path / "index.log").read_text())
+    assert args["name"] == PROJECT
 
 
 def test_status_accepts_subdir_project_root(run_cmd, repo_root, tmp_path):

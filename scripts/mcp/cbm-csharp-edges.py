@@ -3,12 +3,13 @@
 
 codebase-memory-mcp leitet TESTS-Kanten nur für Python ab und rät bei `new X(...)`
 per Namensendung: `new Color(...)` (UnityEngine) landet auf einem gleichnamigen
-Projektfeld. Zwei Schritte, beide idempotent:
+Projektfeld. Drei Schritte, alle idempotent:
 
 1. `new X(...)`, dessen Ziel weder Typ noch Konstruktor X ist, kann nicht stimmen.
    Die Kante wird auf den einzigen Projekttyp X umgehängt, sonst entfernt.
 2. Methoden mit NUnit-/Unity-Testattribut erhalten TESTS-Kanten auf den Spielcode,
    den sie direkt aufrufen (Konfidenz >= 0.55).
+3. Klassen, die eine solche Methode enthalten, tragen `is_test` wie die Methode.
 
 Dateien, deren Inhalt vom Index abweicht, bleiben unberührt. Läuft über
 cbm-normalize-kinds.py --apply, also vor dem Receipt und im Daemon-Pfad.
@@ -112,8 +113,7 @@ def repair_constructions(conn, project, sources):
     return drop, add
 
 
-def test_targets(conn, project):
-    """Soll-Menge (Testmethode, Spielcode-Symbol) aus den Aufrufkanten."""
+def test_methods(conn, project):
     tests = set()
     for node, path, raw in conn.execute(
             "SELECT id, file_path, properties FROM nodes WHERE project=? AND label='Method'"
@@ -121,6 +121,18 @@ def test_targets(conn, project):
         attributes = json.loads(raw or "{}").get("decorators") or []
         if is_test_path(path) and any(attribute_name(a) in TEST_ATTRIBUTES for a in attributes):
             tests.add(node)
+    return tests
+
+
+def unmarked_test_classes(conn, project, tests):
+    return sorted({owner for owner, method, raw in conn.execute(
+        "SELECT e.source_id, e.target_id, o.properties FROM edges e JOIN nodes o ON o.id=e.source_id"
+        " WHERE e.project=? AND e.type='DEFINES_METHOD' AND o.label='Class'", (project,))
+        if method in tests and not json.loads(raw or "{}").get("is_test")})
+
+
+def test_targets(conn, project, tests):
+    """Soll-Menge (Testmethode, Spielcode-Symbol) aus den Aufrufkanten."""
     wanted = set()
     for source, target, path, raw in conn.execute(
             "SELECT e.source_id, e.target_id, t.file_path, e.properties FROM edges e"
@@ -134,7 +146,7 @@ def test_targets(conn, project):
 
 
 def improve(conn, project, apply=True):
-    """Beide Schritte in einer Transaktion; ohne apply wird sie zurückgerollt."""
+    """Alle Schritte in einer Transaktion; ohne apply wird sie zurückgerollt."""
     insert = ("INSERT OR IGNORE INTO edges (project, source_id, target_id, type, properties)"
               " VALUES (?, ?, ?, ?, ?)")
     try:
@@ -143,7 +155,11 @@ def improve(conn, project, apply=True):
         conn.executemany(insert, [(project, s, t, "CALLS", p) for s, t, p in add])
 
         # Erst nach dem Umhängen: reparierte Konstruktionen zählen als Testziel.
-        wanted = test_targets(conn, project)
+        tests = test_methods(conn, project)
+        classes = unmarked_test_classes(conn, project, tests)
+        conn.executemany("UPDATE nodes SET properties=json_set(coalesce(properties, '{}'), '$.is_test', json('true')) WHERE id=?",
+                         [(n,) for n in classes])
+        wanted = test_targets(conn, project, tests)
         existing = {(s, t): (e, json.loads(p or "{}").get("strategy")) for e, s, t, p in conn.execute(
             "SELECT id, source_id, target_id, properties FROM edges WHERE project=? AND type='TESTS'",
             (project,))}
@@ -158,7 +174,7 @@ def improve(conn, project, apply=True):
     finally:
         conn.rollback()
     return {"false_new_removed": len(drop), "new_retargeted": len(add),
-            "tests_added": len(missing), "tests_obsolete": len(obsolete)}
+            "tests_added": len(missing), "tests_obsolete": len(obsolete), "test_classes_marked": len(classes)}
 
 
 def main(argv=None):

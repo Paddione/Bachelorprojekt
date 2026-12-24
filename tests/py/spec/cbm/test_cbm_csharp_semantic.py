@@ -32,7 +32,7 @@ public struct Part {
   public const int Max = 3;
   public int Size { get; set; }
   public event Action Broke;
-  public Part(int size) { Size = size; Broke = null; }
+  public Part(int size) { this = default; }
   public enum Kind { Bolt, Nut }
 }
 """,

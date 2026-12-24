@@ -5,7 +5,7 @@ Der K1-Normalisierer (scripts/mcp/cbm-normalize-kinds.py) hing bisher nur im
 CLI-Pfad (scripts/mcp/cbm-single-flight.sh). Rebuilds ueber den CBM-Daemon
 (MCP-Tool index_repository anderer Harnesses, Auto-Watch-Reindexes) umgehen
 ihn und fuehren Wild-Kinds wieder ein (EnvVar/Type/DiagramElement/Diagram/
-Process/Branch/Decorator).
+Process/Branch).
 
 Dieser Watchdog folgt dem Daemon-Log wie `tail -F` und normalisiert nach jedem
 gemeldeten Index-Lauf die Projekt-DB. Idempotent; schreibt je Ereignis EINE
@@ -43,7 +43,6 @@ WILD_KINDS = (
     "Diagram",
     "Process",
     "Branch",
-    "Decorator",
 )
 
 PROJECT_RE = re.compile(r"project=(\S+)")

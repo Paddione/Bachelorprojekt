@@ -21,7 +21,8 @@ def test_only_edges_the_language_rules_out_are_removed(repo_root, run_cmd, tmp_p
     conn.executescript("""
       CREATE TABLE projects (name TEXT, root_path TEXT);
       CREATE TABLE file_hashes (project TEXT, rel_path TEXT, sha256 TEXT);
-      CREATE TABLE nodes (id INTEGER PRIMARY KEY, project TEXT, label TEXT, name TEXT, qualified_name TEXT, file_path TEXT);
+      CREATE TABLE nodes (id INTEGER PRIMARY KEY, project TEXT, label TEXT, name TEXT, qualified_name TEXT, file_path TEXT,
+        start_line INTEGER, end_line INTEGER);
       CREATE TABLE edges (id INTEGER PRIMARY KEY, project TEXT, source_id INTEGER, target_id INTEGER, type TEXT, properties TEXT);
     """)
     conn.execute("INSERT INTO projects VALUES ('p', ?)", (str(tmp_path),))
@@ -45,7 +46,7 @@ GUESS = {
     "hair/hair.py": "class Hair:\n    def tube(self): ...\ndef cyl(): ...\n",
     "pipe/guns.py": "import gear as K\nfrom gear import Ring\ncyl = K.cyl\n",
     "pipe/uniques.py": "from guns import K, Ring, cyl\nimport copy\ndef build(obj):\n    K.tube(); cyl(); Ring(); copy.copy(1); obj.tube()\n"
-                       "def shadow(cyl2, K2=None):\n    pass\n",
+                       "def other(cyl):\n    K = 1\n",
     "pipe/local.py": "from guns import cyl\ndef build(cyl):\n    cyl()\n",
     "tools/copy.py": "def copy(): ...\n",
 }
@@ -57,7 +58,8 @@ def test_guessed_calls_follow_reexports(repo_root, run_cmd, tmp_path):
     conn.executescript("""
       CREATE TABLE projects (name TEXT, root_path TEXT);
       CREATE TABLE file_hashes (project TEXT, rel_path TEXT, sha256 TEXT);
-      CREATE TABLE nodes (id INTEGER PRIMARY KEY, project TEXT, label TEXT, name TEXT, qualified_name TEXT, file_path TEXT);
+      CREATE TABLE nodes (id INTEGER PRIMARY KEY, project TEXT, label TEXT, name TEXT, qualified_name TEXT, file_path TEXT,
+        start_line INTEGER, end_line INTEGER);
       CREATE TABLE edges (id INTEGER PRIMARY KEY AUTOINCREMENT, project TEXT, source_id INTEGER, target_id INTEGER, type TEXT,
         properties TEXT, UNIQUE(source_id, target_id, type));
     """)
@@ -69,8 +71,9 @@ def test_guessed_calls_follow_reexports(repo_root, run_cmd, tmp_path):
     names = ["kit.gear.tube", "kit.gear.cyl", "kit.gear.Ring", "kit.gear.Ring.__init__", "hair.hair.Hair.tube", "hair.hair.cyl",
              "pipe.uniques.build", "pipe.local.build", "tools.copy.copy"]
     ids = {n: i for i, n in enumerate(names, 1)}
-    conn.executemany("INSERT INTO nodes VALUES (?, 'p', ?, ?, ?, ?)", [
-        (i, "Class" if n.endswith("Ring") else "Function", n.rpartition(".")[2], f"p.{n}", "/".join(n.split(".")[:2]) + ".py") for n, i in ids.items()])
+    conn.executemany("INSERT INTO nodes VALUES (?, 'p', ?, ?, ?, ?, ?, ?)", [
+        (i, "Class" if n.endswith("Ring") else "Function", n.rpartition(".")[2], f"p.{n}", "/".join(n.split(".")[:2]) + ".py",
+         *((3, 4) if n == "pipe.uniques.build" else (2, 3))) for n, i in ids.items()])
     calls = [("pipe.uniques.build", "hair.hair.Hair.tube", "K.tube"), ("pipe.uniques.build", "hair.hair.cyl", "cyl"),
              ("pipe.uniques.build", "kit.gear.Ring.__init__", "Ring"), ("pipe.uniques.build", "tools.copy.copy", "copy.copy"),
              ("pipe.local.build", "hair.hair.cyl", "cyl")]

@@ -37,7 +37,7 @@ def _build(tmp_path):
       CREATE TABLE projects (name TEXT PRIMARY KEY, indexed_at TEXT, root_path TEXT);
       CREATE TABLE file_hashes (project TEXT, rel_path TEXT, sha256 TEXT);
       CREATE TABLE nodes (id INTEGER PRIMARY KEY, project TEXT, label TEXT, name TEXT,
-        qualified_name TEXT, file_path TEXT, properties TEXT DEFAULT '{}');
+        qualified_name TEXT, file_path TEXT, properties TEXT DEFAULT '{}', start_line INTEGER, end_line INTEGER);
       CREATE TABLE edges (id INTEGER PRIMARY KEY AUTOINCREMENT, project TEXT, source_id INTEGER,
         target_id INTEGER, type TEXT, properties TEXT DEFAULT '{}', UNIQUE(source_id, target_id, type));
     """)
@@ -46,7 +46,7 @@ def _build(tmp_path):
         conn.execute("INSERT INTO file_hashes VALUES ('p', ?, ?)",
                      (rel, hashlib.sha256((root / rel).read_bytes()).hexdigest()))
     test_props = json.dumps({"is_test": True, "decorators": ["Test"]})
-    conn.executemany("INSERT INTO nodes VALUES (?, 'p', ?, ?, ?, ?, ?)", [
+    conn.executemany("INSERT INTO nodes (id, project, label, name, qualified_name, file_path, properties) VALUES (?, 'p', ?, ?, ?, ?, ?)", [
         (1, "Method", "Paint", "p.Beam.Paint", SCRIPTS, "{}"),
         (2, "Field", "Color", "p.Surface.Color", SCRIPTS, "{}"),
         (3, "Method", "Affix", "p.EnemyRoleBuilder.Affix", SCRIPTS, "{}"),
@@ -118,7 +118,7 @@ def test_test_methods_get_tests_edges_to_game_code_once(repo_root, run_cmd, tmp_
     assert _edges(conn, "TESTS") == {(6, 1), (6, 5)}
     before = db.stat().st_mtime_ns
     assert _apply(repo_root, run_cmd, db) == {
-        "false_new_removed": 0, "new_retargeted": 0, "tests_added": 0, "tests_obsolete": 0}
+        "false_new_removed": 0, "new_retargeted": 0, "tests_added": 0, "tests_obsolete": 0, "test_classes_marked": 0}
     assert db.stat().st_mtime_ns == before
     conn.execute("DELETE FROM edges WHERE type='CALLS' AND target_id=1")
     conn.commit()
@@ -128,7 +128,7 @@ def test_test_methods_get_tests_edges_to_game_code_once(repo_root, run_cmd, tmp_
 
 def test_class_with_a_test_method_counts_as_test(repo_root, run_cmd, tmp_path):
     db, conn, _ = _build(tmp_path)
-    conn.executemany("INSERT INTO nodes VALUES (?, 'p', 'Class', ?, ?, ?, '{}')", [
+    conn.executemany("INSERT INTO nodes (id, project, label, name, qualified_name, file_path, properties) VALUES (?, 'p', 'Class', ?, ?, ?, '{}')", [
         (20, "BeamTests", "p.BeamTests", TESTS), (21, "Rig", "p.Rig", TESTS)])
     conn.executemany("INSERT INTO edges (project, source_id, target_id, type) VALUES ('p', ?, ?, 'DEFINES_METHOD')", [(20, 6), (21, 7)])
     conn.commit()

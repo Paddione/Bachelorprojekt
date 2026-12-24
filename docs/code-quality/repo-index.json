@@ -5,7 +5,7 @@
       "id": "tests",
       "name": "Test suites (pytest + Playwright + vitest)",
       "owner_agent": "bp-ship",
-      "file_count": 1286,
+      "file_count": 1287,
       "files": [
         "components/website/test/fixtures/einvoice/kleinunternehmer.cii.xml",
         "components/website/test/fixtures/einvoice/mixed-rate.cii.xml",
@@ -347,6 +347,7 @@
         "tests/py/spec/cbm/test_cbm_csharp_edges.py",
         "tests/py/spec/cbm/test_cbm_csharp_semantic.py",
         "tests/py/spec/cbm/test_cbm_graph_audit.py",
+        "tests/py/spec/cbm/test_cbm_graph_tidy.py",
         "tests/py/spec/cbm/test_cbm_normalize_kinds.py",
         "tests/py/spec/cbm/test_cbm_normalize_watchdog.py",
         "tests/py/spec/cbm/test_cbm_script_edges.py",
@@ -3745,7 +3746,7 @@
       "id": "scripts-infra",
       "name": "Operational + build scripts",
       "owner_agent": "bp-build",
-      "file_count": 896,
+      "file_count": 897,
       "files": [
         "scripts/README.md",
         "scripts/add-whiteboard-library.py",
@@ -4423,6 +4424,7 @@
         "scripts/mcp/cbm-freshness.py",
         "scripts/mcp/cbm-graph-audit.py",
         "scripts/mcp/cbm-graph-rerank.py",
+        "scripts/mcp/cbm-graph-tidy.py",
         "scripts/mcp/cbm-hybrid.py",
         "scripts/mcp/cbm-normalize-kinds.py",
         "scripts/mcp/cbm-normalize-watchdog.py",

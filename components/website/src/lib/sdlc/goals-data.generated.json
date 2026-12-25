@@ -12,7 +12,7 @@
     "status": "unknown",
     "measurement": "gh run list --workflow e2e.yml --limit 14 --json conclusion \\\n  | python3 -c \"import json,sys; r=[x['conclusion'] for x in json.load(sys.stdin) if x.get('conclusion')]; print(round(100*sum(1 for c in r if c=='success')/len(r)) if r else 'n/a')\"",
     "source": ".claude/lib/goals.md · G-E2E01",
-    "measured_at": "2026-12-24"
+    "measured_at": "2026-12-25"
   },
   {
     "id": "G-OPS01",
@@ -42,7 +42,7 @@
     "status": "unknown",
     "measurement": "gh run list --workflow ci.yml --branch main --limit 20 --json createdAt,updatedAt \\\n  | python3 -c \"import json,sys; from datetime import datetime; \\\nruns=json.load(sys.stdin); p=lambda ts: datetime.fromisoformat(ts.replace('Z','+00:00')); \\\nd=sorted((p(r['updatedAt'])-p(r['createdAt'])).total_seconds()/60 for r in runs if 'updatedAt' in r); \\\nprint(f'{d[int((len(d)-1)*0.95)]:.0f}')\"",
     "source": ".claude/lib/goals.md · G-CI03",
-    "measured_at": "2026-12-24"
+    "measured_at": "2026-12-25"
   },
   {
     "id": "G-SEC06",
@@ -57,7 +57,7 @@
     "status": "unknown",
     "measurement": "# Messung (lokal):\nbash scripts/trivy-scan.sh --json | jq '.total_critical, .total_high'\n# CI: advisory-only in .github/workflows/ci.yml (Security Scan Job)",
     "source": ".claude/lib/goals.md · G-SEC06",
-    "measured_at": "2026-12-24"
+    "measured_at": "2026-12-25"
   },
   {
     "id": "G-LLM01",
@@ -216,13 +216,13 @@
     "priority": "C",
     "direction": "lower",
     "baseline": null,
-    "current": 1,
+    "current": 0,
     "target": 0,
     "unit": "",
     "status": "unknown",
     "measurement": "gh-axi run list --workflow ci.yml --branch main --limit 5 | grep -c failure",
     "source": ".claude/lib/goals.md · G-CI02",
-    "measured_at": "2026-12-24"
+    "measured_at": "2026-12-25"
   },
   {
     "id": "G-AGENTIC07",
@@ -237,6 +237,6 @@
     "status": "unknown",
     "measurement": "for SKILL.md in git ls-files; if description exist && zero refs in CLAUDE.md/AGENTS.md/OVERVIEW.md/other SKILL.md → count` (nur getrackte)",
     "source": ".claude/lib/goals.md · G-AGENTIC07",
-    "measured_at": "2026-12-24"
+    "measured_at": "2026-12-25"
   }
 ]

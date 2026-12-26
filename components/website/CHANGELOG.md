@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.457.1](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.457.0...website-v1.457.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **infra:** restore VIDEOVAULT_DOMAIN, IPv4 blackbox probe, and SOTA G-SEC06/SLO ([#7464](https://github.com/Paddione/Bachelorprojekt/issues/7464)) ([ece91f4](https://github.com/Paddione/Bachelorprojekt/commit/ece91f4297e4f9ba7273506e0b5cd2716ac8aa00))
+
 ## [1.457.0](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.456.6...website-v1.457.0) (2026-12-24)
 
 

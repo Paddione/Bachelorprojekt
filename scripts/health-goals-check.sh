@@ -140,9 +140,9 @@ durations.sort(); p95=durations[int((len(durations)-1)*0.95)] if durations else 
 
 # G-SEC06 läuft im Nightly; lokal nur mit installiertem Trivy.
 if [ "$FAST" = 0 ] && command -v trivy >/dev/null 2>&1; then
-  want G-SEC06 && row target G-SEC06 "$(trivy_image_cves)" le 2 "CRITICAL CVEs gepinnter Images (trivy-scan.sh, ignore-unfixed)"
+  want G-SEC06 && row target G-SEC06 "$(trivy_image_cves)" le 0 "Unwaived CRITICAL CVEs gepinnter Images (trivy-scan.sh, ignore-unfixed + .trivyignore.yaml)"
 else
-  row target G-SEC06 "-" le 2 "Container CVEs (erfordert Trivy — nicht messbar)"
+  row target G-SEC06 "-" le 0 "Container CVEs (erfordert Trivy — nicht messbar)"
 fi
 
 # Live-Betrieb: misst nur der Host (HG_LOCAL_ONLY_GOALS), ein CI-Runner erreicht devmesh nicht.

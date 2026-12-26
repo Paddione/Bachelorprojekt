@@ -73,3 +73,10 @@ def test_images_are_digest_pinned_and_history_is_persistent(repo_root):
     assert any("persistentVolumeClaim" in v for v in volumes)
     args = prom["spec"]["template"]["spec"]["containers"][0]["args"]
     assert "--storage.tsdb.retention.time=15d" in args
+
+
+def test_blackbox_http_probe_prefers_ipv4_for_ipv4_only_cluster(repo_root):
+    cm = next(d for d in _docs(repo_root, "blackbox-exporter.yaml")
+              if d["kind"] == "ConfigMap" and d["metadata"]["name"] == "blackbox-exporter")
+    cfg = yaml.safe_load(cm["data"]["config.yml"])
+    assert cfg["modules"]["http_2xx"]["http"].get("preferred_ip_protocol") == "ip4"

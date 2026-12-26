@@ -49,6 +49,7 @@ GIT_EMAIL = "context7-updater@bachelorprojekt.auto"
 MIN_RELEASE_AGE_DAYS = 3
 MIN_RELEASE_AGE = timedelta(days=MIN_RELEASE_AGE_DAYS)
 STALE_PR_HOURS = 48
+MAX_FLAKE_RETRIES = 2
 COMMAND_TIMEOUT = 600
 
 MANIFEST_RE = re.compile(r"^(components|packages)/.*package\.json$")
@@ -270,6 +271,82 @@ def is_stale(pr, now):
     return now - parse_time(pr["createdAt"]) > timedelta(hours=STALE_PR_HOURS)
 
 
+def heal_open_prs(open_prs, dry_run=False):
+    """Self-heal open Context7 PRs so transient CI flakes or branch drift never stall them.
+
+    - CONFLICTING: close the stale PR so this run opens a fresh one off main.
+    - BEHIND: update the PR branch with base.
+    - Missing auto-merge (non-draft): enable squash auto-merge.
+    - Failed completed CI runs for headRefOid (attempt <= MAX_FLAKE_RETRIES):
+      trigger `gh run rerun --failed`.
+    Returns the PRs that remain open after healing.
+    """
+    remaining = []
+    for pr in open_prs:
+        number = str(pr["number"])
+        if pr.get("isDraft"):
+            remaining.append(pr)
+            continue
+
+        if pr.get("mergeable") == "CONFLICTING":
+            print(f"closing conflicting update PR #{number} to recreate cleanly")
+            if not dry_run:
+                try:
+                    gh("pr", "close", number, "--repo", REPO, "--delete-branch",
+                       "--comment", "Automatisch geschlossen wegen Merge-Konflikt; frischer Update-PR wird erzeugt.")
+                    continue
+                except RuntimeError as exc:
+                    print(f"could not close conflicting PR #{number}: {exc}", file=sys.stderr)
+            remaining.append(pr)
+            continue
+
+        remaining.append(pr)
+        if dry_run:
+            continue
+
+        if pr.get("mergeStateStatus") == "BEHIND":
+            try:
+                gh("pr", "update-branch", number, "--repo", REPO)
+                print(f"updated behind branch on PR #{number}")
+            except RuntimeError as exc:
+                print(f"could not update branch on PR #{number}: {exc}", file=sys.stderr)
+
+        if "autoMergeRequest" in pr and not pr.get("autoMergeRequest"):
+            try:
+                gh("pr", "merge", number, "--repo", REPO, "--squash", "--auto")
+                print(f"enabled auto-merge on PR #{number}")
+            except RuntimeError as exc:
+                print(f"could not enable auto-merge on PR #{number}: {exc}", file=sys.stderr)
+
+        head_sha = pr.get("headRefOid")
+        if head_sha:
+            try:
+                raw_runs = gh(
+                    "run", "list", "--repo", REPO,
+                    "--branch", pr["headRefName"],
+                    "--commit", head_sha,
+                    "--status", "completed",
+                    "--json", "databaseId,conclusion,attempt",
+                )
+                runs = json.loads(raw_runs) if raw_runs.strip() else []
+            except (RuntimeError, ValueError) as exc:
+                print(f"could not inspect runs for PR #{number}: {exc}", file=sys.stderr)
+                runs = []
+            for run in runs:
+                if run.get("conclusion") != "failure":
+                    continue
+                attempt = int(run.get("attempt") or 1)
+                if attempt > MAX_FLAKE_RETRIES:
+                    continue
+                run_id = str(run["databaseId"])
+                try:
+                    gh("run", "rerun", run_id, "--failed", "--repo", REPO)
+                    print(f"reran failed CI run {run_id} (attempt {attempt}) for PR #{number}")
+                except RuntimeError as exc:
+                    print(f"could not rerun {run_id} for PR #{number}: {exc}", file=sys.stderr)
+    return remaining
+
+
 def fetch_packument(pkg):
     url = "https://registry.npmjs.org/" + urllib.parse.quote(pkg, safe="@")
     try:
@@ -353,8 +430,12 @@ def run_update(root, now, today, exclude, dry_run):
         print(f"Daily Context7 check {today}: nothing to update")
         return 0
 
-    open_prs = blocking_prs(json.loads(gh("pr", "list", "--repo", REPO, "--state", "open", "--limit", "100",
-                                          "--json", "number,headRefName,createdAt,isDraft")))
+    open_prs = blocking_prs(json.loads(gh(
+        "pr", "list", "--repo", REPO, "--state", "open", "--limit", "100",
+        "--json", "number,headRefName,headRefOid,createdAt,isDraft,mergeable,mergeStateStatus,autoMergeRequest",
+    )))
+    if open_prs:
+        open_prs = heal_open_prs(open_prs, dry_run=dry_run)
     if open_prs:
         stuck = [pr["number"] for pr in open_prs if is_stale(pr, now)]
         print(f"open update PRs {[pr['number'] for pr in open_prs]}, stuck {stuck}", file=sys.stderr if stuck else sys.stdout)

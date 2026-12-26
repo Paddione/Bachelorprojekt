@@ -244,10 +244,11 @@ def test_release_age_exclusion_reverts_the_workspace(tmp_path):
 
 
 class FakeGh:
-    def __init__(self, issues=(), issue=None, prs=()):
+    def __init__(self, issues=(), issue=None, prs=(), runs=()):
         self.issues = list(issues)
         self.issue = issue or {"body": "", "comments": []}
         self.prs = list(prs)
+        self.runs = list(runs)
         self.calls = []
 
     def __call__(self, *args):
@@ -258,6 +259,8 @@ class FakeGh:
             return json.dumps(self.issue)
         if args[:2] == ("pr", "list"):
             return json.dumps(self.prs)
+        if args[:2] == ("run", "list"):
+            return json.dumps(self.runs)
         if args[:2] == ("pr", "create"):
             return "https://github.com/example/repo/pull/1\n"
         return ""
@@ -479,3 +482,45 @@ def test_run_is_quiet_without_updates(checkout, monkeypatch):
     assert run_update(root) == 0
     assert ("pr", "create") not in gh.verbs()
     assert origin_branches(origin) == ["main"]
+
+
+def test_heal_open_pr_reruns_failed_ci_enables_automerge_and_updates_behind(checkout, monkeypatch):
+    root, _ = checkout
+    pr = {
+        **open_pr(6),
+        "headRefOid": "deadbeef",
+        "mergeable": "MERGEABLE",
+        "mergeStateStatus": "BEHIND",
+        "autoMergeRequest": None,
+    }
+    runs = [
+        {"databaseId": 101, "conclusion": "failure", "attempt": 1},
+        {"databaseId": 102, "conclusion": "failure", "attempt": c7.MAX_FLAKE_RETRIES + 1},
+        {"databaseId": 103, "conclusion": "success", "attempt": 1},
+    ]
+    gh = FakeGh(prs=[pr], runs=runs)
+    monkeypatch.setattr(c7, "gh", gh)
+    assert run_update(root) == 0
+    assert ("pr", "update-branch") in gh.verbs()
+    assert ("pr", "merge") in gh.verbs()
+    reruns = [call for call in gh.calls if call[:2] == ("run", "rerun")]
+    assert len(reruns) == 1
+    assert "101" in reruns[0]
+    assert "--failed" in reruns[0]
+
+
+def test_heal_closes_conflicting_pr_and_recreates_fresh_pr(checkout, monkeypatch):
+    root, origin = checkout
+    pr = {
+        **open_pr(12),
+        "headRefOid": "oldsha",
+        "mergeable": "CONFLICTING",
+        "mergeStateStatus": "DIRTY",
+        "autoMergeRequest": {"mergeMethod": "SQUASH"},
+    }
+    gh = FakeGh(prs=[pr])
+    monkeypatch.setattr(c7, "gh", gh)
+    assert run_update(root) == 0
+    assert ("pr", "close") in gh.verbs()
+    assert ("pr", "create") in gh.verbs()
+    assert "chore/context7-updates-2026-11-01" in origin_branches(origin)

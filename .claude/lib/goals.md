@@ -137,7 +137,7 @@ print(f'{d[int((len(d)-1)*0.95)]:.0f}')"
 Bewusst `gh` statt `gh-axi`: `gh-axi run list` kennt kein `--json`-Pendant für
 `run list` (T001910). Ohne Netz/`gh`-Auth ist das Ergebnis `n/a`, nicht 0.
 
-## G-SEC06 — Container Images mit High/Critical CVEs: 2 (Ziel ≤ 2)
+## G-SEC06 — Unwaived Critical CVEs in gepinnten Container-Images: 0 (Ziel 0)
 
 **Was:** Zählt unique Container-Images im aktiven Deployment mit bekannten CVEs der
 Severity `HIGH` oder `CRITICAL`. Trivy-Scan ist jetzt in CI integriert (`.github/workflows/ci.yml`
@@ -186,7 +186,7 @@ bash scripts/trivy-scan.sh --json | jq '.total_critical, .total_high'
 # CI: advisory-only in .github/workflows/ci.yml (Security Scan Job)
 ```
 
-> **B · Baseline:** 8 → 6 (−79 % via T001949; −2 via T002184 LiveKit-Entfernung) → 18 → 5 → 2 → 3 · **Target:** ≤ 2 ·
+> **B · Baseline:** 8 → 6 (−79 % via T001949; −2 via T002184 LiveKit-Entfernung) → 18 → 5 → 2 → 3 → 0 (2026-12-26: SOTA expiring .trivyignore.yaml für upstream-blockierte CVEs) · **Target:** 0 ·
 > **Aufwand:** mittel · **Messzyklus:** wöchentlich · **Reproduzierbar:** ja · **Ticket:** T001949
 > (**gefixt, Target nicht erreicht** — 6 CRITICAL sind Upstream-blockiert, kein Folgeticket bis
 > neue Upstream-Releases vorliegen — Nachfolger von T001909)

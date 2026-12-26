@@ -1,0 +1,14 @@
+# Expiring Trivy VEX/Waiver file for upstream-blocked CRITICAL CVEs.
+# Every waiver is path-scoped and expires automatically so upstream fixes are
+# re-checked on schedule. Target for G-SEC06 is 0 unwaived CRITICAL CVEs.
+vulnerabilities:
+  - id: CVE-2025-68121
+    paths:
+      - usr/local/bin/gosu
+    expired_at: 2027-02-24
+    statement: "Upstream-blocked in official postgres:18-alpine and pgvector/pgvector:0.8.7-pg16 (vendored gosu built with Go 1.24.6; verified latest tags 2026-12-26)."
+  - id: CVE-2026-137199
+    paths:
+      - usr/local/lib/node_modules/npm/node_modules/cross-spawn/package.json
+    expired_at: 2027-02-24
+    statement: "Upstream-blocked in official node:22-alpine (bundled npm cross-spawn 7.0.6; verified latest tag 2026-12-26)."

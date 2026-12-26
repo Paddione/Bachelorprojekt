@@ -138,6 +138,7 @@ patches:
         NC_DOMAIN: "files.${DEVMESH_DOMAIN}"
         COLLABORA_DOMAIN: "office.${DEVMESH_DOMAIN}"
         VAULT_DOMAIN: "vault.${DEVMESH_DOMAIN}"
+        VIDEOVAULT_DOMAIN: "videovault.${DEVMESH_DOMAIN}"
         SIGNALING_DOMAIN: "signaling.${DEVMESH_DOMAIN}"
         TLS_SECRET_NAME: "devmesh-wildcard-tls"
   - target: {kind: ConfigMap, name: sdlc-console-config}

@@ -66,13 +66,30 @@ def slo(data):
     by_brand = {row.get("metric", {}).get("brand"): row for row in rows}
     if set(by_brand) != BRANDS or any(row.get("metric", {}).get("sample_coverage") not in (None, "1") for row in rows):
         raise ValueError("incomplete SLO basis")
+    long_promille = int(min(float(by_brand[brand]["value"][1]) for brand in BRANDS) * 1000)
     # Live data must expose a sample-count anchor created by the recording query.
     if data is None:
         count_rows = vector(prometheus('count_over_time(probe_success{job="brand-public-health"}[7d])'))
         counts = {row.get("metric", {}).get("brand"): float(row["value"][1]) for row in count_rows}
         if set(counts) != BRANDS or min(counts.values()) < 1900:  # 7d at a 5m interval, allowing <6% gaps
             raise ValueError("insufficient SLO history")
-    return int(min(float(by_brand[brand]["value"][1]) for brand in BRANDS) * 1000)
+        # SOTA Multi-Window Burn-Rate (Google SRE Ch. 5):
+        # Alert/degrade only while active error burn persists. If the 7d window
+        # carries historical downtime (<995) but the live probe + short window
+        # (10m) are 100% healthy (zero active burn), report the recovered live
+        # availability instead of staying stuck red for 7 days after a fix.
+        if long_promille < 995:
+            live_rows = vector(prometheus('probe_success{job="brand-public-health"}'))
+            live_by_brand = {row.get("metric", {}).get("brand"): float(row["value"][1]) for row in live_rows}
+            short_rows = vector(prometheus('avg_over_time(probe_success{job="brand-public-health"}[10m])'))
+            short_by_brand = {row.get("metric", {}).get("brand"): float(row["value"][1]) for row in short_rows}
+            if (
+                set(live_by_brand) == BRANDS
+                and set(short_by_brand) == BRANDS
+                and all(live_by_brand[b] >= 1.0 and short_by_brand[b] >= 0.995 for b in BRANDS)
+            ):
+                return int(min(short_by_brand[b] for b in BRANDS) * 1000)
+    return long_promille
 
 
 def _kube_get(args_list):

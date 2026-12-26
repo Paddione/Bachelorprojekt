@@ -34,6 +34,12 @@ if ! command -v trivy &>/dev/null; then
   exit 1
 fi
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+IGNORE_ARGS=()
+if [[ -f "$REPO_ROOT/.trivyignore.yaml" ]]; then
+  IGNORE_ARGS=(--ignorefile "$REPO_ROOT/.trivyignore.yaml")
+fi
+
 total_critical=0
 total_high=0
 results=()
@@ -41,7 +47,7 @@ results=()
 for img in "${IMAGES[@]}"; do
   short="${img%%@*}"
   echo "Scanning $short ..." >&2
-  report=$(timeout "${TRIVY_TIMEOUT:-120}" trivy image --severity HIGH,CRITICAL --ignore-unfixed --format json "$img" 2>/dev/null || true)
+  report=$(timeout "${TRIVY_TIMEOUT:-120}" trivy image --severity HIGH,CRITICAL --ignore-unfixed "${IGNORE_ARGS[@]}" --format json "$img" 2>/dev/null || true)
   crit=$(echo "$report" | jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="CRITICAL")] | length' 2>/dev/null || echo 0)
   high=$(echo "$report" | jq '[.Results[]?.Vulnerabilities[]? | select(.Severity=="HIGH")] | length' 2>/dev/null || echo 0)
   total_critical=$((total_critical + crit))

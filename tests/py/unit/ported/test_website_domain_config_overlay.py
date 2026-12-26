@@ -111,3 +111,15 @@ def test_drift_shared_mediaviewer_host_expression_equals_prod_configmap_domains_
 def test_mediaviewer_host_derives_from_prod_domain_no_hardcoded_brand_domain_s3(paths):
     pattern = r'^\s+MEDIAVIEWER_HOST:\s*"mediaviewer\.\$\{PROD_DOMAIN\}"'
     assert _has_line(_text(paths["shared_cm"]), pattern)
+
+
+def test_parity_brand_website_domain_config_keys_in_k3d_base(repo_root: Path):
+    base_cm = _text(repo_root / "k3d" / "configmap-domains.yaml")
+    for name in ("website-korczewski.yaml", "website-massage.yaml"):
+        manifest = repo_root / "k3d" / name
+        if not manifest.is_file():
+            continue
+        for key in _domain_config_keys(_text(manifest)):
+            assert _has_line(base_cm, r"^\s+" + re.escape(key) + ":"), (
+                f"FEHLT in k3d/configmap-domains.yaml für {name}: {key}"
+            )

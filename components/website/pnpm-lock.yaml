@@ -106,14 +106,14 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       rrweb:
-        specifier: ^2.4.1
-        version: 2.4.1
+        specifier: ^2.4.2
+        version: 2.4.2
       rrweb-player:
-        specifier: ^2.4.1
-        version: 2.4.1
+        specifier: ^2.4.2
+        version: 2.4.2
       signature_pad:
-        specifier: ^5.1.9
-        version: 5.1.9
+        specifier: ^5.1.10
+        version: 5.1.10
       svelte:
         specifier: ^5.63.0
         version: 5.63.0(@typescript-eslint/types@8.77.0)
@@ -1539,17 +1539,17 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@rrweb/packer@2.4.1':
-    resolution: {integrity: sha512-e/+txZQbHH7GQ2sqHVC0eyJ/tz14xNodGyHwZsi2jgfPxtfpIIrqNbYZ9zY5Z7qC9wBsmaLQoNZyHO7XdnTS1A==}
+  '@rrweb/packer@2.4.2':
+    resolution: {integrity: sha512-sC6xBUu9Upo0D85PahcyNTrfeOvFoXufLKc5Y3/awao8kzEQ/9pQ2JQ1Fm6wFELSjKPiH6tEgdZmCDeqIZRT2A==}
 
-  '@rrweb/replay@2.4.1':
-    resolution: {integrity: sha512-yutRQ/TLhn35ogJ9fTzXXD2oW1Dp/IqbiBC5rROAybpsNALAGiRZuTecyX/Ll59fegI1GIWixW3gQAGKyjjCOg==}
+  '@rrweb/replay@2.4.2':
+    resolution: {integrity: sha512-mvpUBgB00GkFpdVenRDTVWyM39EcuMf/vCg+FZWMxzbbSGhngsPkCy0R2VzPVOo/vpzsLjwxKQgCp0vUH2wqTw==}
 
-  '@rrweb/types@2.4.1':
-    resolution: {integrity: sha512-RRjPtRY0dd7Bmk9aXisFGSG31KePRDNnD0/jA5M4es107CK4z50OXunZ1Ujp9i+objWJTsUtm6si0J4/H98EwQ==}
+  '@rrweb/types@2.4.2':
+    resolution: {integrity: sha512-KXk79gJtLblnjzbvYlE8jn11dT6is+o94i+RRLOCysVjkWEPitnJDXWRlUjmlKyt0tGohuu4rBdVqH3upcfwBg==}
 
-  '@rrweb/utils@2.4.1':
-    resolution: {integrity: sha512-FNxLDP97jJVXaIodFt8fsJd5bJvcEjQSCm+Wl/rW4ehUgQBTcL5BS6vlNfC7DRt9ZO59otHoCqqp15gJTHGDUw==}
+  '@rrweb/utils@2.4.2':
+    resolution: {integrity: sha512-YE5xJBefEhdRCDyihAPgJ7n31iFVndEY51Fl4UKQbi7VbZvTF7zbghaM8Z2E+JDD3xxVEEifaihrB7f4Z8kHaw==}
 
   '@shikijs/core@4.8.2':
     resolution: {integrity: sha512-rMESIYZqufQXLjyBv2L+wZyXLmzS7/GEs0+XMCbiVO9jEBSYWWXZ83HZvCMtJPyrDQ0yQgUafBGQQa2//Hd9Rg==}
@@ -3776,17 +3776,17 @@ packages:
     resolution: {integrity: sha512-bpowRfGjEPe8t9R6fJIzhwmyCGAXwKvxBUsgJm+bJukwdcWmUXbMo7p22w7aYmQBPQTUMNqMV39YX0kMou3z8w==}
     engines: {node: '>= 18'}
 
-  rrdom@2.4.1:
-    resolution: {integrity: sha512-rnxrJgWrwvNrjihCveYzTY91UC/Lphu8ybo80Zx315BJpngZCytjELfxSvwVE+jpzOZiegTorXk0hu89ckW6XA==}
+  rrdom@2.4.2:
+    resolution: {integrity: sha512-bfFKehvbMBDrEGQLnHm8pyrDpnGLlO49Uin1I8TboisRJhNQtquC6oiQQu34swZzoPGvzcbq7mEkM3zNEKNaLQ==}
 
-  rrweb-player@2.4.1:
-    resolution: {integrity: sha512-mZOOZ+5vljnzNeOqiUtDz0g7ZNzzWa9NQiDep60ajnroJ9+Lc9CcD+91j18QAfLtOCPYdoY7UkEc2aQLRNonjA==}
+  rrweb-player@2.4.2:
+    resolution: {integrity: sha512-HZLETfupP3LuUgyK2yEnRBNY32NrHq8zVtiVG4UlXH2FIDuy7264ACvR9AGuLEyQjvbLlal8V1s0dh3EV5RtYw==}
 
-  rrweb-snapshot@2.4.1:
-    resolution: {integrity: sha512-n52nosGIFg/MTlo/6OddXG0roHoy+Hly4xPN90nG+I4RnMT3Um673YmuKyOru/RokZuNYGO/URz5SSKCetEqbA==}
+  rrweb-snapshot@2.4.2:
+    resolution: {integrity: sha512-Fdf/jGCr3dNykFbkq+82Xrc934q93EB1XZg94Vi1mKcoh27ujt6AvsHqshQq6EAZRNz93I5HogxI4ZRy9IpY2Q==}
 
-  rrweb@2.4.1:
-    resolution: {integrity: sha512-Ih8DJpziH44mJ+BmVa9WWq3xeHcoxb228WZTYA7tDLMZcsswJCY1fbDx44mgVarDLJermdZZhOCU3UQVRloN2Q==}
+  rrweb@2.4.2:
+    resolution: {integrity: sha512-8OFDLRiYTdjFOMBI1xSYd466l6Uj99xO+GLgpCBigSobDo1U+SfBwM9BmtAMIDyFahWA1k/8x46Ly+BjSeCA5w==}
 
   rw@1.3.3:
     resolution: {integrity: sha512-PdhdWy89SiZogBLaw42zdeqtRJ//zFd2PgQavcICDUgJT5oW10QCRKbJ6bg4r0/UY2M6BWd5tkxuGFRvCkgfHQ==}
@@ -3880,8 +3880,8 @@ packages:
     resolution: {integrity: sha512-6x6dK6zJdpTzF4sQeNYxwtvBzf6Eg4GtlesS94HOvTudUeyK2WXAaIfmDgsyslYrRBeFIlsi54AYsFGUuhmvrQ==}
     engines: {node: '>= 0.4'}
 
-  signature_pad@5.1.9:
-    resolution: {integrity: sha512-APnSztiw0vu8QHIErCv6+8GcqZHImLaq4nnQSvPaUaN8KjevB78OqnQMI0qTpO61JwsDJiungHsSNEY5P+fI+w==}
+  signature_pad@5.1.10:
+    resolution: {integrity: sha512-zsK7+YtFGZynVvBJ+CKhG8wp9Pb0k/p4EISD0dKk0Y2OT+04ydX100G5ZkhrzlJohAZEw9KiwXFz0b9Sx/5lUg==}
 
   sisteransi@2.0.1:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
@@ -5564,19 +5564,19 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@rrweb/packer@2.4.1':
+  '@rrweb/packer@2.4.2':
     dependencies:
-      '@rrweb/types': 2.4.1
+      '@rrweb/types': 2.4.2
       fflate: 0.4.9
 
-  '@rrweb/replay@2.4.1':
+  '@rrweb/replay@2.4.2':
     dependencies:
-      '@rrweb/types': 2.4.1
-      rrweb: 2.4.1
+      '@rrweb/types': 2.4.2
+      rrweb: 2.4.2
 
-  '@rrweb/types@2.4.1': {}
+  '@rrweb/types@2.4.2': {}
 
-  '@rrweb/utils@2.4.1': {}
+  '@rrweb/utils@2.4.2': {}
 
   '@shikijs/core@4.8.2':
     dependencies:
@@ -7933,30 +7933,30 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  rrdom@2.4.1:
+  rrdom@2.4.2:
     dependencies:
-      rrweb-snapshot: 2.4.1
+      rrweb-snapshot: 2.4.2
 
-  rrweb-player@2.4.1:
+  rrweb-player@2.4.2:
     dependencies:
-      '@rrweb/packer': 2.4.1
-      '@rrweb/replay': 2.4.1
+      '@rrweb/packer': 2.4.2
+      '@rrweb/replay': 2.4.2
       '@tsconfig/svelte': 1.0.13
 
-  rrweb-snapshot@2.4.1:
+  rrweb-snapshot@2.4.2:
     dependencies:
       postcss: 8.5.35
 
-  rrweb@2.4.1:
+  rrweb@2.4.2:
     dependencies:
-      '@rrweb/types': 2.4.1
-      '@rrweb/utils': 2.4.1
+      '@rrweb/types': 2.4.2
+      '@rrweb/utils': 2.4.2
       '@types/css-font-loading-module': 0.0.7
       '@xstate/fsm': 1.6.5
       base64-arraybuffer: 1.0.2
       mitt: 3.0.1
-      rrdom: 2.4.1
-      rrweb-snapshot: 2.4.1
+      rrdom: 2.4.2
+      rrweb-snapshot: 2.4.2
 
   rw@1.3.3: {}
 
@@ -8116,7 +8116,7 @@ snapshots:
       side-channel-map: 1.0.1
       side-channel-weakmap: 1.0.2
 
-  signature_pad@5.1.9: {}
+  signature_pad@5.1.10: {}
 
   sisteransi@2.0.1: {}
 

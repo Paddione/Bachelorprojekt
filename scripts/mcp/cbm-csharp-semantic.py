@@ -213,9 +213,32 @@ def tracked(root):
     return [p for p in done.stdout.split("\0") if p]
 
 
+def error_files(rows):
+    """Fehlerdateien aus F-Zeilen: {"path", "errors", "first_error"}, nach Pfad sortiert.
+
+    Die Meldung (4. Spalte) ist optional — ältere refs.dll ohne sie liefern "".
+    Doppelte F-Zeilen je Datei werden auf die erste Meldung zusammengeführt.
+    """
+    found = {}
+    for row in rows:
+        if row[0] != "F" or len(row) < 3 or row[2] == "0":
+            continue
+        try:
+            errors = int(row[2])
+        except ValueError:
+            continue
+        message = row[3].strip() if len(row) > 3 else ""
+        if message == "-":
+            message = ""
+        entry = found.setdefault(row[1], {"path": row[1], "errors": errors, "first_error": message})
+        if not entry["first_error"] and message:
+            entry["first_error"] = message
+    return [found[path] for path in sorted(found)]
+
+
 def plan_bindings(graph, rows, prefix, clean):
     """Soll-Kanten aus Roslyn gegen die Ist-Kanten sauberer Dateien stellen."""
-    failed = {r[1] for r in rows if r[0] == "F" and r[2] != "0"}
+    failed = {r[1] for r in rows if r[0] == "F" and len(r) > 2 and r[2] != "0"}
     clean = {prefix + f for f in clean if f not in failed}
     disabled = {prefix + r[1]: set(r[2].split(",")) for r in rows if r[0] == "D"}
 
@@ -376,12 +399,13 @@ def plan(conn, project):
         raise Unavailable("keine C#-Dateien im Index")
     rows = bindings(unity, files + outside)
     unresolved = plan_bindings(graph, rows, prefix, clean)
-    broken = {r[1] for r in rows if r[0] == "F" and r[2] != "0"}
+    broken = {r[1] for r in rows if r[0] == "F" and len(r) > 2 and r[2] != "0"}
     readable = (set(clean) - broken) | set(outside)
     plan_declarations(graph, [r for r in rows if r[0] == "K" and r[1] in readable], prefix)
     plan_markers(graph, rows, prefix, tracked(graph.root))
     info = {"files": len(files), "files_changed": len(files) - len(clean), "targets_without_node": unresolved,
-            "files_with_errors": sum(1 for r in rows if r[0] == "F" and r[2] != "0")}
+            "files_with_errors": sum(1 for r in rows if r[0] == "F" and len(r) > 2 and r[2] != "0"),
+            "error_files": error_files(rows)}
     return graph, info
 
 

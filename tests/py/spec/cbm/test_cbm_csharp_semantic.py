@@ -180,7 +180,29 @@ def test_changed_broken_and_disabled_code_keeps_its_edges(semantic, graph, capsy
     conn.commit()
     report = _run(semantic, capsys, db)
     assert (report["files_changed"], report["files_with_errors"]) == (1, 1)
+    assert len(report["error_files"]) == 1
+    assert report["error_files"][0]["path"] == "Assets/Editor/Builder.cs"
+    assert report["error_files"][0]["errors"] >= 1
+    assert "CS0103" in report["error_files"][0]["first_error"]
+    assert "missing" in report["error_files"][0]["first_error"]
     assert {(_qn(s, m), _qn(t, n)) for s, m, t, n in kept} <= _edges(conn, "USAGE")
+
+
+def test_broken_file_is_named_with_its_first_compiler_error(semantic, graph, capsys):
+    db, conn, root = graph
+    bad = root / "Assets/Scripts/Bad.cs"
+    bad.write_text("public class Bad { void Boom() { MissingThing.Go(); } }\n", encoding="utf-8")
+    conn.execute("INSERT INTO file_hashes VALUES (?, ?, ?)",
+                 (P, "Assets/Scripts/Bad.cs", hashlib.sha256(bad.read_bytes()).hexdigest()))
+    conn.commit()
+    report = _run(semantic, capsys, db, "--check")
+    assert report["files_with_errors"] == 1
+    assert len(report["error_files"]) == 1
+    entry = report["error_files"][0]
+    assert entry["path"] == "Assets/Scripts/Bad.cs"
+    assert entry["errors"] == 1
+    assert "CS0103" in entry["first_error"]
+    assert "MissingThing" in entry["first_error"]
 
 
 def test_missing_reference_lists_leave_the_graph_alone(semantic, graph, capsys):

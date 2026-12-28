@@ -4,7 +4,10 @@
 // Dateien außerhalb des Projekts (../…) werden nur gelesen und liefern allein die Zeilen K.
 // Kompiliert die Assemblies des Projekts mit dem Roslyn und den Referenzlisten von Unity,
 // ohne etwas zu schreiben. Ausgabezeilen (Tab-getrennt):
-//   F <datei> <fehler>                                  Datei gelesen, Zahl der Kompilierfehler
+//   F <datei> <fehler> <erste Fehlermeldung|->           Datei gelesen, Zahl der Kompilierfehler; 4. Spalte = erste
+//                                                        Error-Diagnostic (nach SourceSpan-Start, dann Id), einzeilig,
+//                                                        auf 300 Zeichen gekürzt; "-" wenn kein Fehler (Spalte bleibt
+//                                                        immer vorhanden, Parser auf Spalte 3 bleiben kompatibel)
 //   D <datei> <bezeichner,...>                          Namen in abgeschaltetem Präprozessor-Code
 //   R <art> <quelldatei> <quellmitglied> <zieldatei> <zielmitglied> <zeile> <text>
 //   U <datei> <mitglied>                                von Unity aufgerufene Methode
@@ -110,8 +113,15 @@ static class Refs
         public string Run()
         {
             var root = tree.GetRoot();
-            int errors = model.GetDiagnostics().Count(d => d.Severity == DiagnosticSeverity.Error);
-            o.Append("F\t").Append(file).Append('\t').Append(errors).Append('\n');
+            var diagnostics = model.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)
+                .OrderBy(d => d.Location.SourceSpan.Start).ThenBy(d => d.Id, StringComparer.Ordinal).ToList();
+            var first = "-";
+            if (diagnostics.Count > 0)
+            {
+                first = Regex.Replace(diagnostics[0].Id + ": " + diagnostics[0].GetMessage(), @"[\t\r\n]+", " ").Trim();
+                if (first.Length > 300) first = first.Substring(0, 300);
+            }
+            o.Append("F\t").Append(file).Append('\t').Append(diagnostics.Count).Append('\t').Append(first).Append('\n');
             var off = root.DescendantTrivia(descendIntoTrivia: true).Where(t => t.IsKind(SyntaxKind.DisabledTextTrivia))
                 .SelectMany(t => Regex.Matches(t.ToString(), @"[A-Za-z_]\w*").Cast<Match>().Select(m => m.Value)).Distinct().ToList();
             if (off.Count > 0) o.Append("D\t").Append(file).Append('\t').Append(string.Join(",", off)).Append('\n');

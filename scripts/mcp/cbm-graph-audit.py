@@ -102,6 +102,12 @@ def audit(project, cache):
         findings.update({f"csharp_{k}": v for k, v in semantic.get("findings", {}).items()})
         findings["csharp_files_changed"] = semantic.get("files_changed", 0)
         findings["csharp_files_with_errors"] = semantic.get("files_with_errors", 0)
+        # Nur Begründung, kein Befund: Liste bleibt in notes und wird nicht in die
+        # Summe (--count) eingerechnet; die Zählung läuft über csharp_files_with_errors.
+        # Einziger Konsument der notes ist das Nicht-Count-JSON selbst (Health-Probe
+        # nutzt --count); die Liste ist JSON-serialisierbar.
+        if isinstance(semantic.get("error_files"), list) and semantic["error_files"]:
+            notes["csharp_error_files"] = semantic["error_files"]
         findings["csharp_targets_without_node"] = semantic.get("targets_without_node", 0)
         findings.update({f"derived_{k}": v for k, v in derived.items() if isinstance(v, int)})
         findings["script_edges_wrong"] = scripts.get("script_wrong", 0)

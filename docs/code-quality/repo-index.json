@@ -3745,7 +3745,7 @@
       "id": "scripts-infra",
       "name": "Operational + build scripts",
       "owner_agent": "bp-build",
-      "file_count": 895,
+      "file_count": 893,
       "files": [
         "scripts/README.md",
         "scripts/add-whiteboard-library.py",
@@ -4393,8 +4393,6 @@
         "scripts/llm/ui-config-seed.test.mjs",
         "scripts/llm/ui-config.template.json",
         "scripts/llm/workers-status.sh",
-        "scripts/mailbox-mcp/docs/concept.md",
-        "scripts/mailbox-mcp/docs/sieve-filter-concept.md",
         "scripts/mcp-central/launch.mjs",
         "scripts/mcp-cors-proxy/mcp-cors-proxy.service",
         "scripts/mcp-cors-proxy/proxy.mjs",

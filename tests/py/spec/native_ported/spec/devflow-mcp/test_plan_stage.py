@@ -250,7 +250,7 @@ def test_plan_stage_roter_lint_bricht_vor_commit_und_push_ab_worktree_bleibt(pla
                                "refs/heads/feature/demo"])
     assert remote.output == ""
     assert not any(ln.startswith("plan-preflight.sh") for ln in _calls(plan_env))
-    assert (plan_env.t / "wt-root" / "repo" / "feature" / "demo" / ".agents" / "plans" /
+    assert (plan_env.t / "wt-root" / "repo" / "demo" / ".agents" / "plans" /
             "demo" / "tasks.md").is_file()
 
 

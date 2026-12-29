@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.457.2](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.457.1...website-v1.457.2) (2026-12-29)
+
+
+### Code Refactoring
+
+* **mcp:** eigene Graph-Schritte je Repo statt C#-Auswertung im Bachelorprojekt ([#7475](https://github.com/Paddione/Bachelorprojekt/issues/7475)) ([eb30079](https://github.com/Paddione/Bachelorprojekt/commit/eb30079109c74ac1e94cbd19c534bf3f54202435))
+
 ## [1.457.1](https://github.com/Paddione/Bachelorprojekt/compare/website-v1.457.0...website-v1.457.1) (2026-12-26)
 
 

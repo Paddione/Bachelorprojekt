@@ -25,7 +25,7 @@ import sqlite3
 import sys
 import time
 
-BASE = pathlib.Path('/home/patrick/.cache/codebase-memory-mcp')
+BASE = pathlib.Path(os.environ.get('CBM_CACHE_DIR', '/home/patrick/.local/state/codebase-memory-mcp'))
 OUT = BASE / 'qwen3-embeddings'
 MODEL = 'Qwen/Qwen3-Embedding-0.6B'
 REV = '97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3'

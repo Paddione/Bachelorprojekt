@@ -73,8 +73,11 @@ def eprint(msg):
 
 
 def cache_dir():
+    env = os.environ.get("CBM_CACHE_DIR")
+    if env:
+        return Path(env).expanduser()
     home = os.environ.get("HOME") or str(Path.home())
-    return Path(home) / ".cache" / "codebase-memory-mcp"
+    return Path(home) / ".local" / "state" / "codebase-memory-mcp"
 
 
 def safe_project(project):

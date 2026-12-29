@@ -229,15 +229,18 @@ def rerank_document_text(identity, node):
 # ── IO helpers (stdlib only, no sibling imports) ─────────────────────────────
 
 def resolve_db_path(project, override=None):
-    """--db > $CBM_DB > ~/.cache/codebase-memory-mcp/<project>.db
+    """--db > $CBM_DB > $CBM_CACHE_DIR/<project>.db > ~/.local/state/codebase-memory-mcp/<project>.db
     (mirrors cbm-freshness.db_path without importing it)."""
     if override:
         return str(override)
     env = os.environ.get("CBM_DB")
     if env:
         return str(env)
+    cache = os.environ.get("CBM_CACHE_DIR")
+    if cache:
+        return str(Path(cache).expanduser() / ("%s.db" % project))
     home = os.environ.get("HOME") or str(Path.home())
-    return str(Path(home) / ".cache" / "codebase-memory-mcp"
+    return str(Path(home) / ".local" / "state" / "codebase-memory-mcp"
                / ("%s.db" % project))
 
 

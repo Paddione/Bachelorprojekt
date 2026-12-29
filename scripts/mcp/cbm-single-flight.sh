@@ -28,8 +28,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HELPER="$HERE/cbm-freshness.py"
 ARGS_JSON="$1"
 
-LOCKDIR="$HOME/.cache/codebase-memory-mcp"
-LOCKFILE="$HOME/.cache/codebase-memory-mcp/cbm-index.lock"
+LOCKDIR="${CBM_CACHE_DIR:-$HOME/.local/state/codebase-memory-mcp}"
+LOCKFILE="$LOCKDIR/cbm-index.lock"
 
 if ! mkdir -p "$LOCKDIR" 2>/dev/null; then
   echo "[cbm-single-flight] WARN: mkdir $LOCKDIR fehlgeschlagen, nutze Fallback-Lock" >&2
@@ -89,7 +89,7 @@ if [ "$CLI_EXIT" -eq 0 ]; then
   if [ -z "$CBM_NORM_PROJ" ]; then
     CBM_NORM_PROJ="${CBM_PROJECT:-home-patrick-Bachelorprojekt}"
   fi
-  CBM_NORM_DB="$HOME/.cache/codebase-memory-mcp/${CBM_NORM_PROJ}.db"
+  CBM_NORM_DB="$LOCKDIR/${CBM_NORM_PROJ}.db"
   if [ -f "$CBM_NORM_DB" ]; then
     python3 "$HERE/cbm-normalize-kinds.py" --db "$CBM_NORM_DB" --project "$CBM_NORM_PROJ" --apply >/dev/null 2>&1 || echo "[cbm-single-flight] WARN: kind normalization failed for $CBM_NORM_PROJ" >&2
   fi

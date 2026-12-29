@@ -75,7 +75,7 @@ def _make_repo(run_cmd, repo: Path):
 
 def _base_env(tmp_path: Path) -> dict:
     home = tmp_path / "home"
-    (home / ".cache" / "codebase-memory-mcp").mkdir(parents=True, exist_ok=True)
+    (home / ".local" / "state" / "codebase-memory-mcp").mkdir(parents=True, exist_ok=True)
     bindir = tmp_path / "bin"
     bindir.mkdir(parents=True, exist_ok=True)
     script = bindir / "codebase-memory-mcp"
@@ -85,7 +85,7 @@ def _base_env(tmp_path: Path) -> dict:
 
 
 def _receipts(home: Path, project: str):
-    cache = home / ".cache" / "codebase-memory-mcp"
+    cache = home / ".local" / "state" / "codebase-memory-mcp"
     return sorted(cache.glob(f"cbm-receipt-{project}-*.json"))
 
 

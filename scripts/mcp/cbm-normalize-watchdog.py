@@ -47,9 +47,9 @@ WILD_KINDS = (
 
 PROJECT_RE = re.compile(r"project=(\S+)")
 
-DEFAULT_DAEMON_LOG = "/home/patrick/.cache/codebase-memory-mcp/logs/cbm-daemon.log"
-DEFAULT_CACHE_DIR = "/home/patrick/.cache/codebase-memory-mcp"
-DEFAULT_WATCH_LOG = "/home/patrick/.cache/codebase-memory-mcp/logs/cbm-normalize.log"
+DEFAULT_CACHE_DIR = os.environ.get("CBM_CACHE_DIR", "/home/patrick/.local/state/codebase-memory-mcp")
+DEFAULT_DAEMON_LOG = DEFAULT_CACHE_DIR + "/logs/cbm-daemon.log"
+DEFAULT_WATCH_LOG = DEFAULT_CACHE_DIR + "/logs/cbm-normalize.log"
 DEFAULT_REPO_ROOT = "/home/patrick/Bachelorprojekt"
 
 QUIESCE_INTERVAL = 1.5

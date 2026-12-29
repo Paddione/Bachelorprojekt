@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -22,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cbm_repo_steps  # noqa: E402
 
-CACHE = Path.home() / ".cache/codebase-memory-mcp"
+CACHE = Path(os.environ.get("CBM_CACHE_DIR", str(Path.home() / ".local/state/codebase-memory-mcp")))
 WILD = ("EnvVar", "Diagram", "DiagramElement", "Process", "Branch", "Type")
 
 

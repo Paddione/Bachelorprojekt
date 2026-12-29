@@ -12,6 +12,9 @@ import sqlite3
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cbm_repo_steps  # noqa: E402
+
 WILD_TO_CORE = {
     "EnvVar": "Variable",
     "Diagram": "Section",
@@ -42,12 +45,8 @@ def run_step(script, db, project):
         return {"error": proc.stderr.strip()[-300:] or "exit %d" % proc.returncode}
 
 
-def improve_csharp_edges(db, project):
-    """Kanten in Projekten mit C# nachbessern; ohne C#-Dateien kein Lauf.
-
-    Erst die Compiler-Bindungen, dann die daraus abgeleiteten TESTS-Kanten, zuletzt die
-    Skripte des Projekts.
-    """
+def improve_script_edges(db, project):
+    """Skript-Kanten in Projekten mit C# nachbessern; ohne C#-Dateien kein Lauf."""
     conn = sqlite3.connect(db)
     try:
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -58,9 +57,7 @@ def improve_csharp_edges(db, project):
             return None
     finally:
         conn.close()
-    semantic = run_step("cbm-csharp-semantic.py", db, project)
-    return {**run_step("cbm-csharp-edges.py", db, project), "semantic": semantic,
-            "scripts": run_step("cbm-script-edges.py", db, project)}
+    return run_step("cbm-script-edges.py", db, project)
 
 
 def main(argv=None):
@@ -121,18 +118,21 @@ def main(argv=None):
                   "apply": bool(args.apply)}
         if args.project:
             report["project"] = args.project
-        csharp = improve_csharp_edges(args.db, args.project) if args.apply and args.project else None
+        # Erst die eigenen Schritte des Repos (Compiler-Bindungen, TESTS-Kanten, Features), dann die Skripte.
+        repo_steps = cbm_repo_steps.run_all("args", args.db, args.project) if args.apply and args.project else {}
+        scripts = improve_script_edges(args.db, args.project) if args.apply and args.project else None
         if args.apply and args.project and {"edges", "projects"} <= {
                 r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
             report["tidy"] = run_step("cbm-graph-tidy.py", args.db, args.project)
             if "error" in report["tidy"]:
                 print("cbm-graph-tidy: %s" % report["tidy"]["error"], file=sys.stderr)
-        if csharp is not None:
-            report["csharp"] = csharp
-            for name, part in (("cbm-csharp-edges", csharp), ("cbm-csharp-semantic", csharp["semantic"]),
-                               ("cbm-script-edges", csharp["scripts"])):
-                if "error" in part:
-                    print("%s: %s" % (name, part["error"]), file=sys.stderr)
+        if repo_steps:
+            report["repo_steps"] = repo_steps
+        if scripts is not None:
+            report["scripts"] = scripts
+        for name, part in [*repo_steps.items(), ("cbm-script-edges", scripts or {})]:
+            if "error" in part:
+                print("%s: %s" % (name, part["error"]), file=sys.stderr)
         print(json.dumps(report, sort_keys=True))
         return 0
     except sqlite3.Error as exc:

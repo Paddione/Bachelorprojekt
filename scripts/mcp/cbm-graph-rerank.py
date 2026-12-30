@@ -497,7 +497,7 @@ def main():
                     help="fused pool for rerank (default: %d)" % DEFAULT_POOL)
     hy.add_argument("--db", default=None,
                     help="graph sqlite DB (default: $CBM_DB or "
-                         "~/.cache/codebase-memory-mcp/<project>.db)")
+                         "$CBM_CACHE_DIR/<project>.db or ~/.local/state/codebase-memory-mcp/<project>.db)")
     hy.add_argument("--rerank-url", default=None,
                     help="reranker base URL (default: $LLM_RERANKER_URL or "
                          "http://localhost:8082 — needs a port-forward to "

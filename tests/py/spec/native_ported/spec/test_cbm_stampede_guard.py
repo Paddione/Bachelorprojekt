@@ -136,7 +136,7 @@ class _Cbm:
 
     def isolate_home(self):
         home = self.tmp / "home"
-        (home / ".cache" / "codebase-memory-mcp").mkdir(parents=True, exist_ok=True)
+        (home / ".local" / "state" / "codebase-memory-mcp").mkdir(parents=True, exist_ok=True)
         self.env["TEST_HOME"] = str(home)
         self.env["HOME"] = str(home)
 
@@ -201,7 +201,8 @@ def test_t900450_w1_wrapper_existiert_ist_ausfuehrbar_enthaelt_flock_lockpfad_ti
     assert os.access(cbm.wrapper, os.X_OK), f"NOT-EXECUTABLE: {cbm.wrapper}"
     text = cbm.wrapper.read_text()
     assert "flock" in text
-    assert ".cache/codebase-memory-mcp/cbm-index.lock" in text
+    assert ".local/state/codebase-memory-mcp" in text
+    assert "cbm-index.lock" in text
     assert "3000" in text
     assert "exit 3" in text
 
@@ -396,7 +397,7 @@ def test_t900805_status_checkout_behind_local_upstream_stays_fresh_without_reind
 
 
 def _receipt_text(cbm) -> str:
-    cache = Path(cbm.env["TEST_HOME"]) / ".cache" / "codebase-memory-mcp"
+    cache = Path(cbm.env["TEST_HOME"]) / ".local" / "state" / "codebase-memory-mcp"
     receipts = sorted(glob.glob(str(cache / "cbm-receipt-*.json")))
     assert receipts, "ls found no receipt"
     return "".join(Path(r).read_text() for r in receipts).rstrip("\n")
@@ -456,7 +457,7 @@ def test_t900805_wrapper_lock_timeout_exits_3(cbm):
 
     cbm.isolate_home()
     cbm.env["CBMSF_TIMEOUT"] = "1"
-    lock = cbm.home / ".cache" / "codebase-memory-mcp" / "cbm-index.lock"
+    lock = cbm.home / ".local" / "state" / "codebase-memory-mcp" / "cbm-index.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
     lock.touch()
     # Holder: a background flock(2) on the same lock file for the duration of the run.
@@ -496,7 +497,7 @@ def test_t900805_cron_dry_run_never_indexes_even_when_refresh_allowed(cbm):
 def test_t900996_status_db_changed_reports_unknown_with_refresh_allowed_re_baseline_via_refresh(cbm):
     cbm.fixture()
     # seed the graph DB so the receipt records a stat, then baseline via wrapper
-    db = cbm.home / ".cache" / "codebase-memory-mcp" / f"{PROJECT}.db"
+    db = cbm.home / ".local" / "state" / "codebase-memory-mcp" / f"{PROJECT}.db"
     db.write_text("v1\n")
     cbm.wrap(cbm.root)
     assert cbm.status == 0
@@ -522,7 +523,7 @@ def test_failed_and_stale_in_progress_attempts_allow_cron_recovery(cbm):
     assert _jq_e('.reasons | index("attempt-failed")', cbm.output)
     assert _jq_e('.refresh_allowed == true', cbm.output)
 
-    cache = Path(cbm.env["TEST_HOME"]) / ".cache" / "codebase-memory-mcp"
+    cache = Path(cbm.env["TEST_HOME"]) / ".local" / "state" / "codebase-memory-mcp"
     attempts = sorted(glob.glob(str(cache / "cbm-attempt-*.json")))
     assert len(attempts) == 1
     data = json.loads(Path(attempts[0]).read_text())

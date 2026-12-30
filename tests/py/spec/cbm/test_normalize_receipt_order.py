@@ -47,7 +47,7 @@ import os
 import sqlite3
 import sys
 home, project = sys.argv[1], sys.argv[2]
-db = os.path.join(home, ".cache", "codebase-memory-mcp", project + ".db")
+db = os.path.join(home, ".local", "state", "codebase-memory-mcp", project + ".db")
 os.makedirs(os.path.dirname(db), exist_ok=True)
 conn = sqlite3.connect(db)
 conn.execute("CREATE TABLE IF NOT EXISTS nodes (id INTEGER PRIMARY KEY, project TEXT, label TEXT, name TEXT, qualified_name TEXT, file_path TEXT, start_line INTEGER, end_line INTEGER, properties TEXT)")
@@ -92,7 +92,7 @@ def test_normalize_runs_before_finish_receipt(run_cmd, repo_root, tmp_path):
     repo = tmp_path / "repo"
     _make_repo(run_cmd, repo)
     home = tmp_path / "home"
-    (home / ".cache" / "codebase-memory-mcp").mkdir(parents=True, exist_ok=True)
+    (home / ".local" / "state" / "codebase-memory-mcp").mkdir(parents=True, exist_ok=True)
     bindir = tmp_path / "bin"
     bindir.mkdir(parents=True, exist_ok=True)
     script = bindir / "codebase-memory-mcp"
@@ -108,7 +108,7 @@ def test_normalize_runs_before_finish_receipt(run_cmd, repo_root, tmp_path):
     result = run_cmd(["bash", str(wrapper), payload], env=env, timeout=180)
     assert result.returncode == 0, f"wrapper failed:\n{result.output}"
 
-    db = home / ".cache" / "codebase-memory-mcp" / f"{PROJECT}.db"
+    db = home / ".local" / "state" / "codebase-memory-mcp" / f"{PROJECT}.db"
     assert db.exists(), "stub index did not create the project DB"
 
     import sqlite3
@@ -120,7 +120,7 @@ def test_normalize_runs_before_finish_receipt(run_cmd, repo_root, tmp_path):
     assert "EnvVar" not in labels, f"normalization did not run: {labels}"
     assert "Variable" in labels, f"EnvVar not mapped to Variable: {labels}"
 
-    receipts = sorted((home / ".cache" / "codebase-memory-mcp").glob(
+    receipts = sorted((home / ".local" / "state" / "codebase-memory-mcp").glob(
         f"cbm-receipt-{PROJECT}-*.json"))
     assert receipts, "no receipt filed under the requested project"
     data = json.loads(receipts[-1].read_text())

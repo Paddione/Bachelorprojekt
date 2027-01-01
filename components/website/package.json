@@ -26,7 +26,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@astrojs/check": "^0.9.12",
-    "@astrojs/node": "^11.2.2",
+    "@astrojs/node": "^11.2.3",
     "@astrojs/react": "^7.1.11",
     "@astrojs/svelte": "^9.1.7",
     "@mistralai/mistralai": "^4.3.0",
@@ -35,7 +35,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "astro": "^7.5.3",
+    "astro": "^7.5.4",
     "chart.js": "^4.6.4",
     "d3": "^7.9.2",
     "epub2": "^4.0.0",
@@ -52,7 +52,7 @@
     "react-dom": "^19.3.1",
     "rrweb": "^2.4.2",
     "rrweb-player": "^2.4.2",
-    "signature_pad": "^5.1.11",
+    "signature_pad": "^5.1.12",
     "svelte": "^5.63.0",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
